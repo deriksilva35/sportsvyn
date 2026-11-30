@@ -196,3 +196,40 @@ CREW-LOG dry-run ok; 1119 rows would change; 60919d73 still approved-not-applied
 2026-11-22 · Watcher · Pre-lock board run, 119 min to lock; app, Vercel, deploy and G1-G7 clean · runs b324a0a1
 2026-11-22 · Watcher · Board open; 4 checks clean, no hits · runs c79c8773
 2026-11-22 · Watcher · pre-lock check (119 min): app errors, Vercel 5xx, deploy and game rules all clean · runs 8c56c15a
+CREW-LOG data-keeper ok job=daily-season-backfill-2000-2001 would_change=1119 dup=60919d73
+2026-11-23 · Watcher · Nightly: scores and site clean; one data feed still failing on baseball plays, already ticketed · runs 5b407bde
+2026-11-23 · Watcher · Board open; app, Vercel, deploy and G1-G7 checks all clean · runs ee71a86a
+2026-11-23 · Watcher · pre-lock check (locks in 119 min): all clean, no tickets · runs 22b44d66
+2026-11-23 · Watcher · G6 frozen EPL 40347 ticketed; rest of scan clean · runs 148d73bd
+2026-11-24 · Data Keeper · no log line · run c34af355
+2026-11-24 · Watcher · nightly: provider 401 on bdl MLB persists, already ticketed; games, app and Vercel clean · runs 4d13fa7a
+2026-11-24 · Watcher · Board open; 5 scripts clean, no hits · runs 838e2c9a
+2026-11-24 · Watcher · 1 game-watch G4 hit (contest 170 board unsettled), ticketed soon; no site errors; deploy clean · runs f6502478
+2026-11-24 · Watcher · Pre-lock board check (119 min to lock): no errors, no deploy regressions, game rules G1-G7 clean · runs f01ab868
+CREW-LOG data-keeper 2026-11-25 ok 1119 rows, dup of open 60919d73
+2026-11-25 · Watcher · nightly: app/vercel errors clean, G1-G7 clean, BDL MLB 401 still open (evidence added) · runs 50effab6
+2026-11-25 · Watcher · board-open scan clean: app/vercel errors 0, deploy canceled no hit, G1-G7 clean · runs cda3d2ea
+2026-11-25 · Watcher · Pre-lock check clean: scores, site and deploy looked normal · runs 4555fb54
+2026-11-25 · Watcher · Pre-lock board check clean; no problems found · runs 715e2e9b
+CREW-LOG daily-season-backfill-2000-2001 ok would_change=1119 dedupe=60919d73
+2026-11-26 · Watcher · nightly: 7 scans clean, BDL MLB 401 still open (existing ticket) · runs ce4a2124
+2026-11-26 · Watcher · Pre-lock check: boards lock in 119 min, all scans clean, no tickets · runs 6614365f
+2026-11-26 · Watcher · pre-lock board run, all checks clean; no tickets · runs edc51c01
+2026-11-26 · Watcher · Board-open check clean: scripts ok, no hits · runs a3f419ac
+CREW-LOG daily-season-backfill-2000-2001 dup-skipped; 1119 would change; exit 0
+2026-11-27 · Watcher · nightly: app/vercel errors 0, games G1-G7 clean, BDL MLB feed still 401 (ticket 32e3d098 updated) · runs 61343439
+2026-11-27 · Watcher · Board-open run: scripts clean, no rule fired, no ticket · runs 427f5f8c
+2026-11-27 · Watcher · board pre-lock run: 4 scripts + game-watch clean, no tickets · runs 3fd767e0
+2026-11-27 · Watcher · pre-lock check (locks in 119 min): all scripts clean, no tickets · runs 84c8b78a
+CREW-LOG data-keeper dry-run daily-season-backfill-2000-2001 ok would_change=1119
+2026-11-28 · Watcher · nightly: 1 regression (BDL MLB 401, ticket open), app/vercel/game clean, partial cost pace · runs 6763c736
+2026-11-28 · Watcher · Board-open run: app errors, Vercel 5xx and games G1-G7 clean; no tickets · runs 84aae1ed
+2026-11-28 · Watcher · Pre-lock check clean; scores, boards and site looked normal · runs cccc2f8c
+2026-11-28 · Watcher · Board-open run: scripts clean, no hits, games G1-G7 clean · runs 260f0cac
+2026-11-28 · Watcher · pre-lock board check clean; app, Vercel 5xx and G1-G7 all zero · runs 4ab3175d
+2026-11-29 · Data Keeper · no log line · run 07960762
+2026-11-29 · Watcher · Nightly clean except BDL MLB 401 already ticketed; no new tickets · runs 4635757a
+2026-11-29 · Watcher · 4 live EPL matches frozen 26 min, ticketed; rest clean · runs d20ae80b
+2026-11-29 · Watcher · board open: 1 live EPL match frozen 31 min, ticketed; other checks clean · runs 16f95a1d
+2026-11-29 · Watcher · Pre-lock check (locks in 119 min): game, app and deploy checks clean; no tickets · runs 0b2b93f2
+2026-11-29 · Watcher · Board-open check clean: app errors, 5xx, deploy and games all quiet · runs d6e04f3f
