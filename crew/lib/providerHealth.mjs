@@ -11,7 +11,7 @@
 // per_page=1 GET each): a 401/403/429 on any of them is STALE and names the endpoint; a sport whose
 // x-ratelimit-remaining is under 10% of x-ratelimit-limit is reported (informational).
 import { parseArgs, requireReaderUrl, readToken } from './common.mjs';
-import { probeAll, judgeProbe, BAD_STATUSES } from './bdlProbe.mjs';
+import { probeAll, judgeProbe, BAD_STATUSES, endpointsToProbe, mlbOnceCheckDue, MLB_ACTIVE_SQL, MLB_ONCE_CHECK_DATE } from './bdlProbe.mjs';
 import { query, num } from './db.mjs';
 
 // RETIRED feeds are dropped from the list entirely (mon-5): 'injuries' was the wire cron, whose
@@ -82,10 +82,16 @@ export async function main({ argv, env }) {
   const key = readToken('bdl.token', env);
   let probe = null, probeLines = [];
   if (key) {
-    const results = await probeAll(key);
+    // MLB plays/lineups are gated (bdlProbe.mjs): probed only with an MLB match within 14 days, or on
+    // the one-day 2027-03-01 check. A gate read that fails opens the gate: an alarm is never lost to it.
+    let mlbActive = true;
+    try { mlbActive = Number((await query(url, MLB_ACTIVE_SQL))[0]?.n) > 0; } catch { /* fail open */ }
+    const endpoints = endpointsToProbe({ mlbActive });
+    const results = await probeAll(key, { endpoints });
     probe = judgeProbe(results);
     errs = errs.concat(probe.bad.map((b) => ({ provider: 'bdl', endpoint: b.endpoint, status: b.status, age_min: 0 })));
     probeLines = [
+      ...(mlbActive ? [] : [mlbOnceCheckDue() ? `  mlb plays+lineups: one-off ${MLB_ONCE_CHECK_DATE} check` : '  mlb plays+lineups gated off (no MLB match within 14 days)']),
       `bdl probe ${results.length} endpoints: ${probe.bad.length ? `BAD ${probe.bad.map((b) => `${b.endpoint}:${b.status}`).join(' ')}` : 'all ok'}${probe.silent ? ` (no answer from ${probe.silent})` : ''}`,
       ...probe.low.map((l) => `  ratelimit LOW ${l.sport} remaining=${l.remaining} limit=${l.limit}`),
     ];

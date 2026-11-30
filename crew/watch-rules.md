@@ -192,7 +192,7 @@ kickoff at exactly 00:00 ET (very rare); a CFB game whose time is still TBA the
 week of the game (the provider has not posted it yet; the card then locks on the
 placeholder, so treat it as a real fire for Pick'em boards).
 
-## G4 - board unsettled 6 h after its last final
+## G4 - board unsettled 6 h after its last final (and 9 h past settles_at, migration 154)
 
 - Meaning: a contest is not settled although every game on its board is
   terminal (`final`, or not played: `cancelled` / `not_needed`, lib/mlb/status.js)

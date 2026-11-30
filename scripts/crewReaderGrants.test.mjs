@@ -172,3 +172,16 @@ test('crew-bin: the apply transaction creates the views BEFORE the stats grants'
   assert.ok(src.indexOf('...viewStatements()') > 0 && src.indexOf('...viewStatements()') < src.indexOf('...statsGrants(true)'));
   assert.ok(src.includes('sql.transaction(stmts.map'), 'one transaction: a failure leaves the previous grants');
 });
+
+// ---- 30 Nov: G4 waits for the settle window (migration 154) ----
+test('g4_board_unsettled: migration 154 and the grants script define the SAME view, with the settles_at grace', () => {
+  const mig = readFileSync(new URL('../migrations/154_g4_settles_grace.sql', import.meta.url), 'utf8');
+  const m = mig.replace(/^--.*$/gm, '').match(/CREATE OR REPLACE VIEW crew_stats\.g4_board_unsettled AS ([\s\S]*?);\s*$/);
+  assert.ok(m, 'the migration carries the CREATE OR REPLACE VIEW');
+  const norm = (s) => s.replace(/\s+/g, ' ').trim();
+  const grants = CREW_VIEWS.find((v) => v.name === 'g4_board_unsettled').sql;
+  assert.equal(norm(m[1]), norm(grants));
+  assert.match(grants, /\(settles_at IS NULL OR now\(\) > settles_at \+ interval '9 hours'\)/);
+  // column list unchanged (CREATE OR REPLACE VIEW cannot drop or reorder)
+  assert.match(norm(grants), /SELECT id AS contest_id, game_type, sport, season_year, week, settles_at, games, finals, last_final, round\(.* AS hours_since_last_final FROM b/);
+});
