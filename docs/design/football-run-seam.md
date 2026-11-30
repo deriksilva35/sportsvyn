@@ -109,9 +109,10 @@ read 0 all game and jump at the final; scoring is a flat 3 per FG anyway
 line. Slot keys stay unique strings for the lineup jsonb: `qb, rb1, rb2, wr1,
 wr2, wr3, te, flex1, flex2`; `kindOf` maps to the position group.
 
-Cap: `capFor(round, clubsAlive) = max(3, ceil(9 / clubsAlive))`, so 3 while
-four or more clubs play and 5 in a two-club final. Same fix applies to MLB's
-World Series if Derik wants it (separate ruling).
+Cap (RULED 30 Nov): NO club cap for the CFP. `MAX_PER_CLUB = 3` stays and
+stays MLB-only; the football Run skips the per-club check entirely (the
+sport-keyed rules pick the check, not a per-round formula). MLB's World Series
+6-of-9 cap is filed as its own fix for next October, not part of this work.
 
 ## 3. Stats-read interface
 
@@ -268,7 +269,8 @@ football launch, with CFB joining from the quarterfinal if the xref lags.
    CFBD `notes` is unprobed, and the committee ranking is not imported. A wrong
    stage opens the wrong round. The stager refuses rather than guesses (MLB's
    posture) and alerts.
-4. Two-club cap. MAX_PER_CLUB = 3 caps a final at 6 of 9 (live for MLB now).
+4. Two-club cap. Resolved for football (no cap, ruled 30 Nov). MLB keeps
+   MAX_PER_CLUB = 3; the World Series 6-of-9 fix is filed for October 2027.
 5. Burn depth. By round 4 the finalists' starters may be burned; a starters-only
    pool or house cut files short rosters.
 6. BDL ncaaf rate and wall time. Live lines are one call per live game per
