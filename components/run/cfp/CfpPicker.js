@@ -68,7 +68,7 @@ export default function CfpPicker({
                   {r.kickoff ? <span>{r.kickoff}</span> : null}
                   <span>{r.ppg != null ? `${r.ppg} PPR avg` : '– PPR avg'}</span>
                 </div>
-                {r.badge?.note ? <small>{r.badge.note}</small> : null}
+                {r.badge?.note && !r.warning ? <small>{r.badge.note}</small> : null}
                 {r.warning ? <p className="cf-warn">{r.warning}</p> : null}
                 {r.tag ? <span className="cf-tag">{r.tag}</span> : null}
                 {!r.tag && r.reasonLine ? <p className="cf-err">{r.reasonLine}</p> : null}

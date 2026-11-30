@@ -33,8 +33,7 @@ export default function CfpFive({
             {s.playerId != null ? (
               <div className="cf-who">
                 <b>{s.name}<StatusBadge badge={s.badge} /></b>
-                <small>{[s.team, s.position].filter(Boolean).join(' · ')}{s.locked ? ' · locked' : ''}</small>
-                {s.warning ? <p className="cf-warn">{s.warning}</p> : null}
+                <small>{[s.team, s.position].filter(Boolean).join(' · ')}</small>
               </div>
             ) : (
               <div className="cf-who">
@@ -52,6 +51,7 @@ export default function CfpFive({
                 </>
               ) : s.locked ? <span className="cf-lock">LOCKED</span> : null}
             </div>
+            {s.playerId != null && s.warning ? <p className="cf-warn">{s.warning}</p> : null}
           </div>
         ))}
       </div>
@@ -61,7 +61,7 @@ export default function CfpFive({
 
       <p className="cf-note" data-burned={burned.length}>
         <b>Burned so far:</b>{' '}
-        {burned.length ? burned.map((b) => `${b.name} (${b.short})`).join(', ') : 'nobody yet.'}
+        {burned.length ? `${burned.map((b) => `${b.name} (${b.short})`).join(', ')}.` : 'nobody yet.'}
         {' '}A player is burned once his team kicks off - you cannot use him again this playoff.
       </p>
 

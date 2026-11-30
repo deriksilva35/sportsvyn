@@ -35,7 +35,7 @@
 .cf-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 14px; }
 .cf-rd { background: var(--arcade-surface); border: 1.5px solid var(--arcade-line); border-radius: var(--arcade-radius-md); padding: 8px 6px; text-align: center; min-width: 0; }
 .cf-rd b { display: block; font: 400 12px/1.2 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); }
-.cf-rd span { display: block; font-size: 11px; color: var(--arcade-muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-rd span { display: block; font-size: 11px; line-height: 1.25; color: var(--arcade-muted); margin-top: 3px; overflow-wrap: anywhere; }
 .cf-rd.on { background: var(--arcade-volt); border-color: var(--arcade-primary); }
 .cf-rd.on span { color: var(--arcade-primary); }
 .cf-rd.done { opacity: .6; }
@@ -62,6 +62,7 @@
 .cf-side { display: flex; align-items: center; gap: 6px; }
 .cf-lock { font: 400 10px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-muted); }
 .cf-x { border: 1.5px solid var(--arcade-line); background: var(--arcade-surface); color: var(--arcade-ink); border-radius: 99px; font: 700 12px var(--font-rubik), sans-serif; padding: 5px 9px; cursor: pointer; }
+.cf-slot > .cf-warn { grid-column: 2 / -1; margin: -4px 0 0; }
 .cf-pts { font: 400 15px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); text-align: right; }
 
 /* ---- badges ---- */
@@ -99,12 +100,15 @@
 .cf-tile.you { background: var(--arcade-volt); border-color: var(--arcade-primary); }
 
 /* ---- ranked rows ---- */
-.cf-rk { display: grid; grid-template-columns: 30px minmax(0, 1fr) repeat(4, 34px) 48px; gap: 4px; align-items: center; padding: 10px 12px; border-top: 1.5px solid var(--arcade-line); font-size: 13px; }
+.cf-rk { display: grid; grid-template-columns: 26px minmax(0, 1fr) repeat(4, 38px) 52px; gap: 4px; align-items: center; padding: 10px 12px; border-top: 1.5px solid var(--arcade-line); font-size: 13px; }
 .cf-rk:first-child { border-top: 0; }
-.cf-rk.hd { font: 400 9px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-muted); background: var(--arcade-surface); }
+.cf-rk.hd { font: 400 8px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-muted); background: var(--arcade-surface); }
+.cf-rk.hd .c, .cf-rk.hd .t { font: inherit; color: inherit; overflow: hidden; }
 .cf-rk.you { background: color-mix(in srgb, var(--arcade-volt) 45%, var(--arcade-page)); }
 .cf-rk .n { font: 400 13px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); }
-.cf-rk .h { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.cf-rk .h, .cf-lv-row .h b { min-width: 0; display: flex; align-items: baseline; font-weight: 700; }
+.cf-rk .h em, .cf-lv-row .h b em { font-style: normal; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-rk .h small, .cf-lv-row .h b small { flex: 0 0 auto; white-space: nowrap; }
 .cf-rk .h small { font-weight: 500; color: var(--arcade-muted); }
 .cf-rk .c { text-align: right; color: var(--arcade-muted); font-size: 12px; }
 .cf-rk .c.live { color: var(--arcade-live); font-weight: 700; }
@@ -117,7 +121,7 @@
 .cf-lv-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 12px; }
 .cf-lv-row .n { font: 400 14px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); }
 .cf-lv-row .h { min-width: 0; }
-.cf-lv-row .h b { display: block; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-lv-row .h b { font-weight: 800; }
 .cf-lv-row .h small { display: block; font-size: 12px; color: var(--arcade-muted); }
 .cf-lv-row .p { font: 400 16px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); }
 .cf-lv details > summary { list-style: none; }
@@ -142,5 +146,5 @@
 .cf-tbl { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
 .cf-tbl th { font: 400 9px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-muted); text-align: left; padding: 10px 12px; background: var(--arcade-surface); }
 .cf-tbl td { padding: 10px 12px; border-top: 1.5px solid var(--arcade-line); vertical-align: top; overflow-wrap: anywhere; }
-.cf-tbl .r { text-align: right; width: 58px; }
+.cf-tbl .r { text-align: right; width: 64px; white-space: nowrap; overflow-wrap: normal; }
 .cf-tbl .o { width: 70px; font-weight: 700; }

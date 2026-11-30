@@ -150,7 +150,7 @@ test('SCREEN 3 - player card: status + updated time, season tiles, last five wit
   const card = { tiles: [{ key: 'ppg', label: 'PPR / G', value: '15.0' }, { key: 'rec', label: 'Rec', value: '61' }],
     last5: [{ opponent: 'MICH', points: 21.4, line: '7-114 rec · 1 TD' }, { opponent: 'PSU', points: 9, line: '4-50 rec' }] };
   const h = html(M.CfpPlayerCard, { row: { ...row, slotLabel: 'WR' }, card, statusAt: 'Mon Dec 14 · 3:00 PM ET', contestId: 9, canEnter: true });
-  assert.match(h, /Status: Q<\/b> - ankle · updated Mon Dec 14 · 3:00 PM ET/);
+  assert.match(h, /Status: Q<\/b> · updated Mon Dec 14 · 3:00 PM ET/);
   assert.match(h, /<b>15.0<\/b><span>PPR \/ G<\/span>/);
   assert.match(h, /<b>61<\/b><span>Rec<\/span>/);
   assert.match(h, /<td class="o">MICH<\/td><td>7-114 rec · 1 TD<\/td><td class="r cf-pts">21.4<\/td>/);
@@ -176,7 +176,7 @@ test('SCREEN 4 - board: Sportsvyn + leagues + Start a league; you / total / roun
   assert.match(h, /<b>60.5<\/b><span>Total<\/span>/);
   assert.match(h, /<b>4<\/b><span>Rounds left<\/span>/);
   assert.deepEqual([...h.matchAll(/data-rank="(\d+)" data-house="(\d)"/g)].map((m) => [m[1], m[2]]), [['1', '0'], ['2', '0'], ['3', '1']]);
-  assert.match(h, /the Chalk<small> · house<\/small>/);
+  assert.match(h, /<em>the Chalk<\/em><small> · house<\/small>/);
   assert.match(h, /never count for prizes/);
   assert.match(h, /class="c live">60.5</);
   assert.match(html(M.CfpBoard, { rows: [], columns, preview: true }), /Preview rounds never count toward The Run totals/);

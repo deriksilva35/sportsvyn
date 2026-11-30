@@ -19,7 +19,7 @@ export default function CfpLive({ rows = [], roundLabel = null }) {
               <summary className="cf-lv-row">
                 <span className="n">{r.rank}</span>
                 <span className="h">
-                  <b>{r.you ? 'you' : r.handle}{r.house ? <small style={{ display: 'inline' }}> · house</small> : null}</b>
+                  <b><em>{r.you ? 'you' : r.handle}</em>{r.house ? <small> · house</small> : null}</b>
                   <small>{r.playing} playing · {r.toGo} to go</small>
                 </span>
                 <span className="p">{r.points}</span>

@@ -46,6 +46,7 @@ export default async function CfpPickPage({ searchParams }) {
   for (const r of rows) if (r.day && !dayMap.has(r.day)) dayMap.set(r.day, dateLabel(r.kickoffAt, { tz }));
   const days = [...dayMap].sort(([a], [b]) => a.localeCompare(b)).map(([key, label]) => ({ key, label }));
   const label = slot ? spec.slotLabel[slot] : null;
+  const sealed = slot ? (view?.slots ?? []).find((s) => s.slot === slot && s.playerId != null && s.locked) ?? null : null;
 
   return (
     <div className="cfp">
@@ -54,7 +55,11 @@ export default async function CfpPickPage({ searchParams }) {
         <CfpHead tab="five" title={slot ? addLabel(slot).replace(/^\+ /, '') : 'Pick a player'} preview={g.preview}
           sub={slot ? `This slot takes ${slotTakes(slot)}.` : 'Every player still alive this round.'} />
         <p className="cf-note"><Link href="/run/cfp">&#8249; Your five</Link></p>
-        {view?.phase === 'open' || !view ? (
+        {sealed ? (
+          // A SEALED SLOT HAS NO PICKER: its player's team has kicked off, so
+          // the engine refuses every swap into it (refuseReason 'game_started').
+          <p className="cf-note" data-sealed={slot}>Your {label} is locked - {sealed.name ? `${sealed.name}'s` : 'his'} team has kicked off, so this slot can no longer change.</p>
+        ) : view?.phase === 'open' || !view ? (
           <CfpPicker rows={rows} contestId={view?.contest?.id ?? null} slot={slot} slotLabel={label}
             teams={teams} days={days} canEnter={g.access.enter && view?.phase === 'open'} signinHref={g.signinHref} />
         ) : (

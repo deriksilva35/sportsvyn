@@ -26,7 +26,7 @@ export default function CfpPlayerCard({ row, card = null, statusAt = null, conte
           <small>{[row.team, row.position, row.seed != null ? `#${row.seed} seed` : null, row.kickoff].filter(Boolean).join(' · ')}</small>
         </div>
         <p className="cf-note" data-status-line="1">
-          <b>Status: {status}</b>{row.badge?.note ? ` - ${row.badge.note}` : ''}{statusAt ? ` · updated ${statusAt}` : ''}
+          <b>Status: {status}</b>{row.badge?.note && !row.warning ? ` - ${row.badge.note}` : ''}{statusAt ? ` · updated ${statusAt}` : ''}
         </p>
         {row.warning ? <p className="cf-warn">{row.warning}</p> : null}
         {row.tag ? <span className="cf-tag">{row.tag}</span> : null}

@@ -55,7 +55,7 @@ export default function CfpBoard({ rows = [], columns = [], leagues = [], picked
         {shown.length ? shown.map((r) => (
           <div key={r.userId} className={`cf-rk${String(r.userId) === String(viewerId) ? ' you' : ''}`} data-rank={r.rank} data-house={r.house ? '1' : '0'}>
             <span className="n">{r.rank}</span>
-            <span className="h">{String(r.userId) === String(viewerId) ? 'you' : r.handle}{r.house ? <small> · house</small> : null}</span>
+            <span className="h"><em>{String(r.userId) === String(viewerId) ? 'you' : r.handle}</em>{r.house ? <small> · house</small> : null}</span>
             {columns.map((c) => (
               <span key={c.round} className={`c${liveRound === c.round && r.rounds?.[c.round]?.kind === 'live' ? ' live' : ''}`}>{cell(r.rounds?.[c.round])}</span>
             ))}
