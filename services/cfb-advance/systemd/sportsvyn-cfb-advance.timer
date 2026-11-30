@@ -1,0 +1,14 @@
+# sportsvyn-cfb-advance.timer - trigger (b), the safety net: 13:00Z daily, the
+# after the overnight CFBD ticks, whether or not the poller's stage-over kick fired.
+# ENABLE IT FOR THE CFP WEEKS ONLY (selection day, 6 Dec 2026, to the final, 25 Jan
+# 2027); outside them the import finds no bracket and stages nothing.
+[Unit]
+Description=Sportsvyn CFP bracket advance, 13:00Z daily
+
+[Timer]
+OnCalendar=*-*-* 13:00:00 UTC
+Persistent=true
+Unit=sportsvyn-cfb-advance@timer.service
+
+[Install]
+WantedBy=timers.target
