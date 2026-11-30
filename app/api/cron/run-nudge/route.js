@@ -27,6 +27,7 @@ import { withAdvisoryLock } from '@/lib/pollers/lock';
 import { recordRun, recordDecision } from '@/lib/pollers/runRecorder';
 import { maybeAlert } from '@/lib/pollers/alerts';
 import { unsetForRound } from '@/lib/run/alerts';
+import { RUN_SPORTS } from '@/lib/run/sports';
 import { pushEnabled } from '@/lib/push/apns';
 import { notifyPersonalized } from '@/lib/push/notify';
 
@@ -62,7 +63,7 @@ export async function GET(request) {
     run: async () => {
       const open = await sql`
         SELECT id, week, locks_at FROM contests
-         WHERE game_type = 'run' AND sport = 'mlb' AND NOT settled
+         WHERE game_type = 'run' AND sport = ANY(${RUN_SPORTS}) AND NOT settled
            AND opens_at <= now()
          ORDER BY week ASC`;
       const due = dueForNudge(open, new Date());
