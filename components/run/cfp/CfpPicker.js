@@ -1,0 +1,92 @@
+'use client';
+
+// components/run/cfp/CfpPicker.js - screen 2, "Pick a player". Team and day
+// chips, "Playing only" on by default, and one row per player: team, seed,
+// kickoff, PPR avg, status badge + note, ADD.
+//
+// EVERY ROW ARRIVES DECIDED. lib/run/cfpView.js pickRows() ran the engine's
+// refuseReason and status canAdd on the server; this component filters and
+// draws, and never decides who may be added. A burned or already-picked row is
+// greyed with its tag; an OUT / OPTED OUT row says why it cannot be added; a Q
+// row adds with its warning line showing.
+
+import { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { CfpAddButton } from './CfpButtons.js';
+
+export default function CfpPicker({
+  rows = [], contestId = null, slot = null, slotLabel = null, teams = [], days = [],
+  canEnter = false, signinHref = '/signin',
+}) {
+  const [team, setTeam] = useState('all');
+  const [day, setDay] = useState('all');
+  const [playingOnly, setPlayingOnly] = useState(true);
+
+  const shown = useMemo(() => rows.filter((r) => (slot ? r.eligible : true)
+    && (team === 'all' || String(r.teamId) === String(team))
+    && (day === 'all' || r.day === day)
+    && (!playingOnly || r.playing || r.mine)), [rows, slot, team, day, playingOnly]);
+
+  return (
+    <div className="cf-picker" data-slot={slot ?? ''}>
+      <div className="cf-chips" aria-label="Teams">
+        <button type="button" className={`cf-chip${team === 'all' ? ' on' : ''}`} onClick={() => setTeam('all')}>All teams</button>
+        {teams.map((t) => (
+          <button key={t.teamId} type="button" className={`cf-chip${String(team) === String(t.teamId) ? ' on' : ''}`}
+            onClick={() => setTeam(String(t.teamId))} data-team={t.teamId}>{t.abbr}{t.seed ? ` · ${t.seed}` : ''}</button>
+        ))}
+      </div>
+      {days.length > 1 ? (
+        <div className="cf-chips" aria-label="Days">
+          <button type="button" className={`cf-chip${day === 'all' ? ' on' : ''}`} onClick={() => setDay('all')}>All days</button>
+          {days.map((d) => (
+            <button key={d.key} type="button" className={`cf-chip${day === d.key ? ' on' : ''}`}
+              onClick={() => setDay(d.key)} data-day={d.key}>{d.label}</button>
+          ))}
+        </div>
+      ) : null}
+      <label className="cf-toggle">
+        <input type="checkbox" checked={playingOnly} onChange={(e) => setPlayingOnly(e.target.checked)} data-playing-only="1" />
+        Playing only
+      </label>
+
+      <div className="cf-card">
+        {shown.length ? shown.map((r) => {
+          const gone = r.mine || r.usedIn != null || !r.canAdd;
+          return (
+            <div key={r.playerId} className={`cf-prow${gone ? ' gone' : ''}`} data-player={r.playerId}
+              data-reason={r.reason ?? ''} data-tag={r.tag ?? ''}>
+              <div className="cf-who">
+                <Link className="nm" href={`/run/cfp/player/${r.playerId}${slot ? `?slot=${slot}` : ''}`}>
+                  {r.short}
+                  {r.badge ? <span className={`cf-badge ${r.badge.status}`} data-status={r.badge.status}>{r.badge.label}</span> : null}
+                </Link>
+                <div className="cf-meta">
+                  <i>{r.team}</i>
+                  {r.position ? <span>{r.position}</span> : null}
+                  {r.seed != null ? <span>#{r.seed} seed</span> : null}
+                  {r.kickoff ? <span>{r.kickoff}</span> : null}
+                  <span>{r.ppg != null ? `${r.ppg} PPR avg` : '– PPR avg'}</span>
+                </div>
+                {r.badge?.note ? <small>{r.badge.note}</small> : null}
+                {r.warning ? <p className="cf-warn">{r.warning}</p> : null}
+                {r.tag ? <span className="cf-tag">{r.tag}</span> : null}
+                {!r.tag && r.reasonLine ? <p className="cf-err">{r.reasonLine}</p> : null}
+              </div>
+              {canEnter ? (
+                <CfpAddButton contestId={contestId} slot={r.slot} disabled={!r.canAdd}
+                  player={{ playerId: r.playerId, teamId: r.teamId, kind: r.kind, position: r.position, name: r.short, team: r.team }} />
+              ) : null}
+            </div>
+          );
+        }) : (
+          <p className="cf-none">
+            {rows.length ? `Nobody matches${playingOnly ? ' - try turning off "Playing only"' : ''}.`
+              : `The player pool for this round is still being built${slotLabel ? ` - ${slotLabel}s will show here` : ''}.`}
+          </p>
+        )}
+      </div>
+      {!canEnter ? <p className="cf-note"><Link className="cf-btn wide" href={signinHref}>Sign in to add players</Link></p> : null}
+    </div>
+  );
+}
