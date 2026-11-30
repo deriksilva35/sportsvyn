@@ -4,12 +4,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stubPath } from '../../lib/testing/stubDir.mjs';
-import { BDL_ENDPOINTS, judgeProbe } from './bdlProbe.mjs';
+import { BDL_ENDPOINTS, judgeProbe, endpointsToProbe, mlbOnceCheckDue, MLB_ONCE_CHECK_DATE } from './bdlProbe.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BIN = path.join(HERE, '..', 'bin', 'provider-health');
@@ -17,11 +17,13 @@ const KEY = 'FAKEBDLKEY_9f8e7d6c5b4a';
 const SUMMARY = /^SUMMARY provider-health status=(ok|regression) providers=\d+ stale=\d+ stalest=\S+ probe=(ok|bad|skipped) ratelimit_low=(-|[a-z,]+)$/;
 
 // bdl: path -> { status, remaining, limit }; anything not listed answers 200 with plenty left.
-function run({ bdl = {}, token = true, hang = false } = {}) {
+function run({ bdl = {}, token = true, hang = false, mlbGames = 0, fakeNow = null } = {}) {
   const stub = stubPath('provider-health-fetch.mjs');
   writeFileSync(stub, `
 const BDL = ${JSON.stringify(bdl)};
 globalThis.__calls = [];
+if (${JSON.stringify(fakeNow)}) { const RealDate = Date; const T = new RealDate(${JSON.stringify(fakeNow)}).getTime();
+  globalThis.Date = class extends RealDate { constructor(...a) { a.length ? super(...a) : super(T); } static now() { return T; } }; }
 globalThis.fetch = async (url, init) => {
   if (String(url).startsWith('https://api.balldontlie.io/')) {
     const p = new URL(url).pathname.slice(1);
@@ -31,6 +33,7 @@ globalThis.fetch = async (url, init) => {
     return new Response('{}', { status: o.status ?? 200, headers: { 'x-ratelimit-remaining': String(o.remaining ?? 590), 'x-ratelimit-limit': String(o.limit ?? 600) } });
   }
   const q = JSON.parse(init.body).queries.at(-1).query;
+  if (q.includes('count(*)::int AS n')) return new Response(JSON.stringify({ results: [{ rows: [{ n: ${mlbGames} }] }] }), { status: 200, headers: { 'content-type': 'application/json' } });
   const rows = /provider_freshness_v/.test(q) ? [{ provider: 'bdl', max_age_min: 30, expected: false, age_min: 2 }] : [];
   return new Response(JSON.stringify({ results: [{ rows }] }), { status: 200, headers: { 'content-type': 'application/json' } });
 };
@@ -73,7 +76,7 @@ test('provider-health, all BDL ok: exit 0, probe=ok, key never printed', () => {
   assert.equal(r.status, 0, r.stderr);
   assert.match(last(r), SUMMARY);
   assert.match(last(r), /status=ok .* probe=ok ratelimit_low=-$/);
-  assert.match(r.stdout, /bdl probe 12 endpoints: all ok/);
+  assert.match(r.stdout, /bdl probe 10 endpoints: all ok/);
   assert.ok(!(r.stdout + r.stderr).includes(KEY));
 });
 
@@ -109,4 +112,56 @@ test('provider-health: no bdl.token skips the probe (exit 0, probe=skipped); a h
   const hung = run({ hang: true });
   assert.equal(hung.status, 0, hung.stderr + hung.stdout);
   assert.match(hung.stdout, /\(no answer from 1\)/);
+});
+
+// ---- 30 Nov: MLB plays + lineups are gated (BDL dropped them for the off-season) ----
+const MLB_401 = { 'mlb/v1/plays': { status: 401 }, 'mlb/v1/lineups': { status: 401 } };
+
+test('MLB gate: no MLB game in 14 days -> plays and lineups are not probed, their 401 opens no ticket', () => {
+  const names = endpointsToProbe({ mlbActive: false, now: new Date('2026-12-01T12:00:00Z') }).map((e) => e.endpoint);
+  assert.ok(!names.includes('mlb/v1/plays') && !names.includes('mlb/v1/lineups'));
+  assert.ok(names.includes('mlb/v1/games') && names.includes('nba/v1/plays'), 'every other endpoint unchanged');
+  assert.equal(names.length, 10);
+  const r = run({ bdl: MLB_401, mlbGames: 0, fakeNow: '2026-12-01T12:00:00Z' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /bdl probe 10 endpoints: all ok/);
+  assert.match(r.stdout, /mlb plays\+lineups gated off/);
+  assert.match(last(r), /status=ok .* probe=ok/);
+});
+
+test('MLB gate: an MLB game inside 14 days -> both endpoints probed, a 401 is stale and names it', () => {
+  assert.equal(endpointsToProbe({ mlbActive: true, now: new Date('2026-12-01T12:00:00Z') }).length, 12);
+  const r = run({ bdl: MLB_401, mlbGames: 1, fakeNow: '2026-04-01T12:00:00Z' });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /bdl probe 12 endpoints: BAD/);
+  assert.match(r.stdout, /mlb\/v1\/plays:401/);
+  assert.match(last(r), /status=regression .* probe=bad/);
+  assert.equal(run({ mlbGames: 1, fakeNow: '2026-04-01T12:00:00Z' }).status, 0, 'and healthy when they answer');
+});
+
+test('MLB gate SQL: MLB league, live or scheduled within the 14-day window', () => {
+  const sql = readFileSync(new URL('./bdlProbe.mjs', import.meta.url), 'utf8');
+  assert.match(sql, /l\.slug = 'mlb'/);
+  assert.match(sql, /interval '\$\{MLB_GATE_DAYS\} days'/);
+  assert.match(sql, /MLB_GATE_DAYS = 14/);
+});
+
+test('one-off check: 2027-03-01 UTC only - not before, not after - and a 401 then tickets', () => {
+  assert.equal(MLB_ONCE_CHECK_DATE, '2027-03-01');
+  assert.equal(mlbOnceCheckDue(new Date('2027-02-28T23:59:59Z')), false);
+  assert.equal(mlbOnceCheckDue(new Date('2027-03-01T00:00:00Z')), true);
+  assert.equal(mlbOnceCheckDue(new Date('2027-03-01T23:59:59Z')), true);
+  assert.equal(mlbOnceCheckDue(new Date('2027-03-02T00:00:00Z')), false);
+  assert.equal(endpointsToProbe({ mlbActive: false, now: new Date('2027-03-01T08:00:00Z') }).length, 12);
+  assert.equal(endpointsToProbe({ mlbActive: false, now: new Date('2027-03-02T08:00:00Z') }).length, 10);
+  // the real bin, clock pinned: no MLB game, still probed on the day, 401 is a ticket-opening regression
+  const on = run({ bdl: MLB_401, mlbGames: 0, fakeNow: '2027-03-01T12:00:00Z' });
+  assert.equal(on.status, 1, on.stdout + on.stderr);
+  assert.match(on.stdout, /one-off 2027-03-01 check/);
+  assert.match(last(on), /status=regression .* stalest=bdl:mlb\/v1\/(plays|lineups):401 probe=bad/);
+  for (const day of ['2027-02-28T12:00:00Z', '2027-03-02T12:00:00Z']) {
+    const off = run({ bdl: MLB_401, mlbGames: 0, fakeNow: day });
+    assert.equal(off.status, 0, day);
+    assert.match(off.stdout, /bdl probe 10 endpoints: all ok/);
+  }
 });
