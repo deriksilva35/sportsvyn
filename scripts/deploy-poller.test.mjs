@@ -67,10 +67,11 @@ echo "2026-10-04T12:57:31+00:00 host sportsvyn-live[42]: 2026-10-04T12:57:31.521
     'package.json': pkg,
     'services/_preload/prod-db.mjs': '// preload\n',
     'services/live-poller/index.mjs': 'export const v = "a";\n',
-    'services/daily-tick/index.mjs': '\n', 'services/mlb-advance/index.mjs': '\n',
+    'services/daily-tick/index.mjs': '\n', 'services/mlb-advance/index.mjs': '\n', 'services/cfb-advance/index.mjs': '\n',
     ...unit('live-poller', 'sportsvyn-live-poller.service'),
     ...unit('daily-tick', 'sportsvyn-daily-tick.service'), ...unit('daily-tick', 'sportsvyn-daily-tick.timer'),
     ...unit('mlb-advance', 'sportsvyn-mlb-advance@.service'), ...unit('mlb-advance', 'sportsvyn-mlb-advance.timer'),
+    ...unit('cfb-advance', 'sportsvyn-cfb-advance@.service'), ...unit('cfb-advance', 'sportsvyn-cfb-advance.timer'),
   });
   C.b = commit('B', { 'services/live-poller/index.mjs': 'export const v = "b";\n' });
   C.c = commit('C', { 'services/live-poller/index.mjs': 'export const v = "c";\n' });
@@ -121,13 +122,13 @@ test('deploy A with --install-units: release, units, switch, restart, proof', ()
   assert.equal(readlinkSync(path.join(rel, '.env.local')), path.join(MAIN, '.env.local'), '.env.local is a symlink to the main tree');
   assert.equal(statSync(path.join(rel, 'node_modules/next/package.json')).ino, statSync(path.join(MAIN, 'node_modules/next/package.json')).ino,
     'node_modules hardlinked, same deps');
-  assert.equal(readdirSync(UNITS).length, 5, 'every unit installed');
+  assert.equal(readdirSync(UNITS).length, 7, 'every unit installed');
   assert.match(r.stdout, /previous unit files saved in /);
   // a second install backs up the first: the files it replaces are kept
   const again = deploy([C.a, '--install-units']);
   assert.equal(again.status, 0, out(again));
   const baks = readdirSync(path.join(ROOT, 'unit-backup'));
-  assert.ok(baks.some((b) => readdirSync(path.join(ROOT, 'unit-backup', b)).length === 5), 'the replaced units were saved');
+  assert.ok(baks.some((b) => readdirSync(path.join(ROOT, 'unit-backup', b)).length === 7), 'the replaced units were saved');
   assert.match(log(), /systemctl --user daemon-reload\nsystemctl --user restart sportsvyn-live-poller.service/);
   assert.match(r.stdout, new RegExp(`PROOF .*live-poller starting: pid=42 head=${C.a.slice(0, 7)}`));
   assert.match(spawnSync('git', ['-C', MAIN, 'worktree', 'list', '--porcelain'], { encoding: 'utf8' }).stdout, /locked/, 'the release worktree is locked');
@@ -201,6 +202,7 @@ test('boot check: a release whose entry dies at import is refused; current and t
     'services/live-poller/index.mjs': gated('live-poller'),
     'services/daily-tick/index.mjs': gated('daily-tick'),
     'services/mlb-advance/index.mjs': gated('mlb-advance'),
+    'services/cfb-advance/index.mjs': gated('cfb-advance'),
   });
   const g = commit('G the 5 Oct TDZ', {
     'services/live-poller/index.mjs': gated('live-poller', 'const kick = { log };\nconst log = () => {};\n'),
@@ -209,7 +211,7 @@ test('boot check: a release whose entry dies at import is refused; current and t
 
   let r = deploy([f]);
   assert.equal(r.status, 0, out(r));
-  assert.match(r.stdout, /\[boot-check\] live-poller: ok\n\[boot-check\] daily-tick: ok\n\[boot-check\] mlb-advance: ok/);
+  assert.match(r.stdout, /\[boot-check\] live-poller: ok\n\[boot-check\] daily-tick: ok\n\[boot-check\] mlb-advance: ok\n\[boot-check\] cfb-advance: ok/);
   assert.match(r.stdout, /boot check passed/);
   assert.equal(current(), f);
 
