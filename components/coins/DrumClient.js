@@ -141,7 +141,7 @@ export default function DrumClient({ view, countdownText, signinHref = '/signin'
 
       <div className="cn-fine">
         Coins are earned by playing, never sold, and have no cash value. Each coin is one entry in the drum it sits in.
-        {launch ? 'Prizes start soon: the first drawing will be announced here. ' : 'Winners are drawn at random Tuesday 9:00 am PT and told by push and email. '}US residents 18+ to win. <Link href="/coins/rules">Official rules</Link>
+        {launch ? ' Prizes start soon: the first drawing will be announced here. ' : ' Winners are drawn at random Tuesday 9:00 am PT and told by push and email. '}US residents 18+ to win. <Link href="/coins/rules">Official rules</Link>
       </div>
 
       {canStep && (
