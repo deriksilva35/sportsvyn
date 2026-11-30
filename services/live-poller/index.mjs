@@ -15,11 +15,14 @@
 import { neon } from '@neondatabase/serverless';
 import { cadence, sleepUntilNext, kickoffDelta, afterPoll } from '../../lib/live/cadence.js';
 import { addCalls, callsToday, applyCap, overCap, DEFAULT_CAP } from '../../lib/live/quota.js';
+import { shouldPoll, createCapNotes } from '../../lib/live/capPolicy.js';
 import { StatsTracker, nbaPlaysDue } from '../../lib/live/statsCadence.js';
 import { syncGameStats } from '../../lib/gridiron/gameStatsSync.js';
 import { syncMlbGameStats } from '../../lib/mlb/statsSync.js';
 import { syncMlbPlays } from '../../lib/mlb/playsSync.js';
 import { syncNbaGameStats, syncNbaLastPlay } from '../../lib/nba/statsSync.js';
+import { createNflPlays, liveNflGames, playsWrittenAt } from '../../lib/live/nflPlays.js';
+import { importPlaysFor } from '../../lib/gridiron/playsImport.js';
 import { snapshotLiveBoards } from '../../lib/boards/live.js';
 import { snapshotMlbBoards } from '../../lib/boards/mlb.js';
 import { kickIfDayDone } from '../../lib/mlb/advanceKick.js';
@@ -30,8 +33,10 @@ import { LIVE_LOCK } from '../../lib/live/handshake.js';
 import { withBdlErrors } from '../../lib/bdl/http.js';
 import { reportBdlErrors } from '../../lib/pollers/bdlFailure.js';
 import { checkWatchdogAlive, CHECK_EVERY_MS as WATCHDOG_CHECK_MS } from '../../lib/ops/watchdogWatch.js';
+import { parseProviderError } from '../../lib/pollers/providerError.js';
 import { withAdvisoryLock, directConnectionString, lockKey } from '../../lib/pollers/lock.js';
-import { pollOnce, sweepLostFinals, cfbdScoreboard, bdlDay, mlbDay, fromCfbd, fromBdl, fromMlb, mlbDetail, mlbEnrich, mlbKickoff, nbaDay, fromNba, nbaDetail, nbaKickoff, writeNbaDetail } from './poll.mjs';
+import { resolveBdlGameId } from '../../lib/cfb/bdlLive.js';
+import { pollOnce, sweepLostFinals, cfbdScoreboard, cfbScoreboardWithFallback, bdlAsCfbdScoreboard, bdlDay, mlbDay, fromCfbd, fromBdl, fromMlb, mlbDetail, mlbEnrich, mlbKickoff, nbaDay, fromNba, nbaDetail, nbaKickoff, writeNbaDetail } from './poll.mjs';
 import { sportOf } from '../../lib/live/vocabulary.js';
 import { dispatch } from '../../lib/push/dispatch.js';
 import { drainPushCounts } from '../../lib/push/warn.js';
@@ -72,9 +77,51 @@ const HEAD = (() => {
   catch { return 'unknown'; }
 })();
 
+// Map(BDL ncaaf game id -> CFBD game id) for CFB games near now, from our own
+// cached ids (external_ids.bdl_ncaaf_game_id). A game about to kick or live
+// with no cached id is resolved here by name against the BDL rows this poll
+// already fetched (lib/cfb/bdlLive.js resolveBdlGameId; no extra call) and
+// cached, so BDL-primary does not wait for the box-score cron to bridge it.
+const cfbBridge = async (bdlRows = []) => {
+  const rows = await sql`
+    SELECT m.id, m.kickoff_at, m.status, m.external_ids, h.name AS home_name, a.name AS away_name
+      FROM matches m JOIN leagues l ON l.id = m.league_id AND l.slug = 'cfb'
+      LEFT JOIN teams h ON h.id = m.home_team_id
+      LEFT JOIN teams a ON a.id = m.away_team_id
+     WHERE m.external_ids ? 'cfbd_game_id'
+       AND m.kickoff_at > now() - interval '2 days' AND m.kickoff_at < now() + interval '1 day'`;
+  const map = new Map();
+  const soon = Date.now() + 30 * 60_000;
+  for (const m of rows) {
+    let bdl = m.external_ids?.bdl_ncaaf_game_id ?? null;
+    const near = m.status === 'live' || (m.status === 'scheduled' && new Date(m.kickoff_at).getTime() <= soon);
+    if (bdl == null && near && bdlRows.length) {
+      try {
+        const r = await resolveBdlGameId(m, {
+          fetchGames: async () => bdlRows,
+          saveGameId: async (id, gid) => { await sql`
+            UPDATE matches SET external_ids = COALESCE(external_ids, '{}'::jsonb)
+                   || jsonb_build_object('bdl_ncaaf_game_id', ${String(gid)}::text)
+             WHERE id = ${id}`; },
+        });
+        if (r.id != null) { bdl = r.id; log(`[cfb] bridged match=${m.id} bdl=${r.id}`); }
+      } catch (e) { log(`[cfb] bridge failed match=${m.id}: ${e.message}`); }
+    }
+    if (bdl != null) map.set(String(bdl), m.external_ids.cfbd_game_id);
+  }
+  return map;
+};
+
 const LEAGUES = [
+  // BDL FIRST, CFBD WHEN IT FAILS (sat-1: CFBD /scoreboard went 401 on 24 Oct;
+  // Derik's BDL plan covers CFB). The bridge is our own cached BDL id per game.
   { slug: 'cfb', providerKey: 'cfbd_game_id', normalise: fromCfbd,
-    fetcher: () => cfbdScoreboard()() },
+    fetcher: (now, hooks) => cfbScoreboardWithFallback({
+      onPrimaryError: hooks?.onPrimaryError,
+      primary: bdlAsCfbdScoreboard({ bridge: cfbBridge }),
+      fallback: () => cfbdScoreboard()(),
+      log,
+    })(now) },
   { slug: 'nfl', providerKey: 'bdl_game_id', normalise: fromBdl,
     fetcher: (now) => bdlDay(new Date(now).toISOString().slice(0, 10))() },
   // MLB. SAME CADENCE AS THE NFL - one slate call per poll - but its live
@@ -216,7 +263,10 @@ async function release(client, league) {
 
 async function loop(lg) {
   let lock = null, windowId = null, failures = 0, pending = 0, lastBeat = 0, lastProbables = 0;
-  const window = { polls: 0, scoreChanges: 0, finals: 0, events: 0, calls: 0, unmapped: [], latencies: [], statsCalls: 0, lineups: 0, probables: 0, plays: 0, bdlErrors: 0 };
+  // The latest provider failure for this league (latest wins; a clean poll clears it). It rides
+  // the heartbeat and the window row as summary.provider_error (lib/pollers/providerError.js).
+  let providerError = null;
+  const window = { polls: 0, scoreChanges: 0, finals: 0, events: 0, calls: 0, unmapped: [], latencies: [], statsCalls: 0, lineups: 0, probables: 0, plays: 0, nflPlays: 0, nflPlaysFailed: 0, bdlErrors: 0, pollFailures: 0 };
   // BOX SCORE PULLS: every 10th live poll per live game, once at final.
   // MLB JOINS ON THE SAME TRACKER. Its ingest existed and was called by
   // nothing, so mlb_player_game_stats stayed empty on every game ever played -
@@ -224,11 +274,17 @@ async function loop(lg) {
   // healthily. One shared cadence, two sports, one quota count.
   // THE NBA JOINS TOO (nba-core): nba_player_game_stats is what Tonight's Six
   // will settle against, and an ingest nothing calls is the October lesson.
+  // NFL PLAY-BY-PLAY, EVERY TICK (drive-2, lib/live/nflPlays.js): started here, never awaited
+  // by the score poll, failures counted and logged. Null for every other league.
+  const nflPlays = lg.slug === 'nfl'
+    ? createNflPlays({ importFn: (id) => importPlaysFor(id), listFn: () => liveNflGames(sql), lastFn: (ids) => playsWrittenAt(sql, ids), log })
+    : null;
   const stats = (lg.slug === 'nfl' || lg.slug === 'mlb' || lg.slug === 'nba') ? new StatsTracker() : null;
   let statsCallsToday = 0;
 
   // THE LEAGUE'S CADENCE KNOBS, read once: the slate's decision and afterPoll use the same ones.
   const copts = lg.cadenceOpts ?? {};
+  const capNotes = createCapNotes(log);
   for (;;) {
     const now = new Date();
     let decision;
@@ -242,6 +298,7 @@ async function loop(lg) {
     const spent = await callsToday(sql, lg.slug, now).catch(() => 0);
     decision = applyCap(decision, spent + pending, lg.slug);
     const active = decision.state !== 'idle' && !decision.state.startsWith('idle');
+    capNotes.tick({ league: lg.slug, capped: decision.capped === true, calls: spent + pending, cap: DEFAULT_CAP[lg.slug], windowOpen: false, now });
 
     // --- lock + window lifecycle -----------------------------------------
     if (active && !lock) {
@@ -251,11 +308,15 @@ async function loop(lg) {
     }
     if (!active && lock) {
       // A WINDOW THAT SAW A SECONDARY-FEED 4xx/5xx CLOSES FAILED (ruling sun-6).
-      await closeWindow(windowId, { ...window, closedState: decision.state }, window.bdlErrors === 0);
+      // A POLL THAT FAILED OUTRIGHT CLOSES THE WINDOW FAILED TOO (sat-1: ok=true all day on a 401).
+      await closeWindow(windowId, { ...window, closedState: decision.state, ...(providerError ? { provider_error: providerError } : {}) }, window.bdlErrors === 0 && window.pollFailures === 0);
       await release(lock, lg.slug); lock = null; windowId = null;
-      Object.assign(window, { polls: 0, scoreChanges: 0, finals: 0, events: 0, calls: 0, unmapped: [], latencies: [], statsCalls: 0, lineups: 0, probables: 0, plays: 0, bdlErrors: 0 });
+      Object.assign(window, { polls: 0, scoreChanges: 0, finals: 0, events: 0, calls: 0, unmapped: [], latencies: [], statsCalls: 0, lineups: 0, probables: 0, plays: 0, nflPlays: 0, nflPlaysFailed: 0, bdlErrors: 0, pollFailures: 0 });
+      capNotes.windowClosed();
       log(`[${lg.slug}] window closed (${decision.state}) ${kickoffDelta(decision.nextKickoffAt, now)}`);
     }
+    // CAPPED = SLOW, NOT STOPPED: the window announces it once; the poll below still runs.
+    if (lock) capNotes.tick({ league: lg.slug, capped: decision.capped === true, calls: spent + pending, cap: DEFAULT_CAP[lg.slug], windowOpen: true, now });
 
     // --- the poll ---------------------------------------------------------
     // SCOPED FOR THE SECONDARY FEED (ruling sun-6). Every step below keeps its
@@ -266,11 +327,13 @@ async function loop(lg) {
     // as a FAILED row and alerted under this poller's own source
     // (lib/pollers/bdlFailure.js). Reporting never throws into the loop.
     const { bdlErrors } = await withBdlErrors(async () => {
-      if (active && lock && !decision.capped) {
+      if (shouldPoll({ active, lock })) {
         try {
+          // The primary feed's failure, whether or not a fallback then answered (CFB: CFBD -> BDL).
+          let primaryErr = null;
           const r = await pollOnce(sql, {
             league: lg.slug, providerKey: lg.providerKey,
-            fetcher: () => lg.fetcher(now), normalise: lg.normalise,
+            fetcher: () => lg.fetcher(now, { onPrimaryError: (e) => { primaryErr = parseProviderError(e?.message); } }), normalise: lg.normalise,
             enrich: lg.enrich ?? null, enrichScheduled: lg.enrichScheduled === true,
             // THE REGISTRY'S detail AND kickoffOf REACH pollOnce. detail was
             // declared on MLB's entry from 22 Sep and never passed here, so the
@@ -292,6 +355,7 @@ async function loop(lg) {
             log(`[${lg.slug}] lost-final sweep failed:`, String(e?.message ?? e).slice(0, 120));
           }
           failures = 0;
+          providerError = primaryErr;
           // THE POLL THAT FLIPPED A GAME LIVE WAS A PRE-KICK POLL; the sleep after it is not.
           decision = afterPoll(decision, { wentLive: r.wentLive ?? 0 }, copts);
           pending += r.calls;
@@ -344,6 +408,19 @@ async function loop(lg) {
               // Unmarked, so a later flip of the same game may still kick it.
               for (const id of ids) cfbKicked.delete(id);
               log('[cfb] box-score kick failed:', String(e?.message ?? e).slice(0, 120));
+            }
+          }
+          // NFL PLAYS: start what is due (never awaited), and book what finished since the
+          // last tick. A failed import closes the window FAILED, like any secondary-feed error.
+          if (nflPlays) {
+            await nflPlays.tick(now);
+            const d = nflPlays.drain();
+            pending += d.calls; window.calls += d.calls; window.nflPlays += d.imported;
+            if (d.failed) {
+              window.nflPlaysFailed += d.failed; window.bdlErrors += d.failed;
+              if (windowId != null) {
+                await sql`UPDATE sync_runs SET ok = false, summary = ${JSON.stringify({ ...window })}::jsonb WHERE id = ${windowId}`.catch(() => {});
+              }
             }
           }
           if (stats) {
@@ -434,6 +511,15 @@ async function loop(lg) {
         } catch (e) {
           failures += 1;
           log(`[${lg.slug}] poll failed (${failures}):`, e.message);
+          // THE LEDGER SAYS SO NOW, not at window close: a window can last all day. ok=false and
+          // the provider_error (status code + endpoint name only) go on the open window row.
+          window.pollFailures += 1;
+          providerError = parseProviderError(e?.message) ?? providerError;
+          if (windowId != null) {
+            await sql`UPDATE sync_runs SET ok = false,
+                      summary = ${JSON.stringify({ ...window, ...(providerError ? { provider_error: providerError } : {}) })}::jsonb
+                      WHERE id = ${windowId}`.catch(() => {});
+          }
           if (failures >= ALERT_AFTER_FAILURES) {
             const { maybeAlert } = await import('../../lib/pollers/alerts.js');
             await maybeAlert(sql, {
@@ -476,13 +562,13 @@ async function loop(lg) {
     if (Date.now() - lastBeat >= HEARTBEAT_MS) {
       const total = pending ? await addCalls(sql, lg.slug, pending, now).catch(() => null) : spent;
       pending = 0; lastBeat = Date.now();
-      await heartbeat(lg.slug, decision.state, { callsToday: total, cap: DEFAULT_CAP[lg.slug], live: decision.liveCount, ...(stats ? { statsCalls: statsCallsToday } : {}) }).catch(() => {});
+      await heartbeat(lg.slug, decision.state, { ...(providerError ? { provider_error: providerError } : {}), callsToday: total, cap: DEFAULT_CAP[lg.slug], live: decision.liveCount, ...(stats ? { statsCalls: statsCallsToday } : {}), ...(nflPlays ? { nflPlaysAt: nflPlays.lastOkAt } : {}) }).catch(() => {});
       if (overCap(total, lg.slug)) {
         const { maybeAlert } = await import('../../lib/pollers/alerts.js');
         await maybeAlert(sql, {
           source: `live-poller-${lg.slug}`,
           subject: `live poller: ${lg.slug} hit its daily provider cap`,
-          body: `${total} calls today against a cap of ${DEFAULT_CAP[lg.slug]}. Dropped to the idle cadence.`,
+          body: `${total} calls today against a cap of ${DEFAULT_CAP[lg.slug]}. Polling continues at the 5-minute cadence.`,
         }).catch(() => {});
       }
     }

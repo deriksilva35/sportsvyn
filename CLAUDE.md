@@ -38,9 +38,51 @@ Restart the droplet's Remote Control session for this repo with:
 
 - Memory: the droplet has 8 GB RAM and the kernel kills anything that exceeds it (a python process hit 6.5 GB on Sep 25 and took this session down). Never load a full table, query result, or large file into memory in python or node. Stream or batch rows, and use LIMIT when exploring data. Image and ML tools (rembg, image resizing, anything that loads a model) belong on the Mac, not the droplet; if they must run here, process one downscaled image at a time.
 
+## PR WORKFLOW (tue-2, standing)
+
+Every change lands through a PR into main. The GitHub check "SPORTSVŶN test suite"
+(.github/workflows/tests.yml) IS the suite run: there is no separate local full run.
+While building, run the touched tests and `npx eslint <touched>` locally.
+- Merge when the check is green AND the Vercel preview for the PR head is READY, with a
+  merge commit (how: the merge rule below). Never rebase, never squash;
+  main comes into a branch by merge.
+- Merge rule (main-crew-gate ruleset is live; classic protection removed):
+  For YOUR PRs:
+    1) Confirm the required check "SPORTSVŶN test suite" is green on the
+       PR head commit.
+    2) Merge server-side:
+       gh api -X PUT repos/deriksilva35/sportsvyn/pulls/<n>/merge -f merge_method=merge
+  MERGE COMMITS ONLY (CrewOS ops, 22 Nov; holds until ops says the new filer is
+  installed): every PR lands with a merge commit, via the API PUT above
+  (merge_method=merge), the GitHub Merge button, or `gh pr merge <n> --merge`.
+  Never squash, never `git merge --ff-only` + push to main. CrewOS files
+  migration Approvals cards ONLY from merge commits on main, so a migration that
+  lands any other way never gets a card and never gets applied.
+  Never use --admin (it skips the check too). If the API merge is refused
+  with the check green, stop and report.
+- Then wait for production Vercel READY on the merge commit.
+- MIGRATIONS (crew-migrate, standing): a migration ships as migrations/NNN_*.sql inside
+  the PR, numbered as the next free number on origin/main. If it cannot run in a
+  transaction, its first line is `-- crew-migrate: no-transaction`.
+  - Never apply a migration to PROD yourself, and never put an apply command in a report.
+  - After the merge, CrewOS files an Approvals card, Derik taps it, and crew-migrate applies it.
+  - A migration PR needs Derik's approving review on GitHub before it merges. Stop at green
+    and ask him; the merge rule above waits for that review.
+- STACKED PRs: when a PR's base is another PR's branch, retarget it to main
+  (gh pr edit <n> --base main) BEFORE merging the base PR, or merge the base
+  without deleting its branch. Deleting the base branch on merge CLOSES the
+  stacked PR, and a closed PR cannot be retargeted; it has to be reopened as a
+  new PR from the same branch. Receipt, 29 Oct (thu-4): #68 sat on #67's branch,
+  #67 merged with its branch deleted, #68 closed, re-filed as #69.
+
+THIS DOES NOT LOOSEN "THE SUITE IS THE WHOLE SUITE" below; it moves where it runs. The CI
+check is the full suite on the PR's merge tree, before the merge, so the rule holds: a green
+scoped run is still nothing, the baseline is still zero, and `git add` the new tests before
+pushing (CI runs tracked files). scripts/suite.sh remains the way to run the whole suite by hand.
+
 ## THE SUITE IS THE WHOLE SUITE, and it is the default
 
-ANY RELAY THAT MERGES RUNS THE FULL SUITE BEFORE THE MERGE. Not after it, not
+ANY RELAY THAT MERGES RUNS THE FULL SUITE BEFORE THE MERGE (since tue-2: the PR's CI check; see PR WORKFLOW above). Not after it, not
 on the touched directories, not on the files the relay opened - THERE IS NO
 TOUCHED-DIR SHORTCUT, and the same applies to any relay that commits or deploys.
 With env sourced:
@@ -374,3 +416,11 @@ release; it ships nothing. The script refuses a commit not on origin/main
 (--force overrides), prints the poller's own `live-poller starting: ... head=<sha>`
 journal line as proof, exits 1 if the head is wrong, and keeps three releases.
 Runbook, first install and journal reading: docs/ops/poller-deploy.md.
+
+## Processes on the shared droplet
+
+Never kill processes by name or pattern (pkill -f, killall). Stop only processes this session started, by their PID. All projects share this droplet.
+
+## CI: what counts as docs
+
+Any file a test reads is code for CI's purposes, regardless of extension or folder.

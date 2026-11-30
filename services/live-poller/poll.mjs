@@ -25,7 +25,7 @@ import { playsFor } from '../../lib/gridiron/playsImport.js';
 import { cfbdGet } from '../../lib/cfbd/client.js';
 import { winProbTick, logWinProb, logFinalWinProb, logHoldStart, logHoldRelease, WINPROB_SPORTS, heldWinProb } from '../../lib/winprob/live.js';
 
-import { bdlFetch } from '../../lib/bdl/http.js';
+import { bdlFetch, requireBdlKey } from '../../lib/bdl/http.js';
 
 // LAST SCORE KIND, PER TEAM, PER MATCH - in-memory, one process's worth.
 // A restart loses it, which only matters for the very next delta-of-2 for a
@@ -123,6 +123,95 @@ export function cfbdScoreboard({ classification = null } = {}) {
   };
 }
 
+/**
+ * CFB LIVE SCORES, TWO SOURCES (sat-1, 24 Oct 2026). CFBD /scoreboard
+ * began answering 401 ("requires a Patreon subscription at Tier 1") at
+ * 00:01Z that day, and every CFB poll failed: live games sat at 0-0 with no
+ * alert. BDL's /ncaaf/v1/games carries the same live score, period and clock,
+ * and its status_state uses CFBD's own tokens.
+ *
+ * BDL IS NOW PRIMARY AND SPEAKS CFBD: its day rows are reshaped into
+ * /scoreboard rows keyed by the CFBD id WE hold for the same
+ * game (external_ids.bdl_ncaaf_game_id, cached by lib/cfb/bdlLive.js), so
+ * pollOnce, fromCfbd and every gate after them are unchanged. A BDL game we
+ * hold no bridge for is dropped, never guessed.
+ */
+const BDL_TO_CFBD_STATUS = Object.freeze({ final: 'completed' });
+
+/** BDL ncaaf rows + Map(bdlId -> cfbdId) -> CFBD /scoreboard-shaped rows. PURE. */
+export function cfbdRowsFromBdl(bdlRows, bridge) {
+  const out = [];
+  for (const r of bdlRows ?? []) {
+    const cfbdId = bridge.get(String(r?.id));
+    if (cfbdId == null) continue;
+    const st = r?.status_state == null ? null : String(r.status_state);
+    out.push({
+      id: cfbdId,
+      status: st == null ? null : (BDL_TO_CFBD_STATUS[st] ?? st),
+      period: r?.period ?? null,
+      clock: r?.time ?? null,
+      homeTeam: { points: r?.home_score ?? null },
+      awayTeam: { points: r?.away_score ?? null },
+    });
+  }
+  return out;
+}
+
+/** One day of NCAAF from BDL (dates[] = that day). */
+export function bdlNcaafDay(dateIso) {
+  return async () => {
+    const key = process.env.BDL_API_KEY;
+    requireBdlKey(key);
+    const res = await bdlFetch(`/ncaaf/v1/games?dates[]=${dateIso}&per_page=100`, { key, describe: (s) => `BDL ${s} on /ncaaf/v1/games` });
+    const j = await res.json();
+    return { rows: j?.data ?? [], calls: 1 };
+  };
+}
+
+/**
+ * BDL's NCAAF day rows for today and yesterday (UTC - an evening kickoff is
+ * yesterday's game after 00:00Z), reshaped to /scoreboard rows by
+ * cfbdRowsFromBdl. `bridge(bdlRows)` returns Map(bdlId -> cfbdId) from our own
+ * matches, resolving any near game that has no cached BDL id yet.
+ */
+export function bdlAsCfbdScoreboard({ day = bdlNcaafDay, bridge }) {
+  return async (now = new Date()) => {
+    const d = (off) => new Date(new Date(now).getTime() + off * 86_400_000).toISOString().slice(0, 10);
+    const [a, b] = await Promise.all([day(d(0))(), day(d(-1))()]);
+    const all = [...a.rows, ...b.rows];
+    // The bridge sees the rows: a game we have no BDL id for yet is resolved
+    // against them (names, no extra call) before it is looked up.
+    const map = await bridge(all);
+    return { rows: cfbdRowsFromBdl(all, map), calls: a.calls + b.calls, source: 'bdl' };
+  };
+}
+
+/**
+ * BDL FIRST, CFBD SECOND (sat-1 ruling: Derik's BDL plan covers CFB; no CFBD
+ * Tier-1 key). On any BDL failure the CFBD /scoreboard call is tried; if both
+ * fail, the PRIMARY's error is the one thrown, so the journal names the source
+ * the poller actually depends on. A BDL answer with no bridged rows while we
+ * hold live games is not a failure here - pollOnce counts those as unmatched.
+ */
+export function cfbScoreboardWithFallback({ primary, fallback, log = () => {}, onPrimaryError = null }) {
+  return async (now = new Date()) => {
+    try {
+      return await primary(now);
+    } catch (e) {
+      // THE HOOK RUNS BEFORE THE FALLBACK: the primary's failure is recorded (provider_error
+      // in the ledger) even when BDL answers and the poll as a whole succeeds. Contained.
+      try { onPrimaryError?.(e); } catch { /* reporting never costs the poll */ }
+      try {
+        const r = await fallback(now);
+        log(`[cfb] primary failed (${String(e?.message ?? e).slice(0, 80)}); fallback rows=${r.rows?.length ?? 0}`);
+        return { ...r, calls: (r.calls ?? 1) + 1 };
+      } catch {
+        throw e;
+      }
+    }
+  };
+}
+
 // DATES[], NOT SEASONS[]. The season query pages the whole schedule at 100 a
 // page - three calls to learn about twelve games - and every page after the
 // first is spent on games that finished in September. One day is one call and
@@ -130,7 +219,7 @@ export function cfbdScoreboard({ classification = null } = {}) {
 export function bdlDay(dateIso) {
   return async () => {
     const key = process.env.BDL_API_KEY;
-    if (!key) throw new Error('BDL_API_KEY missing in env');
+    requireBdlKey(key);
     const res = await bdlFetch(`/nfl/v1/games?dates[]=${dateIso}&per_page=100`, { key, describe: (s) => `BDL ${s} on /nfl/v1/games` });
     const j = await res.json();
     return { rows: j?.data ?? [], calls: 1 };
@@ -149,7 +238,7 @@ export function bdlDay(dateIso) {
 export function mlbDay(dateIso) {
   return async () => {
     const key = process.env.BDL_API_KEY;
-    if (!key) throw new Error('BDL_API_KEY missing in env');
+    requireBdlKey(key);
     const res = await bdlFetch(`/mlb/v1/games?dates[]=${dateIso}&per_page=100`, { key, describe: (s) => `BDL ${s} on /mlb/v1/games` });
     const j = await res.json();
     return { rows: j?.data ?? [], calls: 1 };
@@ -170,7 +259,7 @@ export function mlbDay(dateIso) {
  */
 export function nbaDay(now, { fetchImpl = fetch, key = process.env.BDL_API_KEY } = {}) {
   return async () => {
-    if (!key) throw new Error('BDL_API_KEY missing in env');
+    requireBdlKey(key);
     const day = (offset) => new Date(new Date(now).getTime() + offset * 86_400_000).toISOString().slice(0, 10);
     const get = async (path) => {
       const res = await bdlFetch(path, { key, fetchImpl, describe: (s) => `BDL ${s} on ${path.split('?')[0]}` });
@@ -185,7 +274,15 @@ export function nbaDay(now, { fetchImpl = fetch, key = process.env.BDL_API_KEY }
     const due = (r) => String(r?.status_state ?? '') === 'in_progress'
       || (String(r?.status_state ?? '') === 'scheduled' && Date.parse(r?.datetime ?? '') <= t);
     if ([...byId.values()].some(due)) {
-      const live = await get('/nba/v1/box_scores/live');
+      // THE LIVE ROUTE IS AN OVERLAY, NOT THE FEED (sun-nba, 1 Nov): from the
+      // first tip at 20:30Z BDL answered /box_scores/live with 401 on every
+      // poll, the throw took the whole tick, and /games - which carries the
+      // score, status_state, period and clock on its own - was never written:
+      // both night games sat "scheduled". Its failure is still recorded (bdlFetch
+      // reports it into the tick's scope, so the tick is marked FAILED); the
+      // /games rows go out whole.
+      let live = [];
+      try { live = await get('/nba/v1/box_scores/live'); } catch { live = []; }
       calls += 1;
       for (const b of live) {
         if (b?.id == null) continue;
@@ -504,6 +601,7 @@ export async function laLineFor(sql, m) {
     plays,
     homeTeamId: m.home_team_id,
     teamAbbr: new Map([[m.home_team_id, m.home_abbr], [m.away_team_id, m.away_abbr]]),
+    league: m.league_slug,
   });
 }
 

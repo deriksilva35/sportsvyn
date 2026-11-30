@@ -15,7 +15,7 @@
 .cfd-chip { border: 1px solid var(--tok-line); border-radius: 99px; padding: 4px 10px; font: 600 10px var(--font-mono, ui-monospace, monospace); color: var(--muted); letter-spacing: 0.04em; }
 .cfd-chip b { color: var(--paper); font-weight: 700; }
 .cfd-chip--up b { color: var(--jade); }
-.cfd-list { display: grid; gap: 7px; margin-top: 14px; }
+.cfd-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; margin-top: 14px; }
 .cfd-row { display: flex; align-items: stretch; gap: 8px; border: 1px solid var(--tok-line); border-radius: 12px; background: var(--tok-surface); padding: 8px; }
 .cfd-row.locked { opacity: 0.55; }
 .cfd-row.void { opacity: 0.5; }
@@ -25,6 +25,9 @@
 .cfd-pills { display: flex; gap: 6px; }
 .cfd-pill { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 7px 8px; border: 0; border-radius: 9px; background: var(--tok-surface-2); color: var(--paper); text-decoration: none; text-align: left; min-height: 40px; }
 .cfd-pill b { font: 700 12px var(--font-saira-cond, sans-serif); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cfd-nm { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.cfd-nm small { font: 600 10px var(--font-mono, ui-monospace, monospace); color: var(--muted-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cfd-line { color: var(--paper); }
 .cfd-pill:disabled { cursor: default; }
 .cfd-pill.picked { background: color-mix(in srgb, var(--volt) 10%, transparent); box-shadow: inset 0 0 0 1.5px var(--volt); }
 .cfd-pill.picked b { color: var(--volt); }
@@ -32,7 +35,7 @@
 .cfd-pill.won b { color: var(--jade); }
 .cfd-pill.lost { background: color-mix(in srgb, var(--terra) 12%, transparent); box-shadow: inset 0 0 0 1.5px var(--terra); }
 .cfd-pill.lost b { color: var(--terra); }
-.cfd-foot { display: flex; align-items: center; gap: 8px; font: 600 9px var(--font-mono, ui-monospace, monospace); letter-spacing: 0.07em; color: var(--muted-dim); text-transform: uppercase; }
+.cfd-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font: 600 9px var(--font-mono, ui-monospace, monospace); letter-spacing: 0.07em; color: var(--muted-dim); text-transform: uppercase; }
 .cfd-pts { margin-left: auto; font-weight: 700; font-size: 12px; }
 .cfd-pts.j { color: var(--jade); }
 .cfd-pts.t { color: var(--terra); }
@@ -53,3 +56,7 @@
 .cfd-gr .cfd-rk { width: 30px; min-height: 30px; font-size: 14px; }
 .cfd-gr-nm { flex: 1; min-width: 0; font: 700 12px var(--font-saira-cond, sans-serif); text-transform: uppercase; }
 .cfd-gr-nm small { display: block; color: var(--muted-dim); font: 500 10px var(--font-mono, ui-monospace, monospace); text-transform: none; }
+
+/* ---- RANK BY WIN % chip (pickem-rank): a real button, 44px touch target ---- */
+.cfd-rankbtn { min-height: 44px; padding: 0 14px; border: 1px solid var(--volt); border-radius: 99px; background: transparent; color: var(--volt); font: 700 11px var(--font-mono, ui-monospace, monospace); letter-spacing: 0.04em; cursor: pointer; }
+.cfd-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

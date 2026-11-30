@@ -100,3 +100,75 @@ test('tue-6: purchase, subscription, push-log and invite tables are withheld who
   assert.deepEqual(plan.map((p) => p.table), ['matches']);
   for (const t of ['revenuecat_events', 'memberships', 'push_sends', 'draft_config_invites']) assert.ok(EXCLUDED_TABLES.includes(t), t);
 });
+
+// ---- crew-bin: the four views crew/bin reads, created in the apply transaction ----
+import { CREW_VIEWS, viewStatements } from './crew-reader-grants.mjs';
+
+test('crew-bin views: the twelve names, schema first, every statement a CREATE OR REPLACE in crew_stats', () => {
+  assert.deepEqual(CREW_VIEWS.map((v) => v.name), ['app_errors_v', 'boards_v', 'retention_ages_v', 'provider_freshness_v', 'provider_errors_v', 'live_matches_v',
+    'g1_lock_unstarted', 'g2_card_incomplete', 'g3_kickoff_midnight_untbd', 'g4_board_unsettled', 'g7_past_start_not_live', 'g5_retention_not_ok']);
+  const st = viewStatements();
+  assert.equal(st[0], 'CREATE SCHEMA IF NOT EXISTS crew_stats');
+  assert.equal(st.length, 13);
+  for (const s of st.slice(1)) assert.match(s, /^CREATE OR REPLACE VIEW crew_stats\.[a-z0-9_]+ AS (SELECT|WITH) /);
+});
+
+test('thu-4 G1-G5 (+ sun-nba-2 G7) views: read contests/matches/sync_runs as the owner, no user table, no run error text', () => {
+  const by = Object.fromEntries(CREW_VIEWS.map((v) => [v.name, v.sql]));
+  for (const n of ['g1_lock_unstarted', 'g2_card_incomplete', 'g3_kickoff_midnight_untbd', 'g4_board_unsettled', 'g5_retention_not_ok', 'g7_past_start_not_live']) {
+    assert.ok(!/\b(users|sessions|accounts|contest_entries|email|handle)\b/.test(by[n]), `${n} touches no user data`);
+    assert.ok(!/\bFROM (contests|matches|leagues|sync_runs)\b/.test(by[n]), `${n} schema-qualifies its tables`);
+  }
+  assert.match(by.g1_lock_unstarted, /m\.kickoff_at <= now\(\) - interval '10 minutes'/);
+  assert.match(by.g2_card_incomplete, /AS hours_open/);
+  assert.match(by.g3_kickoff_midnight_untbd, /interval '72 hours'/);
+  assert.match(by.g4_board_unsettled, /interval '6 hours'/);
+  assert.match(by.g5_retention_not_ok, /source = 'data-retention'/);
+  assert.match(by.g7_past_start_not_live, /interval '15 minutes'/);
+  assert.ok(!/\berror\b/.test(by.g5_retention_not_ok), 'g5 does not expose the run error text');
+});
+
+test('crew-bin views carry no email, handle, IP, token, message text or payload column', () => {
+  const never = ['email', 'handle', 'ip', 'device_token', 'sessionToken', 'message', 'picks', 'steps', 'board', 'perfect', 'meta', 'payload', 'name', 'error'];
+  for (const v of CREW_VIEWS) {
+    // The names a view EXPOSES: every `AS alias` plus the bare columns of a plain select list.
+    const exposed = [...v.sql.matchAll(/\bAS\s+([a-z_]+)/g)].map((m) => m[1]);
+    const plain = v.sql.match(/^SELECT ([a-z_, ]+) FROM public\./)?.[1].split(',').map((c) => c.trim()) ?? [];
+    for (const c of [...exposed, ...plain]) assert.ok(!never.includes(c), `${v.name} exposes ${c}`);
+  }
+  const by = Object.fromEntries(CREW_VIEWS.map((v) => [v.name, v.sql]));
+  assert.ok(!/\bmessage\b/.test(by.app_errors_v), 'app_errors: the signature, never the message text');
+  assert.match(by.boards_v, /FROM public\.contests$/);
+  assert.ok(!/\b(board|perfect|meta)\b/.test(by.boards_v.replace(/game_type/g, '')), 'boards: schedule columns only');
+  // push_sends is withheld whole from the role; only the owner-rights view reads it, as counts by age.
+  assert.ok(EXCLUDED_TABLES.includes('push_sends'));
+  assert.match(by.retention_ages_v, /count\(\*\)::bigint AS row_count/);
+  assert.ok(!/device_token/.test(by.retention_ages_v));
+});
+
+// ---- sat-1: provider_errors_v and live_matches_v ----
+test('provider_errors_v: latest heartbeat per live-poller source in 30 min; status code and endpoint name only', () => {
+  const sql = CREW_VIEWS.find((v) => v.name === 'provider_errors_v').sql;
+  assert.match(sql, /FROM public\.sync_runs/);
+  assert.match(sql, /DISTINCT ON \(source\)/);
+  assert.match(sql, /interval '30 minutes'/);
+  assert.match(sql, /kind = 'heartbeat'/);
+  assert.match(sql, /summary->'provider_error'->>'status'/);
+  assert.ok(!/message|\bbody\b|\burl\b/i.test(sql), 'no message text or URL column');
+  assert.deepEqual([...sql.matchAll(/\bAS\s+([a-z_]+)/g)].map((m) => m[1]).filter((c) => c !== 'latest'), ['at', 'provider', 'endpoint', 'status']);
+});
+
+test('live_matches_v: live rows only, the G6 columns, no user data', () => {
+  const sql = CREW_VIEWS.find((v) => v.name === 'live_matches_v').sql;
+  assert.match(sql, /FROM public\.matches m JOIN public\.leagues l/);
+  assert.match(sql, /WHERE m\.status = 'live'$/);
+  assert.match(sql, /\(m\.metadata->>'live_changed_at'\)::timestamptz AS last_change_at/);
+  for (const c of ['m.id', 'league_slug', 'm.kickoff_at', 'm.home_score', 'm.away_score', 'AS period', 'AS clock']) assert.ok(sql.includes(c), c);
+  assert.ok(!/\b(users|email|picks)\b/.test(sql));
+});
+
+test('crew-bin: the apply transaction creates the views BEFORE the stats grants', () => {
+  const src = readFileSync(new URL('./crew-reader-grants.mjs', import.meta.url), 'utf8');
+  assert.ok(src.indexOf('...viewStatements()') > 0 && src.indexOf('...viewStatements()') < src.indexOf('...statsGrants(true)'));
+  assert.ok(src.includes('sql.transaction(stmts.map'), 'one transaction: a failure leaves the previous grants');
+});

@@ -6,8 +6,16 @@ name: tests
 #
 # DATABASE: secrets.CI_DATABASE_URL is a DEDICATED Neon branch named "ci".
 # NEVER DEV, NEVER PROD. The DB tests write and tear down real rows, so two runs
-# must never share the branch at once: the `ci-db` concurrency group queues them
-# (cancel-in-progress: false, so a queued run is not thrown away mid-teardown).
+# must never share the branch at once. TWO THINGS SERIALIZE THEM (mon-5, 26 Oct):
+# there is ONE self-hosted runner, and GitHub queues jobs for it without
+# cancelling; and the suite step holds /run/lock/sportsvyn-suite/suite.lock
+# (flock, waits up to 60 min), shared with the droplet's own suite runs.
+# THERE IS NO SHARED CONCURRENCY GROUP ANY MORE. The old `ci-db` group allowed
+# one pending run and cancelled every older pending one, so on 26 Oct #56 was
+# bumped three times by other PRs and pushes. Now each PR has its own group
+# (ci-db-<number>), so only a NEWER push to the SAME PR cancels its older run;
+# a push to main gets a group per commit and is never cancelled. Across PRs the
+# DB is serialized by QUEUEING (the runner, suite.lock), never by cancelling.
 #
 # ENV VARS the tests and the code they import read (grep of process.env across
 # the *.test.mjs files; each maps to a secret of the same name). Many are set by
@@ -23,10 +31,31 @@ name: tests
 #   ADMIN_SECRET        lib/admin tests
 #   CRON_SECRET         lib/pollers/cronAuth.test.mjs
 #   NEXT_PUBLIC_BASE_URL  link-building tests
+#   RESEND_API_KEY      email senders imported by draft/sim component tests
+#   API_SPORTS_KEY      app/nfl/game/liveFallback.test.mjs
 # Tests do NOT need PROD_DATABASE_URL: the ones that mention it either refuse
 # to run when DATABASE_URL equals it (it is unset here) or only assert on
 # source text. lib/fantasy/collegeSurface.test.mjs falls back to DATABASE_URL
 # and passes vacuously if the ci branch holds no Fantrax draft_config.
+#
+# DOCS-ONLY CHANGES SKIP THE SUITE (thu-3). The "changes" job lists the changed
+# files (a PR: the PR's files against its base; a push: the compare from the
+# previous commit). DOCS are docs/**, crew/agents/** (the SOULs),
+# crew/NOTES.md and *.md at the repo root (crew/project.yaml is code since
+# fri-6: crew/lib/projectYaml.test.mjs reads it); anything else -
+# crew/bin/** and crew/lib/** included - is code. With no code
+# changed, the suite job keeps its exact name (the required check) but runs on
+# ubuntu-latest with one step that prints "skipped: docs-only" and exits 0: no
+# setup, no suite lock, no runner queue. A workflow-level paths-ignore is NOT
+# used: it would leave a docs-only PR with no check at all, so unmergeable.
+# Any doubt (API error, no previous commit, an empty list) counts as code.
+#
+# ANY FILE A TEST READS IS CODE FOR CI'S PURPOSES, regardless of extension or
+# folder (fri-2). The `{ found = 1; next }` lines are those files; they come
+# before the docs rules because the first match wins. The receipt: thu-4 changed
+# crew/README.md, which crew.test.mjs pins, as docs-only, and main went red with
+# nobody told. lib/testing/ciDocsOnly.test.mjs scans the tests for the files they
+# read and fails if this filter would call any of them docs.
 
 on:
   pull_request:
@@ -34,17 +63,75 @@ on:
     branches: [main]
 
 concurrency:
-  group: ci-db
-  cancel-in-progress: false
+  # ci-db-<PR number> for a PR; ci-db-<commit sha> for a push. NOT github.ref for a
+  # push: a group holds one pending run and REPLACES an older pending one even
+  # with cancel-in-progress false, so two quick pushes to main would cancel the
+  # first. Main runs are never cancelled; a crew draft PR's card waits on its check.
+  group: ci-db-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
-  tests:
-    name: tests
+  changes:
+    name: changes
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    outputs:
+      code_changed: ${{ steps.diff.outputs.code_changed }}
+    steps:
+      - name: Code changed outside the docs?
+        id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -o pipefail
+          if [ "$EVENT" = pull_request ]; then
+            files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[].filename') || files=''
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            # compare lists at most 300 files; a longer list is treated as code.
+            files=$(gh api "repos/$REPO/compare/$BEFORE...$SHA" --jq 'if (.files | length) >= 300 then "TOO-MANY" else .files[].filename end') || files=''
+          else
+            files=''
+          fi
+          echo "$files" | sed 's/^/  /'
+          code=true
+          if [ -n "$files" ] && ! echo "$files" | grep -qx 'TOO-MANY'; then
+            code=$(echo "$files" | awk '
+              $0 == "crew/README.md" { found = 1; next }
+              $0 == "crew/project.yaml" { found = 1; next }
+              $0 == "docs/crew/data-queue.md" { found = 1; next }
+              $0 == "docs/crew/sportsvyn-stats" { found = 1; next }
+              $0 == "docs/design/daily-full-mock-v3.html" { found = 1; next }
+              $0 == "docs/email/arcade-2026-10-15.html" { found = 1; next }
+              $0 == "docs/email/arcade-2026-10-15.txt" { found = 1; next }
+              $0 == "docs/email/kickoff-sep9.html" { found = 1; next }
+              $0 == "docs/email/launch-email-sep8.html" { found = 1; next }
+              /^docs\// { next }
+              /^crew\/agents\// { next }
+              $0 == "crew/NOTES.md" { next }
+              /^[^\/]+\.md$/ { next }
+              { found = 1 }
+              END { print found ? "true" : "false" }')
+          fi
+          echo "code_changed=$code"
+          echo "code_changed=$code" >> "$GITHUB_OUTPUT"
+
+  tests:
+    name: SPORTSVŶN test suite
+    needs: changes
+    # Code: the self-hosted runner (one; jobs wait for it, never cancelled). Docs
+    # only: a hosted runner, so it never waits behind a suite run.
+    runs-on: ${{ needs.changes.outputs.code_changed == 'true' && fromJSON('["self-hosted","linux","x64"]') || 'ubuntu-latest' }}
+    # 90 = up to 60 min waiting on suite.lock plus the ~15 min suite and setup.
+    timeout-minutes: 90
     env:
       DATABASE_URL: ${{ secrets.CI_DATABASE_URL }}
       CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
@@ -55,8 +142,18 @@ jobs:
       ADMIN_SECRET: ${{ secrets.ADMIN_SECRET }}
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
       NEXT_PUBLIC_BASE_URL: ${{ secrets.NEXT_PUBLIC_BASE_URL }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      API_SPORTS_KEY: ${{ secrets.API_SPORTS_KEY }}
     steps:
+      - name: Docs only
+        if: needs.changes.outputs.code_changed != 'true'
+        run: |
+          echo "skipped: docs-only"
+
       - uses: actions/checkout@v4
+        if: needs.changes.outputs.code_changed == 'true'
+        with:
+          fetch-depth: 0
 
       # NO CI BRANCH YET -> SKIP, GREEN (wed-2). Until the crew creates the "ci"
       # Neon branch and sets secrets.CI_DATABASE_URL, every push failed here and
@@ -65,6 +162,7 @@ jobs:
       # A URL that IS set but points at DEV or PROD still fails hard.
       - name: The database is the "ci" branch, never DEV or PROD
         id: db
+        if: needs.changes.outputs.code_changed == 'true'
         run: |
           host=$(node -e "try{console.log(new URL(process.env.DATABASE_URL).host)}catch{console.log('')}")
           if [ -z "$host" ]; then
@@ -78,15 +176,30 @@ jobs:
           echo "database host: $host"
 
       - uses: actions/setup-node@v4
-        if: steps.db.outputs.skip != 'true'
+        if: needs.changes.outputs.code_changed == 'true' && steps.db.outputs.skip != 'true'
         with:
           node-version: 22
           cache: npm
 
       - name: Install
-        if: steps.db.outputs.skip != 'true'
+        if: needs.changes.outputs.code_changed == 'true' && steps.db.outputs.skip != 'true'
         run: npm ci
 
+      # THE CI BRANCH GETS THIS CHANGE'S MIGRATIONS (lobby-3, 3 Nov). Nothing else applies
+      # migrations to the "ci" Neon branch, so a PR that adds a column failed every test whose
+      # code reads it (#96: users.is_probe, 17 failures). The checkout is the merge commit, so
+      # HEAD^1 is the base: the numbered migration files this change adds or edits are applied
+      # through scripts/apply-migrations.mjs (ledgered; an already-applied file is skipped, an
+      # edited applied file is refused), under the suite lock so no running suite sees DDL
+      # mid-test. Additive by convention; a PR that is never merged leaves its migration on ci.
+      - name: Migrations this change adds, on the ci branch
+        if: needs.changes.outputs.code_changed == 'true' && steps.db.outputs.skip != 'true'
+        run: |
+          files=$(git diff --name-only --diff-filter=AM HEAD^1 HEAD -- 'migrations/[0-9]*.sql' | sort)
+          if [ -z "$files" ]; then echo "no new migrations"; exit 0; fi
+          echo "$files"
+          flock -w 3600 /run/lock/sportsvyn-suite/suite.lock node scripts/apply-migrations.mjs $(for f in $files; do basename "$f" .sql; done)
+
       - name: Full suite
-        if: steps.db.outputs.skip != 'true'
-        run: node --test $(git ls-files '*.test.mjs')
+        if: needs.changes.outputs.code_changed == 'true' && steps.db.outputs.skip != 'true'
+        run: umask 002; flock -w 3600 /run/lock/sportsvyn-suite/suite.lock node --test $(git ls-files '*.test.mjs')

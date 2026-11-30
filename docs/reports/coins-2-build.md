@@ -3,11 +3,11 @@
 Everything is behind COINS=on (Vercel: Preview, branch coins-drum only). Production is untouched.
 
 ## B1 migrations (DEV only, ledgered)
-- 147_coins_drum.sql: coin_weeks, arcade_points UNIQUE(user, contest_key, event), coin_mint, drum_prizes,
+- 152_coins_drum.sql: coin_weeks, arcade_points UNIQUE(user, contest_key, event), coin_mint, drum_prizes,
   drum_entries, drum_winners. Coins in hand = minted - dropped, never stored.
-- 148_coin_mint_seq.sql: coin_mint.seq UNIQUE(user, seq). The mint's advisory lock degrades to unlocked
-  when its connection fails; seq makes a racing second mint a no-op. (147 already ran on DEV, so the
-  change is a new file per the ledger rule. PROD gets 147 + 148 together at the dual GO.)
+- 153_coin_mint_seq.sql: coin_mint.seq UNIQUE(user, seq). The mint's advisory lock degrades to unlocked
+  when its connection fails; seq makes a racing second mint a no-op. (the 147 draft ran on DEV under its old number, so the
+  change is a new file per the ledger rule. PROD gets 152 + 153 together at the dual GO.)
 
 ## B2 the mint (lib/coins/mint.js, cron /api/cron/coins-mint 7 * * * *)
 - Reads contests settled in the last 8 days (eligible, not void-all) + Daily boards past closes_at.

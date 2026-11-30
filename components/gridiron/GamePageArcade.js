@@ -16,6 +16,7 @@
 // line under the win-probability module is the method note (sat-1), exactly
 // lib/winprob/display.js WINPROB_METHOD_NOTE - a source, not a gloss.
 
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { CardFace } from '@/components/scores/ScoreboardV4';
 import AlertBell from '@/components/alerts/AlertBell';
@@ -179,11 +180,21 @@ export function ScoringPlays({ list, g }) {
   );
 }
 
-export function Leaders({ rows, g }) {
-  const cell = (l) => (l ? <span className="pl"><b>{l.name}</b><span>{l.line}</span></span> : <span className="pl none">–</span>);
+/**
+ * A side is one leader ({ name, line }, the gridiron's) or a list of up to
+ * three (basketball's: the game's top three, or the season's). The season's
+ * module is this same component under another label and `mod`.
+ */
+export function Leaders({ rows, g, label = 'Leaders', mod = 'leaders', sub = null, from = null }) {
+  const cell = (side) => {
+    const one = (l, i = 0) => <span key={i} className="pl"><b>{l.name}</b><span>{l.line}</span></span>;
+    if (!Array.isArray(side)) return side ? one(side) : <span className="pl none">–</span>;
+    if (!side.length) return <span className="pl none">–</span>;
+    return <span className="pls">{side.map(one)}</span>;
+  };
   return (
-    <Box label="Leaders" mod="leaders" className="gpa-leaders">
-      <div className="gpa-lrow head"><span /><span>{g.away?.abbreviation}</span><span className="r">{g.home?.abbreviation}</span></div>
+    <Box label={label} mod={mod} className="gpa-leaders" right={sub ? <span className="gpa-sub">{sub}</span> : null}>
+      <div className="gpa-lrow head"><span /><span>{g.away?.abbreviation}{from?.away ? <small className="gpa-from" data-from={from.away}> {from.away}</small> : null}</span><span className="r">{g.home?.abbreviation}{from?.home ? <small className="gpa-from" data-from={from.home}> {from.home}</small> : null}</span></div>
       {rows.map((r) => (
         <div key={r.cat} className="gpa-lrow" data-cat={r.cat}>
           <span className="cat">{r.cat}</span>{cell(r.away)}<span className="r">{cell(r.home)}</span>
@@ -193,23 +204,104 @@ export function Leaders({ rows, g }) {
   );
 }
 
-function BoxTables({ teams }) {
+/** INJURIES (nba, pre-game): per team, name · status · note; one "updated" line. */
+export function Injuries({ inj, g }) {
+  if (!inj) return null;
+  const side = (abbr, list, s) => (
+    <div className="gpa-inj" data-side={s}>
+      <b className="gpa-inj-h">{abbr}</b>
+      {list.length ? (
+        <ul>
+          {list.map((p, i) => (
+            <li key={i} data-status={p.status}>
+              <span className="n">{p.name}</span>
+              <span className="st">{p.status}</span>
+              {p.note ? <span className="nt">{p.note}</span> : null}
+            </li>
+          ))}
+        </ul>
+      ) : <span className="gpa-none">–</span>}
+    </div>
+  );
   return (
-    <div className="gpa-boxsc" data-gpa="box" id="gpa-box">
+    <Box label="Injuries" mod="injuries-box" right={inj.updated ? <span className="gpa-sub" data-updated="1">{inj.updated}</span> : null}>
+      <div className="gpa-two">{side(g.away?.abbreviation, inj.away, 'away')}{side(g.home?.abbreviation, inj.home, 'home')}</div>
+    </Box>
+  );
+}
+
+/** STARTING LINEUPS: "Projected" until the game's own lineup is out, then "Confirmed". */
+export function Lineups({ lineups, g }) {
+  if (!lineups) return null;
+  const side = (abbr, list, s) => (
+    <div className="gpa-lu" data-side={s} data-empty={list.length ? undefined : '1'}>
+      {list.length ? <b className="gpa-inj-h">{abbr}</b> : null}
+      {list.length ? (
+        <ul>{list.map((p) => <li key={p.id}><span className="pos">{p.pos}</span><span className="n">{p.name}</span></li>)}</ul>
+      ) : null}
+    </div>
+  );
+  return (
+    <Box label="Starting lineups" mod="lineups-box" right={<span className="gpa-sub" data-lineup-state={lineups.label.toLowerCase()}>{lineups.label}</span>}>
+      <div className="gpa-two">{side(g.away?.abbreviation, lineups.away, 'away')}{side(g.home?.abbreviation, lineups.home, 'home')}</div>
+    </Box>
+  );
+}
+
+/** LAST 5: W/L pips with the score, newest first, per team; the season series under them. */
+export function Last5({ last5, g }) {
+  if (!last5) return null;
+  const side = (abbr, list, s) => (
+    <div className="gpa-l5" data-side={s}>
+      <b className="gpa-inj-h">{abbr}</b>
+      {list ? (
+        <ul>
+          {list.map((r, i) => (
+            <Fragment key={i}>
+              {r.prev && !list[i - 1]?.prev ? <li className="gpa-div" data-divider="1" role="separator">{last5.prevFrom?.[s]}</li> : null}
+              <li data-result={r.win ? 'w' : 'l'} data-prev={r.prev ? '1' : undefined}>
+                <i className={`pip ${r.win ? 'w' : 'l'}`} aria-label={r.win ? 'Win' : 'Loss'}>{r.win ? 'W' : 'L'}</i>
+                <span className="sc">{r.score}</span>
+                <span className="op">{r.opp}</span>
+              </li>
+            </Fragment>
+          ))}
+        </ul>
+      ) : <span className="gpa-none">–</span>}
+    </div>
+  );
+  return (
+    <Box label="Last 5" mod="last5-box">
+      <div className="gpa-two">{side(g.away?.abbreviation, last5.away, 'away')}{side(g.home?.abbreviation, last5.home, 'home')}</div>
+      {last5.series ? <p className="gpa-series" data-series="1">{last5.series}</p> : null}
+    </Box>
+  );
+}
+
+function BoxTables({ teams, scroll = false }) {
+  // scroll (NBA): each table in its own swipe container, name column pinned (thu2-nba-page).
+  const wrap = (tbl, key) => (scroll ? <div key={key} className="gpa-tscroll" data-gpa="tscroll">{tbl}</div> : tbl);
+  return (
+    <div className="gpa-boxsc" data-gpa="box" id="gpa-box" data-scroll={scroll ? '1' : undefined}>
       {teams.map((t) => (
         <div key={t.side} className="team">
-          {t.tables.filter((tb) => tb.primary !== false).map((tb) => (
+          {t.tables.filter((tb) => tb.primary !== false).map((tb) => wrap(
             <table key={tb.group} className="gpa-tbl">
               <thead><tr><th scope="col">{t.abbr} {tb.label}</th>{tb.headings.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
               <tbody>
                 {tb.rows.map((r, i) => (
-                  <tr key={`${r.name}-${i}`}><th scope="row">{r.name}</th>{r.cells.map((c, j) => <td key={j}>{c}</td>)}</tr>
+                  <tr key={`${r.name}-${i}`} data-starter={r.starter ? '1' : undefined} data-dnp={r.dnp ? '1' : undefined}>
+                    <th scope="row">{r.starter ? <i className="gpa-st" title="Starter" aria-label="Starter" /> : null}{r.name}</th>
+                    {r.dnp ? <td className="dnp" colSpan={tb.headings.length}>DNP</td> : r.cells.map((c, j) => <td key={j}>{c}</td>)}
+                  </tr>
                 ))}
               </tbody>
-            </table>
-          ))}
+            </table>, tb.group))}
         </div>
       ))}
+      {teams.some((t) => t.tables.some((tb) => tb.rows.some((r) => r.starter))) ? (
+        <p className="gpa-legend" data-gpa="box-legend"><i className="gpa-st" aria-hidden="true" /> Starter</p>
+      ) : null}
     </div>
   );
 }
@@ -238,7 +330,7 @@ export default function GamePageArcade({ view, now = new Date(), tz = 'America/N
     chips: () => (
       <ArcadeChips panels={view.chips} nodes={{
         plays: <PlaysList plays={view.plays} allHref={allHref} />,
-        box: view.box.length ? <BoxTables teams={view.box} /> : null,
+        box: view.box.length ? <BoxTables teams={view.box} scroll={view.league === 'nba'} /> : null,
         stats: (
           <div data-gpa="stats">
             {view.leaders.length ? <Leaders rows={view.leaders} g={g} /> : null}
@@ -255,11 +347,16 @@ export default function GamePageArcade({ view, now = new Date(), tz = 'America/N
     ),
     scoring: () => <ScoringPlays list={view.scoring} g={g} />,
     leaders: () => <Leaders rows={view.leaders} g={g} />,
+    // THE NBA PRE-GAME'S FOUR (thu1-nba-page). Never in a gridiron module list.
+    injuries: () => <Injuries inj={view.injuries} g={g} />,
+    lineups: () => <Lineups lineups={view.lineups} g={g} />,
+    seasonleaders: () => (view.seasonLeaders ? <Leaders rows={view.seasonLeaders} g={g} label="Season leaders" mod="season-leaders" sub="per game" from={view.seasonLeadersFrom} /> : null),
+    last5: () => <Last5 last5={view.last5} g={g} />,
     // THE NBA FINAL'S THREE (nba-card, thu-37). Never in a gridiron module list
     // (lib/gridiron/gamePageArcade.js arcadeModules), so the NFL page is unchanged.
     teamstats: () => (view.teamBox ? <Box label="Team stats" mod="teamstats-box"><TeamStats box={view.teamBox} g={g} /></Box> : null),
     fullbox: () => (view.boxHref ? <Link className="gpa-all gpa-fullbox" href={view.boxHref} data-gpa="fullbox">Full box score &rsaquo;</Link> : null),
-    box: () => (view.box.length ? <Box label="Box score" mod="box-full"><BoxTables teams={view.box} /></Box> : null),
+    box: () => (view.box.length ? <Box label="Box score" mod="box-full"><BoxTables teams={view.box} scroll={view.league === 'nba'} /></Box> : null),
   };
   return (
     <div className="gpa" data-state={view.state} data-league={view.league} data-modules={view.modules.join(' ')}>
