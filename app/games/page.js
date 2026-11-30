@@ -31,7 +31,7 @@ import { readViewerTz } from '@/lib/gridiron/serverTz';
 import LobbyMain from '@/components/games/LobbyMain';
 import { normalizeChip } from '@/lib/games/lobby';
 import CoinStrip from '@/components/coins/CoinStrip';
-import { coinsEnabled } from '@/lib/coins/mint';
+import { coinsEnabled, coinsLaunchMode } from '@/lib/coins/mint';
 import { drumView } from '@/lib/coins/drum';
 import '@/components/coins/coins.css';
 import './games.css';
@@ -72,7 +72,7 @@ export default async function GamesPage({ searchParams }) {
       <GlobalHeaderServer activeNav="games" />
       {/* THE LOBBY'S DRAWING IS SHARED with / under the arcade theme (tue-3,
           components/games/LobbyMain); the guard and the read above stay here. */}
-      <LobbyMain v={v} chip={chip} userId={userId} isShell={isShell} strip={coins ? <CoinStrip view={coins} /> : null} />
+      <LobbyMain v={v} chip={chip} userId={userId} isShell={isShell} strip={coins ? <CoinStrip view={coins} launch={coinsLaunchMode()} /> : null} />
       <SiteFooter />
     </>
   );

@@ -8,7 +8,7 @@
 import Link from 'next/link';
 import { countdown, stripLine } from '@/lib/coins/copy';
 
-export default function CoinStrip({ view, now = new Date() }) {
+export default function CoinStrip({ view, now = new Date(), launch = false }) {
   if (!view?.week || !view.me) return null;
   const { me } = view;
   return (
@@ -17,11 +17,20 @@ export default function CoinStrip({ view, now = new Date() }) {
         <span className="cn-strip-coin cn-mono" aria-hidden="true">SV</span>
         <span className="cn-strip-mid">
           <b className="cn-mono">{me.minted} COIN{me.minted === 1 ? '' : 'S'} THIS WEEK</b>
-          <small>{stripLine(me)}</small>
+          <small>{launch ? 'Prizes start soon' : stripLine(me)}</small>
         </span>
         <span className="cn-strip-end">
-          <b className="cn-mono">DRAWING TUE</b>
-          <small>9:00 am PT · {countdown(view.week.closesAt, now)}</small>
+          {launch ? (
+            <>
+              <b className="cn-mono">THE DRUM</b>
+              <small>Start soon</small>
+            </>
+          ) : (
+            <>
+              <b className="cn-mono">DRAWING TUE</b>
+              <small>9:00 am PT · {countdown(view.week.closesAt, now)}</small>
+            </>
+          )}
         </span>
       </Link>
       <div className="cn-meter">

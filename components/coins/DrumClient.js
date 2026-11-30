@@ -15,7 +15,7 @@ import { tileLabel, drumTitle, earningLine } from '@/lib/coins/copy';
 
 const perCoin = (coins, count) => (coins ? Math.max(1, Math.round(coins / Math.max(1, count))) : null);
 
-export default function DrumClient({ view, countdownText, signinHref = '/signin' }) {
+export default function DrumClient({ view, countdownText, signinHref = '/signin', launch = false }) {
   const me = view.me ?? null;
   const [mine, setMine] = useState(me?.mine ?? {});
   const [inHand, setInHand] = useState(me?.inHand ?? 0);
@@ -26,7 +26,7 @@ export default function DrumClient({ view, countdownText, signinHref = '/signin'
   const [added, setAdded] = useState({});
   const planned = useMemo(() => Object.values(plan).reduce((s, n) => s + n, 0), [plan]);
   const left = inHand - planned;
-  const canStep = Boolean(me?.eligible) && inHand > 0;
+  const canStep = !launch && Boolean(me?.eligible) && inHand > 0;
   const low = view.drums.find((d) => d.lowest);
 
   const drop = async () => {
@@ -48,14 +48,23 @@ export default function DrumClient({ view, countdownText, signinHref = '/signin'
     <>
       <div className="cn-hero">
         <div className="cn-hero-text">
-          <div className="cn-eyebrow cn-mono">WEEK {wk.ordinal} · DRAWN TUE 9:00 AM PT</div>
-          <p>
-            Closes in {countdownText}.
-            {me && !me.eligible ? ' You are earning coins; you can enter once you are 18.'
-              : low ? ` Coins still in your hand at close drop into the ${tileLabel(low)} drum for you.` : ''}
-          </p>
+          {launch ? (
+            <>
+              <div className="cn-eyebrow cn-mono" data-launch="">PRIZES START SOON</div>
+              <p>The prizes are posted and your coin meter is already running. Keep playing - the coins you earn now will be ready when the drums open.</p>
+            </>
+          ) : (
+            <>
+              <div className="cn-eyebrow cn-mono">WEEK {wk.ordinal} · DRAWN TUE 9:00 AM PT</div>
+              <p>
+                Closes in {countdownText}.
+                {me && !me.eligible ? ' You are earning coins; you can enter once you are 18.'
+                  : low ? ` Coins still in your hand at close drop into the ${tileLabel(low)} drum for you.` : ''}
+              </p>
+            </>
+          )}
         </div>
-        {me && (
+        {me && !launch && (
           <div className="cn-hand">
             <b className="cn-mono" aria-label={`${left} coins in hand`}>{left}</b>
             <small className="cn-mono">IN HAND</small>
@@ -64,8 +73,8 @@ export default function DrumClient({ view, countdownText, signinHref = '/signin'
       </div>
 
       <div className="cn-sub">
-        <span className="cn-mono">{me ? (me.eligible ? `DROP YOUR ${inHand} COIN${inHand === 1 ? '' : 'S'}` : '18+ TO WIN') : 'THIS WEEK\'S DRUMS'}</span>
-        <span>{me?.eligible ? 'All in one drum, or spread them' : `${view.drums.reduce((s, d) => s + d.count, 0)} prizes`}</span>
+        <span className="cn-mono">{launch ? 'THE PRIZES' : me ? (me.eligible ? `DROP YOUR ${inHand} COIN${inHand === 1 ? '' : 'S'}` : '18+ TO WIN') : 'THIS WEEK\'S DRUMS'}</span>
+        <span>{launch ? 'Start soon' : me?.eligible ? 'All in one drum, or spread them' : `${view.drums.reduce((s, d) => s + d.count, 0)} prizes`}</span>
       </div>
 
       <div className="cn-cards">
@@ -80,10 +89,10 @@ export default function DrumClient({ view, countdownText, signinHref = '/signin'
                 <div className={`cn-tile cn-mono${d.kind === 'merch' ? ' merch' : ''}`}>{tileLabel(d)}</div>
                 <div>
                   <div className="cn-card-title cn-mono">{drumTitle(d)}</div>
-                  <div className="cn-card-meta">{coins ? `${coins} coin${coins === 1 ? '' : 's'} in · about 1 in ${odds} per coin` : 'No coins in yet'}</div>
+                  <div className="cn-card-meta">{launch ? 'Prizes start soon' : coins ? `${coins} coin${coins === 1 ? '' : 's'} in · about 1 in ${odds} per coin` : 'No coins in yet'}</div>
                 </div>
               </div>
-              {me && (
+              {me && !launch && (
                 <div className="cn-card-row">
                   <div className="cn-chips">
                     {Array.from({ length: Math.min(have + p, 6) }, (_, i) => <span key={i} className="cn-coin cn-mono" aria-hidden="true">SV</span>)}
@@ -132,7 +141,7 @@ export default function DrumClient({ view, countdownText, signinHref = '/signin'
 
       <div className="cn-fine">
         Coins are earned by playing, never sold, and have no cash value. Each coin is one entry in the drum it sits in.
-        Winners are drawn at random Tuesday 9:00 am PT and told by push and email. US residents 18+ to win. <Link href="/coins/rules">Official rules</Link>
+        {launch ? 'Prizes start soon: the first drawing will be announced here. ' : 'Winners are drawn at random Tuesday 9:00 am PT and told by push and email. '}US residents 18+ to win. <Link href="/coins/rules">Official rules</Link>
       </div>
 
       {canStep && (

@@ -12,7 +12,7 @@ import { auth } from '@/auth';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
 import DrumClient from '@/components/coins/DrumClient';
-import { coinsEnabled } from '@/lib/coins/mint';
+import { coinsEnabled, coinsLaunchMode } from '@/lib/coins/mint';
 import { drumView } from '@/lib/coins/drum';
 import { countdown } from '@/lib/coins/copy';
 import { resolveShellMode } from '@/lib/shell/shell';
@@ -37,7 +37,7 @@ export default async function CoinsPage() {
           <Link href="/coins/rules">Rules</Link>
         </div>
         {view.week
-          ? <DrumClient view={view} countdownText={countdown(view.week.closesAt, now)} signinHref={shellSigninHref('/coins', isShell)} />
+          ? <DrumClient view={view} launch={coinsLaunchMode()} countdownText={countdown(view.week.closesAt, now)} signinHref={shellSigninHref('/coins', isShell)} />
           : <div className="cn-note">The first week of coins opens Tuesday at 9:00 am PT. Every game you play from then fills your coin meter.</div>}
       </main>
       {!isShell && <SiteFooter />}
