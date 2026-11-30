@@ -1,0 +1,13 @@
+{
+  "_about": "fri-12: hand-verified identities for same-name footballdb rows the team-season matcher cannot separate. Keyed { season, team (canonical team_key), name (footballdb raw name) } -> bdlPlayerId (resolved to the nfl_players row of that name carrying it; ids differ between PROD and DEV, BDL ids do not). Read by scripts/footballdb-import.mjs BEFORE the matcher (lib/footballdb/namesakeOverrides.js). A BDL id that is not on exactly one nfl_players row of this name, or whose known stored position does not fit the row's inferred slot, stops the run: an override is never a guess.",
+  "_left_out": {
+    "Bryan Cox NE 2001": "9011 (LB, BDL 89559) is the right man, but the row's only stat is 1 catch for 7 yds, so it infers as WR and an LB does not fit a WR slot. Stays skipped until there is a ruling.",
+    "Anthony Johnson JAX 2000": "no candidate fits: 6835 DE, 37899 WR and 38639 CB are current BDL players and 1567 is S Anthony Johnson Jr.; the 2000 Jaguars RB has no nfl_players row. Stays skipped."
+  },
+  "entries": [
+    { "season": 2000, "team": "NO", "name": "Ricky Williams", "bdlPlayerId": 24823, "why": "PROD id 3486, RB; NO 1999-2001 then MIA 2002-03 in totals. 8889 is the IND RB (BDL 89220)." },
+    { "season": 2001, "team": "NO", "name": "Ricky Williams", "bdlPlayerId": 24823, "why": "as 2000" },
+    { "season": 2000, "team": "SEA", "name": "James Williams", "bdlPlayerId": 89580, "why": "PROD id 9019, WR, BDL team SEA; row is receiving-only WR. 38070 is a current RB, 9537 is LB James Williams Sr." },
+    { "season": 2001, "team": "SEA", "name": "James Williams", "bdlPlayerId": 89580, "why": "as 2000" }
+  ]
+}
