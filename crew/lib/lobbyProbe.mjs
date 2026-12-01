@@ -16,13 +16,20 @@
 // OUTCOMES (the SUMMARY is `lobby-probe status=<ok|regression|error> modules=N hidden=N reason=...`):
 //   exit 0 ok            200, marker present, signed-in, hidden=0, no error state
 //   exit 1 regression    reason=error_page | hidden:<name,name> | no_marker | http_<5xx>
+// EXPIRY WARNING (1 Dec 2026, after the token lapsed): scripts/crew-probe-account.mjs --mint-token writes a
+// second line `# expires <ISO>` under the token (readToken skips # lines, so the token reads as before).
+// When that line is there and the session has fewer than WARN_DAYS left, an ok run prints one
+// `lobby: probe.token expires in N days (YYYY-MM-DD)` line and appends `warn=token_expires_in:<N>d` to the
+// SUMMARY; the exit stays 0. No expiry line (a token minted before this) = no warning, nothing else changes.
 //   exit 2 setup error   auth:probe.token (no/empty token, session expired or revoked, redirect to sign-in/age),
 //                        timeout:<host>, unreachable:<host>, not_found:args
 import { createHash } from 'node:crypto';
-import { parseArgs, readToken, rememberSecret, SetupError, networkError, statusError, HTTP_TIMEOUT_MS } from './common.mjs';
+import { parseArgs, readToken, readTokenExpiry, rememberSecret, SetupError, networkError, statusError, HTTP_TIMEOUT_MS } from './common.mjs';
 
 export const DEFAULT_URL = 'https://sportsvyn.com/';
 const TOKEN_FILE = 'probe.token';
+export const WARN_DAYS = 30;
+const DAY_MS = 86_400_000;
 const UA = 'sportsvyn-crew-lobby-probe/1'; // must NOT contain the native shell's UA token
 
 const hostOf = (url) => { try { return new URL(url).host; } catch { return 'unknown'; } };
@@ -65,7 +72,21 @@ const regression = (reason, extra = {}, lines = []) => ({
   lines, summary: { status: 'regression', modules: extra.modules ?? '-', hidden: extra.hidden ?? '-', reason }, code: 1,
 });
 
-export async function main({ argv, env }) {
+/** PURE. Whole days left before `expires` (rounded down), or null when unknown. */
+export function daysLeft(expires, now = new Date()) {
+  const t = expires instanceof Date ? expires.getTime() : NaN;
+  return Number.isFinite(t) ? Math.floor((t - new Date(now).getTime()) / DAY_MS) : null;
+}
+
+/** PURE. The warning for an ok run: { line, warn } when under WARN_DAYS, else null. */
+export function expiryWarning(expires, now = new Date(), warnDays = WARN_DAYS) {
+  const d = daysLeft(expires, now);
+  if (d == null || d >= warnDays) return null;
+  const left = Math.max(d, 0);
+  return { line: `lobby: probe.token expires in ${left} days (${expires.toISOString().slice(0, 10)})`, warn: `token_expires_in:${left}d` };
+}
+
+export async function main({ argv, env, now = new Date() }) {
   parseArgs(argv, []);
   const token = readToken(TOKEN_FILE, env);
   if (!token) throw new SetupError('probe.token is missing or empty (secrets dir)', 'auth', TOKEN_FILE);
@@ -105,5 +126,7 @@ export async function main({ argv, env }) {
     const reason = `hidden:${marker.names.length ? marker.names.join(',') : 'unnamed'}`;
     return regression(reason, { modules: marker.modules, hidden: marker.hidden }, lines);
   }
-  return { lines: [], summary: { status: 'ok', modules: marker.modules, hidden: 0, reason: '-' }, code: 0 };
+  const w = expiryWarning(readTokenExpiry(TOKEN_FILE, env), now);
+  const summary = { status: 'ok', modules: marker.modules, hidden: 0, reason: '-', ...(w ? { warn: w.warn } : {}) };
+  return { lines: w ? [w.line] : [], summary, code: 0 };
 }

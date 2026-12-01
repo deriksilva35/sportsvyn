@@ -77,10 +77,13 @@ export async function main({ argv, env, stdout, stderr, isTTY }) {
     if (!row) throw new Refused('no probe user yet: run with --apply first');
     const ttl = f.ttlMin ?? YEAR_MIN;
     const token = randomBytes(32).toString('hex');
-    await sql`INSERT INTO sessions ("userId", expires, "sessionToken")
-              VALUES (${row.id}, now() + make_interval(mins => ${ttl}), ${token})`;
-    stderr(`minted one session for user ${row.id}, expires in ${ttl} min (${ttl === YEAR_MIN ? '365 days' : 'short'})`);
-    stdout(token);
+    const [made] = await sql`INSERT INTO sessions ("userId", expires, "sessionToken")
+              VALUES (${row.id}, now() + make_interval(mins => ${ttl}), ${token}) RETURNING expires`;
+    const expires = new Date(made.expires).toISOString();
+    stderr(`minted one session for user ${row.id}, expires ${expires} (${ttl === YEAR_MIN ? '365 days' : 'short'})`);
+    // The second line is for lobby-probe's expiry warning (crew/lib/common.mjs readTokenExpiry); readToken
+    // skips # lines, so the token file still reads as the bare token.
+    stdout(`${token}\n# expires ${expires}`);
     return 0;
   }
   if (f.revoke) {

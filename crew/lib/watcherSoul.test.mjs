@@ -8,8 +8,8 @@ import { readFileSync } from 'node:fs';
 
 const soul = readFileSync(new URL('../agents/watcher/SOUL.md', import.meta.url), 'utf8');
 
-test('Watcher SOUL header is v1.5.11 and no older version string survives', () => {
-  assert.match(soul.split('\n')[0], /^# Watcher \(SPORTSVŶN\) · v1\.5\.11 · Dec 1 2026$/);
+test('Watcher SOUL header is v1.5.12 and no older version string survives', () => {
+  assert.match(soul.split('\n')[0], /^# Watcher \(SPORTSVŶN\) · v1\.5\.12 · Dec 1 2026$/);
   assert.ok(!/v1\.5\.9\b/.test(soul));
   assert.match(soul, /^PLAINLY: <one sentence>$/m);
 });
@@ -97,4 +97,10 @@ test('prelock runs check the two clubs of their match only; window runs every al
   assert.match(soul, /A PRELOCK run checks ONLY the two clubs of its match: run `cfp-locks`, find the match_id from the trigger line/);
   assert.match(soul, /ignore every excerpt about any other club/);
   assert.match(soul, /A prelock match_id that cfp-locks does not list = no proposals/);
+});
+
+test('v1.5.12: lobby-probe warn=token_expires_in = soon, key lobby-probe:token, NEEDS DERIK, not a lobby or SETUP ticket', () => {
+  assert.match(soul, /Exit 0 with `warn=token_expires_in:<N>d` on the SUMMARY \(v1\.5\.12\)/);
+  assert.match(soul, /one ticket severity soon, key `lobby-probe:token`, a NEEDS DERIK hand step/);
+  assert.match(soul, /never a lobby ticket and never a SETUP/);
 });

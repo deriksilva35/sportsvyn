@@ -9,14 +9,14 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readMarkers, ageMarker, cookieHeader } from './lobbyProbe.mjs';
+import { readMarkers, ageMarker, cookieHeader, daysLeft, expiryWarning, WARN_DAYS } from './lobbyProbe.mjs';
 import { ageCookieValue } from '../../lib/auth/ageCookie.js';
 import { SCRIPTS } from './cli.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BIN = path.join(HERE, '..', 'bin', 'lobby-probe');
 const TOKEN = 'tok_0123456789abcdef0123456789abcdef_NOT_REAL';
-const SUMMARY = /^SUMMARY lobby-probe status=(ok|regression) modules=(\d+|-) hidden=(\d+|-) reason=\S+$/;
+const SUMMARY = /^SUMMARY lobby-probe status=(ok|regression) modules=(\d+|-) hidden=(\d+|-) reason=\S+( warn=token_expires_in:\d+d)?$/;
 
 const marker = ({ modules = 45, hidden = 0, names = '', signedIn = 1 } = {}) =>
   `<div hidden="" data-sv-lobby-health="" data-modules="${modules}" data-hidden="${hidden}" data-hidden-names="${names}" data-signed-in="${signedIn}"></div>`;
@@ -36,9 +36,9 @@ before(async () => {
 });
 after(() => new Promise((ok) => server.close(ok)));
 
-function run({ token = TOKEN, url = base, args = [] } = {}) {
+function run({ token = TOKEN, url = base, args = [], expires = null } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'crew-lp-'));
-  if (token !== null) writeFileSync(path.join(dir, 'probe.token'), `${token}\n`);
+  if (token !== null) writeFileSync(path.join(dir, 'probe.token'), `${token}\n${expires ? `# expires ${expires}\n` : ''}`);
   return new Promise((resolve) => {
     const p = spawn(process.execPath, [BIN, ...args], { env: { PATH: process.env.PATH, HOME: process.env.HOME, CREW_SECRETS_DIR: dir, CREW_PROBE_URL: url } });
     let stdout = ''; let stderr = '';
@@ -170,4 +170,46 @@ test('the cookie is the one the app reads: name by scheme, age marker = lib/auth
 
 test('lobby-probe is in the cli table', () => {
   assert.ok(SCRIPTS['lobby-probe']);
+});
+
+// ---- the expiry warning (1 Dec 2026: the token lapsed and the probe could only fail) ----
+const inDays = (d) => new Date(Date.now() + d * 86_400_000 + 3_600_000).toISOString();
+
+test('expiry line under WARN_DAYS: still exit 0, one warning line, warn=token_expires_in:<N>d on the SUMMARY', async () => {
+  respond = () => ({ body: page(marker({ modules: 28 })) });
+  const r = await run({ expires: inDays(12) });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(last(r), 'SUMMARY lobby-probe status=ok modules=28 hidden=0 reason=- warn=token_expires_in:12d');
+  assert.match(last(r), SUMMARY);
+  assert.match(r.stdout, /^lobby: probe\.token expires in 12 days \(\d{4}-\d\d-\d\d\)$/m);
+  assert.match(seen.cookie, new RegExp(`^authjs\\.session-token=${TOKEN}; `), 'the # line never reaches the cookie');
+});
+
+test('expiry far off, or no expiry line (a pre-warning token): the plain ok SUMMARY', async () => {
+  respond = () => ({ body: page(marker({ modules: 28 })) });
+  for (const expires of [inDays(364), null]) {
+    const r = await run({ expires });
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.equal(last(r), 'SUMMARY lobby-probe status=ok modules=28 hidden=0 reason=-');
+    assert.equal(r.stdout.trimEnd().split('\n').length, 1);
+  }
+});
+
+test('a regression is reported as before even with a near expiry (the warning rides only on ok)', async () => {
+  respond = () => ({ body: ERROR_PAGE });
+  const r = await run({ expires: inDays(3) });
+  assert.equal(r.status, 1);
+  assert.match(last(r), /reason=error_page$/);
+});
+
+test('daysLeft / expiryWarning: whole days down, the 30-day edge, unknown = no warning', () => {
+  const now = new Date('2026-12-01T12:00:00Z');
+  assert.equal(WARN_DAYS, 30);
+  assert.equal(daysLeft(new Date('2026-12-31T11:59:59Z'), now), 29);
+  assert.equal(daysLeft(null, now), null);
+  assert.equal(expiryWarning(new Date('2026-12-31T12:00:00Z'), now), null, '30 days left: no warning yet');
+  assert.deepEqual(expiryWarning(new Date('2026-12-31T11:00:00Z'), now),
+    { line: 'lobby: probe.token expires in 29 days (2026-12-31)', warn: 'token_expires_in:29d' });
+  assert.equal(expiryWarning(new Date('2026-11-30T12:00:00Z'), now).warn, 'token_expires_in:0d');
+  assert.equal(expiryWarning(new Date('nope'), now), null);
 });

@@ -63,6 +63,15 @@ export function readToken(file, env = process.env) {
   return v;
 }
 
+/** The `# expires <ISO>` line of a token file as a Date, or null (absent file, no line, bad date). Not secret. */
+export function readTokenExpiry(file, env = process.env) {
+  const p = join(secretsDir(env), file);
+  if (!existsSync(p)) return null;
+  const m = readFileSync(p, 'utf8').match(/^#\s*expires\s+(\S+)\s*$/m);
+  const d = m ? new Date(m[1]) : null;
+  return d && Number.isFinite(d.getTime()) ? d : null;
+}
+
 /** `KEY=value` out of an env-style file. null when absent. */
 export function readEnvKey(file, key, env = process.env) {
   const p = join(secretsDir(env), file);
