@@ -74,7 +74,7 @@ export async function main({ argv, env, stdout, stderr, isTTY }) {
   const sql = neon(url);
   const email = env.CREW_PROBE_EMAIL || PROBE_EMAIL;
   const handle = env.CREW_PROBE_HANDLE || PROBE_HANDLE;
-  const act = f.mint ? 'mint-token' : f.revoke ? 'revoke' : f.apply ? 'apply' : 'dry run';
+  const act = f.mint ? 'mint-token' : f.printExpiry ? 'print-expiry (read only)' : f.revoke ? 'revoke' : f.apply ? 'apply' : 'dry run';
   stderr(`TARGET ${f.prod ? 'PROD' : 'DEV'} ${new URL(url).host} ${act}`);
 
   const find = async () => (await sql`SELECT id, is_probe, handle FROM users WHERE lower(email) = lower(${email})`)[0] ?? null;
