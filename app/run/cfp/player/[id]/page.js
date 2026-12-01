@@ -41,7 +41,7 @@ export default async function CfpPlayerPage({ params, searchParams }) {
   ]);
   const rows = view ? pickRows(view.pool, {
     slot, lineup: lineupOfView(view), used: view.used, clubs: view.clubs, games: roundGames(matchRows), now,
-    kickoffLabel: (iso) => dateTimeLabel(iso, { tz }),
+    kickoffLabel: (iso) => dateTimeLabel(iso, { tz, generic: true }),
   }) : [];
   const row = rows.find((r) => r.playerId === String(id));
   if (!row) notFound();
@@ -53,7 +53,7 @@ export default async function CfpPlayerPage({ params, searchParams }) {
         <CfpHead tab="five" title={row.name} preview={g.preview} sub={[row.team, row.position].filter(Boolean).join(' · ')} />
         <p className="cf-note"><Link href={`/run/cfp/pick${slot ? `?slot=${slot}` : ''}`}>&#8249; Pick a player</Link></p>
         <CfpPlayerCard row={{ ...row, slotLabel: row.slot ? spec.slotLabel[row.slot] : null }} card={card}
-          statusAt={statusAt ? dateTimeLabel(statusAt, { tz }) : null}
+          statusAt={statusAt ? dateTimeLabel(statusAt, { tz, generic: true }) : null}
           contestId={contest.id} canEnter={g.access.enter && view?.phase === 'open'} />
       </div>
       <SiteFooter />
