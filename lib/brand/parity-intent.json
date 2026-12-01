@@ -27,6 +27,61 @@
     },
     {
       "file": "app/run/cfp/cfp.css",
+      "key": ".cf-log .cf-pts { font-size }",
+      "after": "13px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-log .o { overflow-wrap }",
+      "after": "normal"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-log .o { white-space }",
+      "after": "nowrap"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-log .o { width }",
+      "after": "128px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-log .r { padding-right }",
+      "after": "12px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-log .r { width }",
+      "after": "72px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-log td { overflow-wrap }",
+      "after": "normal"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-log td { word-break }",
+      "after": "normal"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-log th, .cf-log td { padding-left }",
+      "after": "8px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-log th, .cf-log td { padding-right }",
+      "after": "8px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-log tr.dnp td { color }",
+      "after": "#666666"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
       "key": ".cf-rowlink .cf-who { flex }",
       "after": "1 1 auto"
     },
@@ -77,18 +132,33 @@
     },
     {
       "file": "app/run/cfp/cfp.css",
-      "key": ".cf-tbl .d { overflow-wrap }",
-      "after": "normal"
+      "key": ".cf-snote { margin }",
+      "after": "2px 0 0"
     },
     {
       "file": "app/run/cfp/cfp.css",
-      "key": ".cf-tbl .d { white-space }",
-      "after": "nowrap"
+      "key": ".cf-sum { margin }",
+      "after": "0 2px 8px"
     },
     {
       "file": "app/run/cfp/cfp.css",
-      "key": ".cf-tbl .d { width }",
-      "after": "62px"
+      "key": ".cf-tile small { color }",
+      "after": "#666666"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-tile small { display }",
+      "after": "block"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-tile small { font-size }",
+      "after": "10px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-tile small { margin-top }",
+      "after": "2px"
     }
   ]
 }

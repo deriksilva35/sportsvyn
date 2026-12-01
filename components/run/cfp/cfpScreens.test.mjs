@@ -157,28 +157,70 @@ test('SCREEN 2 mounted: turning Playing only off shows OUT with its reason and a
   assert.equal(document.querySelector('[data-add="101"]').textContent, 'ADDED');
 });
 
-test('SCREEN 3 - player card: status + updated time, season tiles, last five with points, ADD', () => {
+const G = (id, d, over = {}) => ({ matchId: String(id), home: true, opponent: 'MICH', kickoffAt: `2026-11-${d}T20:00:00Z`, dnp: false, points: 21.4, line: '7-114 rec · 1 TD', ...over });
+
+test('SCREEN 3 - player card: status + updated time, note, amber missed line, tiles, tabbed log, ADD', () => {
   const row = rowsFor('wr2').find((r) => r.playerId === '101');
-  const card = { tiles: [{ key: 'ppg', label: 'PPR / G', value: '15.0' }, { key: 'rec', label: 'Rec', value: '61' }],
-    last5: [
-      { matchId: '1', home: true, opponent: 'MICH', kickoffAt: '2026-11-28T20:00:00Z', dnp: false, points: 21.4, line: '7-114 rec · 1 TD' },
-      { matchId: '2', home: false, opponent: 'PSU', kickoffAt: '2026-11-21T20:00:00Z', dnp: true, points: null, line: null },
-    ] };
-  const h = html(M.CfpPlayerCard, { row: { ...row, slotLabel: 'WR' }, card, statusAt: 'Mon Dec 14 · 3:00 PM PT', contestId: 9, canEnter: true });
-  assert.match(h, /Status: Q<\/b>[^<]* · Updated Mon Dec 14 · 3:00 PM PT/);
+  const last5 = [G(1, 28, { home: false, opponent: 'PITT', dnp: true, points: null, line: null }), G(2, 21), G(3, 14)];
+  const season = [...last5, G(4, '07'), G(5, '01', { opponent: 'UNC' })];
+  const card = {
+    tiles: [{ key: 'ppg', label: 'PPR / G', value: '15.0' }, { key: 'gp', label: 'GP', value: '4', sub: 'of 5 team games' }],
+    last5, season,
+    availability: { total: 5, played: 4, missed: 1, streak: 1, lastPlayedAt: '2026-11-21T20:00:00Z', firstMissedAt: '2026-11-28T20:00:00Z', missedOfLast5: 1, neverPlayed: false, warn: true },
+  };
+  const h = html(M.CfpPlayerCard, { row: { ...row, slotLabel: 'WR', note: 'Cleared to return Sat', warning: null, availLine: 'Last played Nov 21 · missed 1 straight' },
+    card, statusAt: 'Mon Dec 14 · 3:00 PM PT', contestId: 9, canEnter: true });
+  assert.match(h, /Status: Q<\/b> · Updated Mon Dec 14 · 3:00 PM PT/);
   assert.match(h, /class="cf-badge q"/, 'the status badge sits in the header');
+  // NOTE under Status, ABOVE the amber missed-games line.
+  const iNote = h.indexOf('data-status-note'); const iAvail = h.indexOf('data-avail');
+  assert.ok(iNote > 0 && iAvail > iNote, 'note first, then the amber line');
+  assert.match(h, /data-status-note="1">Cleared to return Sat</);
+  assert.match(h, /class="cf-warn" data-avail="1">Last played Nov 21 · missed 1 straight</);
   assert.match(h, /<b>15.0<\/b><span>PPR \/ G<\/span>/);
-  assert.match(h, /<b>61<\/b><span>Rec<\/span>/);
-  assert.match(h, /<td class="o">vs MICH<\/td><td class="d">Nov 28<\/td><td>7-114 rec · 1 TD<\/td><td class="r cf-pts">21.4<\/td>/);
-  // A game he did not play: "@ PSU", DNP, points '-'.
-  assert.match(h, /<td class="o">@ PSU<\/td><td class="d">Nov 21<\/td><td>DNP<\/td><td class="r cf-pts">-<\/td>/);
+  assert.match(h, /<b>4<\/b><span>GP<\/span><small>of 5 team games<\/small>/);
+  // LAST 5 is the default tab; the date and the abbreviation share one column.
+  assert.match(h, /role="tab"[^>]*aria-selected="true"[^>]*data-tab-btn="last5"/);
+  assert.match(h, /<th class="o">DATE · OPP<\/th><th>LINE<\/th><th class="r">PTS<\/th>/);
+  assert.match(h, /<td class="o">Nov 21 · vs MICH<\/td><td>7-114 rec · 1 TD<\/td><td class="r cf-pts">21.4<\/td>/);
+  // A game he missed stays in the list: "-" for line and points.
+  assert.match(h, /<tr class="dnp" data-dnp="1"><td class="o">Nov 28 · @ PITT<\/td><td>-<\/td><td class="r cf-pts">-<\/td>/);
+  assert.equal((h.match(/<tr/g) ?? []).length, 1 + 3, 'header + three last-5 rows (the season rows are not drawn yet)');
+  assert.match(h, /data-summary="1">Played 4 of 5 · missed 1 straight since Nov 28</);
   assert.match(h, /ADD AS WR/);
   // THE SAME GAME LINE as the list's row, under the name.
-  assert.match(h, /data-game="1"[^>]*>[A-Z][a-z]{2} [A-Z][a-z]{2} \d+ \u00b7 \d+:\d\d (AM|PM) PT \u00b7 vs TEN</);
+  assert.match(h, /data-game="1"[^>]*>[A-Z][a-z]{2} [A-Z][a-z]{2} \d+ · \d+:\d\d (AM|PM) PT · vs TEN</);
   // No card yet: says so, still shows the pool's avg.
   const none = html(M.CfpPlayerCard, { row, card: null, contestId: 9, canEnter: false });
   assert.match(none, /Game log on the way/);
   assert.doesNotMatch(none, /ADD/);
+});
+
+test('SCREEN 3 mounted: the Season tab shows every team game, newest first, DNP rows inline', async () => {
+  const row = rowsFor('wr2').find((r) => r.playerId === '101');
+  const last5 = [G(1, 28, { dnp: true, points: null, line: null }), G(2, 21)];
+  const season = [...last5, G(3, 14), G(4, '07'), G(5, '01')];
+  const root = createRoot(document.getElementById('root')); roots.add(root);
+  await act(async () => root.render(React.createElement(M.CfpPlayerCard, { row, card: { tiles: [], last5, season, availability: null }, contestId: 9, canEnter: false })));
+  assert.equal(document.querySelectorAll('.cf-log tbody tr').length, 2);
+  await act(async () => document.querySelector('[data-tab-btn="season"]').click());
+  const rows = [...document.querySelectorAll('.cf-log tbody tr')];
+  assert.equal(rows.length, 5);
+  assert.deepEqual(rows.map((r) => r.querySelector('td').textContent), ['Nov 28 · vs MICH', 'Nov 21 · vs MICH', 'Nov 14 · vs MICH', 'Nov 7 · vs MICH', 'Nov 1 · vs MICH']);
+  assert.equal(rows[0].dataset.dnp, '1');
+  assert.equal(document.querySelector('[data-tab-btn="season"]').getAttribute('aria-selected'), 'true');
+  await act(async () => document.querySelector('[data-tab-btn="last5"]').click());
+  assert.equal(document.querySelectorAll('.cf-log tbody tr').length, 2);
+});
+
+test('PICK ROW: the status note (even Active) and the amber missed line show, and ADD stays enabled', () => {
+  const rows = rowsFor('wr2').map((r) => (r.playerId === '101' ? { ...r, note: 'Cleared to return Sat', warning: null, availLine: 'Last played Oct 24 · missed 5 straight' } : r));
+  const h = html(M.CfpPicker, { rows, contestId: 9, slot: 'wr2', teams: CLUBS, days: [], canEnter: true });
+  const row = new JSDOM(h).window.document.querySelector('[data-player="101"]');
+  const text = row.textContent;
+  assert.ok(text.indexOf('Cleared to return Sat') > 0 && text.indexOf('Last played Oct 24 · missed 5 straight') > text.indexOf('Cleared to return Sat'));
+  assert.equal(row.querySelector('[data-avail]').className, 'cf-warn', 'amber, not the red error class');
+  assert.equal(row.querySelector('button[data-add]').disabled, false);
 });
 
 test('SCREEN 4 - board: Sportsvyn + leagues + Start a league; you / total / rounds left; ranked rows; house tagged', () => {

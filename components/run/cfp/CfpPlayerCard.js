@@ -1,26 +1,31 @@
-// components/run/cfp/CfpPlayerCard.js - screen 3, the player card: status and
-// when it was set, the season tiles (PPR avg plus the position's stats), the
-// last five games with their points, and ADD. Server-rendered; ADD is the
-// shared client button.
+// components/run/cfp/CfpPlayerCard.js - screen 3, the player card: status (note, when it was set, the
+// amber missed-games line), the season tiles, the game log (Last 5 | Season) and ADD. Server-rendered;
+// the log tabs and ADD are client islands. Shared by The Run · CFP and The Run · NFL.
 //
-// THE NUMBERS ARE THE POOL BUILDER'S (playerCardFor). Until that lands `card`
-// is null and the card says so rather than inventing a line.
+// THE NUMBERS ARE THE POOL BUILDER'S (playerCardFor). With no `card` the card says so rather than
+// inventing a line.
 
 import { StatusBadge } from './CfpHead.js';
 import { CfpAddButton } from './CfpButtons.js';
+import CfpGameLog from './CfpGameLog.js';
 import { dateLabel } from '@/lib/time/display';
+import { availabilityLine, summaryLine } from '@/lib/run/footballAvailability';
 
 /**
- * @param row   pickRows() row for this player (status, refusal, slot)
- * @param card  playerCardFor(): { tiles: [{ label, value }], last5: [{ home, opponent, kickoffAt, dnp, points, line }] } | null
- *              (last5 = his TEAM's last five completed games, newest first; DNP when he has no line)
+ * @param row   pickRows() row for this player (status, note, refusal, slot)
+ * @param card  playerCardFor(): { tiles: [{ label, value, sub? }], last5, season, availability } | null
+ *              (last5 / season = his TEAM's completed games, newest first; a game he missed is dnp)
  * @param statusAt  the status row's updated time, already in the page's zone
  * @param base  the sport's route base ('/run/cfp'): where a saved ADD goes back to
  * @param tz    the reader's zone for the game dates (null = the ET fallback)
  */
 export default function CfpPlayerCard({ row, card = null, statusAt = null, contestId = null, canEnter = false, base = '/run/cfp', tz = null }) {
-  const tiles = card?.tiles ?? card?.season ?? [];
-  const games = (card?.last5 ?? card?.games ?? []).slice(0, 5);
+  const tiles = card?.tiles ?? [];
+  const last5 = Array.isArray(card?.last5) ? card.last5.slice(0, 5) : [];
+  const season = Array.isArray(card?.season) ? card.season : last5;
+  const fmt = (iso) => dateLabel(iso, { tz, weekday: false });
+  const av = card?.availability ?? null;
+  const missed = row.availLine ?? availabilityLine(av, fmt);
   const status = row.badge ? row.badge.label : 'Active';
   return (
     <>
@@ -31,9 +36,11 @@ export default function CfpPlayerCard({ row, card = null, statusAt = null, conte
           {row.gameLine || row.kickoff ? <small className="cf-game" data-game="1" style={{ whiteSpace: 'normal' }}>{row.gameLine ?? row.kickoff}</small> : null}
         </div>
         <p className="cf-note" data-status-line="1">
-          <b>Status: {status}</b>{row.badge?.note && !row.warning ? ` - ${row.badge.note}` : ''}{statusAt ? ` · Updated ${statusAt}` : ''}
+          <b>Status: {status}</b>{statusAt ? ` · Updated ${statusAt}` : ''}
         </p>
-        {row.warning ? <p className="cf-warn">{row.warning}</p> : null}
+        {row.warning ? <p className="cf-warn" data-warning="1">{row.warning}</p> : null}
+        {row.note && !row.warning ? <p className="cf-note cf-snote" data-status-note="1">{row.note}</p> : null}
+        {missed ? <p className="cf-warn" data-avail="1">{missed}</p> : null}
         {row.tag ? <span className="cf-tag">{row.tag}</span> : null}
         {!row.tag && row.reasonLine ? <p className="cf-err">{row.reasonLine}</p> : null}
       </div>
@@ -41,30 +48,14 @@ export default function CfpPlayerCard({ row, card = null, statusAt = null, conte
       <div className="cf-sec"><h2>Season</h2></div>
       <div className="cf-tiles" data-tiles={tiles.length || 1}>
         {tiles.length ? tiles.map((t) => (
-          <div key={t.label} className="cf-tile"><b>{t.value}</b><span>{t.label}</span></div>
+          <div key={t.label} className="cf-tile"><b>{t.value}</b><span>{t.label}</span>{t.sub ? <small>{t.sub}</small> : null}</div>
         )) : (
           <div className="cf-tile"><b>{row.ppg ?? '–'}</b><span>PPR avg</span></div>
         )}
       </div>
 
-      <div className="cf-sec"><h2>Last 5 games</h2></div>
-      <div className="cf-card">
-        {games.length ? (
-          <table className="cf-tbl">
-            <thead><tr><th className="o">OPP</th><th className="d">DATE</th><th>LINE</th><th className="r">PTS</th></tr></thead>
-            <tbody>
-              {games.map((g, i) => (
-                <tr key={`${g.matchId ?? g.opponent}-${i}`} data-dnp={g.dnp ? '1' : undefined}>
-                  <td className="o">{g.opponent ? `${g.home === false ? '@' : 'vs'} ${g.opponent}` : '–'}</td>
-                  <td className="d">{g.kickoffAt ? dateLabel(g.kickoffAt, { tz, weekday: false }) : '–'}</td>
-                  <td>{g.dnp ? 'DNP' : g.line ?? '–'}</td>
-                  <td className="r cf-pts">{g.dnp || g.points == null ? '-' : g.points}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : <p className="cf-none">Game log on the way.</p>}
-      </div>
+      <div className="cf-sec"><h2>Game log</h2></div>
+      <CfpGameLog last5={last5} season={season} tz={tz} summary={summaryLine(av, fmt)} />
 
       {canEnter ? (
         <p className="cf-note">

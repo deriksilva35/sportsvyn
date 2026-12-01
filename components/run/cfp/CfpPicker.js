@@ -70,8 +70,9 @@ export default function CfpPicker({
                     {r.gameLine ? <span data-game="1">{r.gameLine}</span> : r.kickoff ? <span>{r.kickoff}</span> : null}
                     <span>{r.ppg != null ? `${r.ppg} PPR avg` : '– PPR avg'}</span>
                   </div>
-                  {r.badge?.note && !r.warning ? <small>{r.badge.note}</small> : null}
+                  {r.note && !r.warning ? <small data-status-note="1">{r.note}</small> : null}
                   {r.warning ? <p className="cf-warn">{r.warning}</p> : null}
+                  {r.availLine ? <p className="cf-warn" data-avail="1">{r.availLine}</p> : null}
                   {r.tag ? <span className="cf-tag">{r.tag}</span> : null}
                   {!r.tag && r.reasonLine ? <p className="cf-err">{r.reasonLine}</p> : null}
                 </div>
