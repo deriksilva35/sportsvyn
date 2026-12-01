@@ -5,9 +5,12 @@
 //   node scripts/crew-probe-account.mjs --apply              DEV: create-or-find the probe user (idempotent)
 //   node scripts/crew-probe-account.mjs --mint-token | install -m 600 /dev/stdin ~/crew/secrets/probe.token
 //   node scripts/crew-probe-account.mjs --mint-token --ttl-min 15 | ...     a short verification session
-//   node scripts/crew-probe-account.mjs --print-expiry | ... probe.token.expires
-//                                                            READ ONLY: the latest session's expiry date (YYYY-MM-DD)
-//                                                            for lobby-probe's sidecar; never reads or sends the token
+//   node scripts/crew-probe-account.mjs --prod --print-expiry
+//                                                            READ ONLY: the latest session's expiry date for lobby-probe's
+//                                                            sidecar. stdout is EXACTLY one YYYY-MM-DD line; everything else
+//                                                            (TARGET, notes, refusals) is stderr; a refusal is exit 2 with
+//                                                            no stdout. Never reads, sends or prints the token. The operator
+//                                                            line (considered-cc, as derik, on main) is in crew/README.md.
 //   node scripts/crew-probe-account.mjs --revoke             delete the probe user's sessions
 //   --prod                                                   target PROD_DATABASE_URL instead of DATABASE_URL
 //

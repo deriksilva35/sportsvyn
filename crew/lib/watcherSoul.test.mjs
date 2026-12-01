@@ -105,8 +105,15 @@ test('v1.5.12: lobby-probe status=warn (token) = one soon ticket keyed by the fi
   assert.match(soul, /reason=token_expired \(exit 2\) is SETUP, key lobby-probe/);
 });
 
-test('v1.5.12: cfp-status `missed:` players each get a status check; no excerpt = summary.scan, never a proposal', () => {
-  assert.match(soul, /then one `missed: \[\.\.\.\]` line, then its SUMMARY/);
-  assert.match(soul, /every one of them gets a status check this run/);
+test('v1.5.12: cfp-status picks the missed players (cap 20, ranked); window = missed:, prelock = its match in missed_by_match:', () => {
+  assert.match(soul, /then one `missed: \{\.\.\.\}` line, then one `missed_by_match: \{\.\.\.\}` line, then its SUMMARY/);
+  assert.match(soul, /cfp-status picks the players to check for you - never add, drop or re-rank any/);
+  assert.match(soul, /ranked by season PPR average \(per game played\) highest first, then the longest current miss streak, then the most recent miss, and at most 20 are checked per run/);
+  assert.match(soul, /A candidate is a QB\/RB\/WR\/TE on a club in scope who has played this season and missed his team's last game or 2\+ of its last 5/);
+  assert.match(soul, /A WINDOW run uses the `missed:` line \(the round's clubs\); a PRELOCK run uses ONLY the entry of its match_id in `missed_by_match:`/);
+  assert.match(soul, /every player in `checked` gets a status check this run/);
   assert.match(soul, /none = name him in summary\.scan as `missed games, no source: <player> \(<team>\)`, never a proposal/);
+  assert.match(soul, /WHAT line says `checked <checked> of <candidates>; skipped <skipped>` \(e\.g\. checked 20 of 279; skipped 259\)/);
+  assert.match(soul, /deliverable's summary carries `missed: "checked <checked> of <candidates>; skipped <skipped>"` and `next_skipped` \(the up-to-5 names exactly as printed\)/);
+  assert.match(soul, /apply_command, missed, next_skipped\}\}/);
 });
