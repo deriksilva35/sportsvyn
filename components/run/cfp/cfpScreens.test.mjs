@@ -72,7 +72,7 @@ const rowsFor = (slot, extra = {}) => view.pickRows(POOL, { slot, lineup: { wr1:
 
 test('SCREEN 1 - your five: round strip, five slots, "+ Add a WR", burned note, board chips', () => {
   const strip = view.roundStrip({ current: 'first_round' });
-  const slots = view.fiveSlots({ pool: POOL, slots: [{ slot: 'qb', playerId: '101', teamId: 10, name: 'P. 101', team: 'OSU' }] });
+  const slots = view.fiveSlots({ pool: POOL, slots: [{ slot: 'qb', playerId: '101', teamId: 10, name: 'P. 101', team: 'OSU', game: { kickoffAt: '2026-12-20T03:30:00Z', home: false, opponent: 'TEN' } }] });
   const h = html(M.CfpFive, { contestId: 9, slots, strip, canEnter: true, signedIn: true,
     burned: [{ playerId: '9', name: 'Old Pick', short: 'RD1' }],
     boards: [{ key: 'sportsvyn', name: 'Sportsvyn', href: '/run/cfp/board' }, { key: 'league-4', name: 'Silva Family', href: '/run/cfp/board?league=4' }] });
@@ -86,6 +86,8 @@ test('SCREEN 1 - your five: round strip, five slots, "+ Add a WR", burned note, 
   assert.match(h, />\+ Add an RB</);
   assert.match(h, /data-status="q">Q</, 'the picked Q wears his badge');
   assert.match(h, /Questionable - ankle/);
+  assert.match(h, /data-game="1"[^>]*>Sat Dec 19 · 7:30 PM PT · @ TEN</, 'the game line sits under the name, Pacific day + clock');
+  assert.doesNotMatch(h, /cf-lock/, 'no per-slot lock label while open');
   assert.match(h, /Burned so far:/);
   assert.match(h, /Old Pick \(RD1\)/);
   assert.match(h, /One entry counts on every board/);
