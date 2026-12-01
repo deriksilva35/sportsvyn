@@ -116,11 +116,14 @@ Notes:
   `scripts/crew-probe-account.mjs --prod --print-expiry` (the latest session's expires; never the token).
   On considered-cc, as derik in ~/projects/sportsvyn with `set -a && . ./.env.local && set +a`:
     node scripts/crew-probe-account.mjs --prod --mint-token | sudo -u crew-sportsvyn sh -c 'umask 077; cat > /home/crew-sportsvyn/crew/secrets/probe.token'
-  THE SIDECAR LINE (after every mint, and once to backfill). --print-expiry's stdout is exactly one YYYY-MM-DD line and
-  everything else is stderr; a refusal is exit 2 with no stdout. The line captures the date first and writes the file
-  only when it IS a date, so a failed run can never leave an empty or garbage sidecar (lobby-probe would read that as
-  token_expiry_unknown, warn). One line, in a subshell so .env.local does not stay in the shell:
-    ( cd ~/projects/sportsvyn && git pull --ff-only && set -a && . ./.env.local && set +a && d=$(node scripts/crew-probe-account.mjs --prod --print-expiry) && echo "$d" | grep -Eqx '[0-9]{4}-[0-9]{2}-[0-9]{2}' && printf '%s\n' "$d" | sudo -u crew-sportsvyn sh -c 'umask 077; cat > /home/crew-sportsvyn/crew/secrets/probe.token.expires' && echo "probe.token.expires = $d" )
+  THE SIDECAR (install box of #129): /home/crew-sportsvyn/crew/secrets/probe.token.expires, owner crew-sportsvyn, mode
+  0600, one line YYYY-MM-DD (UTC). NOTHING WRITES IT AUTOMATICALLY: write it by hand after every mint, and once to
+  backfill. --print-expiry's stdout is exactly one YYYY-MM-DD line, everything else is stderr, a refusal is exit 2 with
+  no stdout. The line captures the date first and writes only when it IS a date (a failed run never leaves an empty
+  or garbage file); it writes a new file and moves it over the old one, so the result is crew-sportsvyn 0600 even
+  when a file (e.g. an empty one from an early run) is already there. On considered-cc as derik, in a subshell so
+  .env.local does not stay in the shell:
+    ( cd ~/projects/sportsvyn && git pull --ff-only && set -a && . ./.env.local && set +a && d=$(node scripts/crew-probe-account.mjs --prod --print-expiry) && echo "$d" | grep -Eqx '[0-9]{4}-[0-9]{2}-[0-9]{2}' && printf '%s\n' "$d" | sudo -u crew-sportsvyn sh -c 'f=/home/crew-sportsvyn/crew/secrets/probe.token.expires; umask 077; cat > "$f.new" && chmod 600 "$f.new" && mv -f "$f.new" "$f"' && echo "probe.token.expires = $d" )
   If the arcade theme is ever off, `/` is the editorial front page with no marker and the probe reports `no_marker`.
 - **cfp-locks**: one read-only SELECT through crew_reader (contests, matches, teams); fetches nothing. Lock rule:
   the match's kickoff_at as it is now (a moved kickoff moves the lock), none for a TBD kickoff (flag or
