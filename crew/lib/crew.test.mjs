@@ -38,7 +38,7 @@ const FORMATS = {
   'game-watch': /^SUMMARY game-watch g1=\d+ g2=\d+ g3=\d+ g4=\d+ g5=\d+ g6=\d+ g7=\d+ status=(ok|regression)$/,
   'lobby-probe': /^SUMMARY lobby-probe status=(ok|warn|regression|error) modules=(\d+|-) hidden=(\d+|-) reason=\S+ token_expires=(\d{4}-\d\d-\d\d|-) days_left=(-?\d+|-)( token_days_left=\d+)?( warn=(expiring|expiry_unknown) fingerprint=probe-token-(expiring|expiry-unknown))?$/,
   'cfp-locks': /^SUMMARY cfp-locks status=ok rounds=\d+ matches=\d+ next_lock=(-|\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z)$/,
-  'cfp-status': /^SUMMARY cfp-status status=ok teams=\d+ urls=\d+ fetched=\d+ refused=\d+ failed=\d+ capped=\d+ excerpts=\d+$/,
+  'cfp-status': /^SUMMARY cfp-status status=ok teams=\d+ urls=\d+ fetched=\d+ refused=\d+ failed=\d+ capped=\d+ excerpts=\d+ missed=\d+$/,
 };
 
 test('summaryLine: key=value, no spaces in values, empty is "-"', () => {

@@ -33,6 +33,7 @@ import path from 'node:path';
 import { parseArgs, requireReaderUrl, SetupError } from './common.mjs';
 import { query } from './db.mjs';
 import { ROUNDS_SQL } from './cfpRound.mjs';
+import { availabilityOf } from '../../lib/run/footballAvailability.js';
 
 export const ALLOWLIST_FILE = 'cfp-status.allowlist.json';
 export const DEFAULT_CAPS = Object.freeze({ page_bytes: 1_000_000, page_timeout_ms: 10_000, run_fetches: 25, run_ms: 90_000 });
@@ -315,6 +316,68 @@ SELECT clubs.team_id, clubs.abbr, COALESCE(clubs.name, t.name) AS name, t.name A
                   WHERE p.current_team_id = clubs.team_id AND p.position IN ('QB', 'RB', 'WR', 'TE')), '[]'::jsonb) AS players
   FROM clubs LEFT JOIN teams t ON t.id = clubs.team_id`;
 
+// MISSED GAMES (player-card-fix, 2 Dec 2026). The players on the round's clubs who missed their team's last
+// completed game, or 2+ of its last 5, are listed for a status check - the same rule the player card's amber
+// line uses (lib/run/footballAvailability.js availabilityOf, imported: it is pure). A "game" is a completed
+// team game this season that has box rows; he PLAYED it when his line there has any offence. The source per
+// game is the card's (lib/run/lines.js cfbSourceFor): CFBD rows when the game has them, else BDL's live lines.
+// This SQL mirrors lib/run/footballLast5.js selectSeason (which cannot be imported: it reaches lib/db.js).
+// Only REGULARS are listed - he played at least half his team's games (8 of 12 yes, 1 of 12 no): the card warns
+// for anyone, but a depth WR with one catch is not a status question (PROD round of 20 clubs, 2 Dec: 279 warn
+// cases, 90 regulars). Malachi Toney (MIA, 8 of 12, last played Oct 31) is the case this exists for.
+const OFFENCE_CFBD = `(COALESCE(s.pass_att,0) > 0 OR COALESCE(s.pass_yds,0) <> 0 OR COALESCE(s.rush_car,0) > 0
+  OR COALESCE(s.rush_yds,0) <> 0 OR COALESCE(s.rec,0) > 0 OR COALESCE(s.rec_yds,0) <> 0 OR COALESCE(s.fum_lost,0) > 0)`;
+const OFFENCE_LIVE = `(COALESCE(l.pass_att,0) > 0 OR COALESCE(l.pass_yds,0) <> 0 OR COALESCE(l.rush_car,0) > 0
+  OR COALESCE(l.rush_yds,0) <> 0 OR COALESCE(l.rec,0) > 0 OR COALESCE(l.rec_yds,0) <> 0)`;
+export const MISSED_SQL = `WITH r AS (${ROUNDS_SQL}),
+  pick AS (SELECT * FROM r ORDER BY (which = 'open') DESC LIMIT 1),
+  clubs AS (SELECT DISTINCT (c->>'teamId')::int AS team_id, c->>'abbr' AS abbr
+              FROM pick CROSS JOIN LATERAL jsonb_array_elements(COALESCE(pick.board, '[]'::jsonb)) AS c),
+  season AS (SELECT max(m.season_year) AS y FROM pick
+               CROSS JOIN LATERAL jsonb_array_elements_text(COALESCE(pick.match_ids, '[]'::jsonb)) AS mid
+               JOIN matches m ON m.id = mid::int),
+  games AS (SELECT clubs.team_id, clubs.abbr, m.id, m.kickoff_at,
+                   EXISTS (SELECT 1 FROM cfb_player_game_stats s WHERE s.match_id = m.id) AS has_cfbd,
+                   EXISTS (SELECT 1 FROM cfb_live_player_lines l WHERE l.match_id = m.id) AS has_live
+              FROM clubs JOIN matches m ON m.home_team_id = clubs.team_id OR m.away_team_id = clubs.team_id
+              JOIN leagues lg ON lg.id = m.league_id AND lg.slug = 'cfb'
+             WHERE m.status = 'final' AND m.season_year = (SELECT y FROM season)),
+  g AS (SELECT * FROM games WHERE has_cfbd OR has_live),
+  p AS (SELECT p.id, p.full_name, p.position, p.current_team_id AS team_id, p.external_ids->>'bdl_ncaaf' AS bdl
+          FROM players p JOIN clubs ON clubs.team_id = p.current_team_id
+         WHERE p.position IN ('QB', 'RB', 'WR', 'TE'))
+SELECT p.id AS player_id, p.full_name, p.position, g.abbr, g.id AS match_id, g.kickoff_at,
+       CASE WHEN g.has_cfbd
+            THEN EXISTS (SELECT 1 FROM cfb_player_game_stats s WHERE s.match_id = g.id AND s.player_id = p.id AND ${OFFENCE_CFBD})
+            ELSE EXISTS (SELECT 1 FROM cfb_live_player_lines l WHERE l.match_id = g.id AND p.bdl IS NOT NULL
+                          AND l.bdl_player_id::text = p.bdl AND ${OFFENCE_LIVE}) END AS played
+  FROM p JOIN g ON g.team_id = p.team_id
+ ORDER BY p.id, g.kickoff_at DESC, g.id DESC`;
+
+/**
+ * PURE. MISSED_SQL rows (one per player per team game, newest first within a player) -> the players to check:
+ * [{ team, player, player_id, position, played, of, streak, missed_of_last5, last_played }] (last_played
+ * 'YYYY-MM-DD' UTC, or null). Only availabilityOf's warn cases, and only regulars (played >= half the team games).
+ */
+export function missedFrom(rows = []) {
+  const by = new Map();
+  for (const r of rows) {
+    const k = String(r.player_id);
+    if (!by.has(k)) by.set(k, { r, games: [] });
+    by.get(k).games.push({ kickoffAt: r.kickoff_at ? new Date(r.kickoff_at).toISOString() : null, dnp: r.played !== true });
+  }
+  const out = [];
+  for (const { r, games } of by.values()) {
+    games.sort((a, b) => String(b.kickoffAt).localeCompare(String(a.kickoffAt)));
+    const av = availabilityOf(games);
+    if (!av.warn || av.played * 2 < av.total) continue;   // regulars only (see above)
+    out.push({ team: r.abbr, player: r.full_name, player_id: Number(r.player_id), position: r.position,
+      played: av.played, of: av.total, streak: av.streak, missed_of_last5: av.missedOfLast5,
+      last_played: av.lastPlayedAt ? av.lastPlayedAt.slice(0, 10) : null });
+  }
+  return out.sort((a, b) => String(a.team).localeCompare(String(b.team)) || b.streak - a.streak || a.player_id - b.player_id);
+}
+
 /** PURE. Which listed urls to read this run: team pages only for alive clubs; team-less pages always. */
 export function urlsFor(urls, clubs) {
   if (!clubs.length) return [];
@@ -347,9 +410,10 @@ export async function main({ argv, env }) {
   const rows = await query(url, CLUBS_SQL);
   const clubs = rows.map((r) => ({ abbr: r.abbr, name: r.name, school: r.school, players: Array.isArray(r.players) ? r.players : [] }));
   const { items, urls, run } = await collect({ clubs, allow, log: makeLogger(env) });
+  const missed = clubs.length ? missedFrom(await query(url, MISSED_SQL)) : [];
   return {
-    lines: [JSON.stringify(items)],
-    summary: { status: 'ok', teams: clubs.length, urls, fetched: run.fetched, refused: run.refused, failed: run.failed, capped: run.capped, excerpts: items.length },
+    lines: [JSON.stringify(items), `missed: ${JSON.stringify(missed)}`],
+    summary: { status: 'ok', teams: clubs.length, urls, fetched: run.fetched, refused: run.refused, failed: run.failed, capped: run.capped, excerpts: items.length, missed: missed.length },
     code: 0,
   };
 }

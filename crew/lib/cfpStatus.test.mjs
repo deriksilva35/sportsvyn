@@ -205,3 +205,29 @@ test('helpers: html to text; short names never match', () => {
   assert.equal(htmlToText('<p>One.</p><p>Two</p>'), 'One. Two.');
   assert.equal(excerptsFrom('Texas is questionable for the game today.', matchers([{ name: 'Tex', players: [] }])).length, 0);
 });
+
+// ---- missed games (player-card-fix, 2 Dec 2026) ----
+test('missedFrom: the card rule (missed the last game, or 2+ of the last 5) for regulars only, newest first', async () => {
+  const { missedFrom, MISSED_SQL } = await import('./cfpStatus.mjs');
+  const day = (d) => `2026-${d}T20:00:00Z`;
+  const rows = (pid, name, team, played) => played.map((p, i) => ({
+    player_id: pid, full_name: name, position: 'WR', abbr: team, match_id: 100 + i,
+    kickoff_at: day(['11-28', '11-22', '11-14', '11-08', '10-31', '10-24', '10-17', '10-10', '10-03', '09-26', '09-19', '09-12'][i]), played: p,
+  }));
+  const T = true; const F = false;
+  const out = missedFrom([
+    ...rows(18291, 'Malachi Toney', 'MIA', [F, F, F, F, T, T, T, T, T, T, T, T]),   // 8 of 12, out 4 straight
+    ...rows(2, 'Steady Starter', 'MIA', [T, T, T, T, T, T, T, T, T, T, T, T]),       // never missed
+    ...rows(3, 'Two Of Five', 'UGA', [T, F, T, F, T, T, T, T, T, T, T, T]),          // 2 of the last 5
+    ...rows(4, 'Depth Catch', 'UGA', [F, F, F, F, F, F, F, F, F, F, F, T]),          // 1 of 12: not a regular
+    ...rows(5, 'Never Played', 'UGA', [F, F, F, F, F, F, F, F, F, F, F, F]),
+  ].reverse());   // row order from the database does not matter
+  assert.deepEqual(out, [
+    { team: 'MIA', player: 'Malachi Toney', player_id: 18291, position: 'WR', played: 8, of: 12, streak: 4, missed_of_last5: 4, last_played: '2026-10-31' },
+    { team: 'UGA', player: 'Two Of Five', player_id: 3, position: 'WR', played: 10, of: 12, streak: 0, missed_of_last5: 2, last_played: '2026-11-28' },
+  ]);
+  assert.deepEqual(missedFrom([]), []);
+  // The SQL reads only what crew_reader may read, and the round's own clubs.
+  for (const t of ['cfb_player_game_stats', 'cfb_live_player_lines', 'players', 'matches', 'leagues', 'contests']) assert.ok(MISSED_SQL.includes(t), t);
+  assert.doesNotMatch(MISSED_SQL, /\b(INSERT|UPDATE|DELETE)\b/i);
+});

@@ -104,3 +104,9 @@ test('v1.5.12: lobby-probe status=warn (token) = one soon ticket keyed by the fi
   assert.match(soul, /key = the SUMMARY's `fingerprint=` value \(probe-token-expiring \| probe-token-expiry-unknown\), a NEEDS DERIK hand step/);
   assert.match(soul, /reason=token_expired \(exit 2\) is SETUP, key lobby-probe/);
 });
+
+test('v1.5.12: cfp-status `missed:` players each get a status check; no excerpt = summary.scan, never a proposal', () => {
+  assert.match(soul, /then one `missed: \[\.\.\.\]` line, then its SUMMARY/);
+  assert.match(soul, /every one of them gets a status check this run/);
+  assert.match(soul, /none = name him in summary\.scan as `missed games, no source: <player> \(<team>\)`, never a proposal/);
+});
