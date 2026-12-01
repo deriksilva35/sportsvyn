@@ -37,6 +37,8 @@ const FORMATS = {
   'data-keeper': /^SUMMARY data-keeper status=(ok|regression) job=\S+ rows_before=\S+ rows_after=\S+ would_change=\S+ dry_run=\S+$/,
   'game-watch': /^SUMMARY game-watch g1=\d+ g2=\d+ g3=\d+ g4=\d+ g5=\d+ g6=\d+ g7=\d+ status=(ok|regression)$/,
   'lobby-probe': /^SUMMARY lobby-probe status=(ok|regression) modules=(\d+|-) hidden=(\d+|-) reason=\S+$/,
+  'cfp-locks': /^SUMMARY cfp-locks status=ok rounds=\d+ matches=\d+ next_lock=(-|\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z)$/,
+  'cfp-status': /^SUMMARY cfp-status status=ok teams=\d+ fetched=\d+ refused=\d+ failed=\d+ excerpts=\d+$/,
 };
 
 test('summaryLine: key=value, no spaces in values, empty is "-"', () => {
@@ -308,7 +310,7 @@ test('every script has a bin shim, is executable, and is in the registry; dispat
     assert.match(readFileSync(p, 'utf8'), new RegExp(`m\\.run\\("${name}"\\)`));
   }
   assert.match(readFileSync(path.join(BIN, 'dispatch'), 'utf8'), /\^\[0-9\]\+\$/);
-  assert.equal(Object.keys(SCRIPTS).length, 10);
+  assert.equal(Object.keys(SCRIPTS).length, 12);
 });
 // ---- data-keeper -------------------------------------------------------------------------------
 const QUEUE = (dry = 'node scripts/fake-dry.mjs', second = '') => `# queue

@@ -77,6 +77,8 @@ output, default `~/crew/data`), `CREW_JOB_TIMEOUT_MS`.
 | `data-keeper` | none | `SUMMARY data-keeper status=ok\|regression job=<id> rows_before=N rows_after=N would_change=N dry_run=<path>` | the dry run's data contradicts itself |
 | `game-watch` | none (any argument is exit 2; dispatch refuses one too) | one line per firing row `G<n> <page\|warn\|live> <key> <detail>`, then `SUMMARY game-watch g1=N g2=N g3=N g4=N g5=N g6=N g7=N status=ok\|regression` | any rule fired: G1 unstarted game past lock, G2 card with no pickable game, G3 midnight-ET kickoff without TBD, G4 board unsettled 6 h after its last final, G5 retention job not ok, G6 frozen live game, G7 scheduled game 15+ min past kickoff (rules, severities and dedupe keys: watch-rules.md "game-watch") |
 | `lobby-probe` | none (any argument is exit 2; dispatch refuses one too) | zero or more `lobby: module hidden by error: <name>` lines, then `SUMMARY lobby-probe status=ok\|regression modules=N hidden=N reason=<-\|error_page\|hidden:<a,b>\|no_marker\|http_<5xx>>` (exit 2: `auth:probe.token` for a missing, expired or revoked token or a signed-out page, `timeout:` / `unreachable:<host>`) | GET `/` as the probe account shows the whole-lobby error state, any module hidden by an error, no health marker, or a 5xx (rule P9 in watch-rules.md; `CREW_PROBE_URL` overrides the URL for tests) |
+| `cfp-locks` | none (any argument is exit 2; dispatch refuses one too) | ONE line of JSON `[{match_id, teams, lock_at_utc}]` for the open and next CFP Run round (not the preview; `lock_at_utc` null = kickoff TBD or postponed), then `SUMMARY cfp-locks status=ok rounds=N matches=N next_lock=<iso\|->` | never exits 1: it is a schedule reader (CrewOS starts the one-shot cfp-status runs 3 h before each lock); the lock rule is the game's (crew/lib/cfpRound.mjs, pinned to lib/run/rules.js) |
+| `cfp-status` | none (any argument is exit 2; dispatch refuses one too) | ONE line of JSON `[{team, url, fetched_at, excerpt}]`, then `note: refused\|failed <reason> <url>` lines, then `SUMMARY cfp-status status=ok teams=N fetched=N refused=N failed=N excerpts=N` | never exits 1: the Watcher reads the excerpts and files ask-first deliverables (SOUL v1.5.11); a site that fails is a note, not exit 2 |
 | `sportsvyn-stats` | `[since]`, `YYYY-MM-DDTHH:MM:SSZ` (default 24 h ago) | none: key=value lines only (Pulse usage numbers, no PII or money); source `docs/crew/sportsvyn-stats`, installed separately | never; a malformed `since` prints `error=bad_since`, exit 2 |
 
 Notes:
@@ -105,6 +107,14 @@ Notes:
   `scripts/crew-probe-account.mjs --prod --apply` once, then
   `scripts/crew-probe-account.mjs --prod --mint-token | ssh <crew host> 'umask 077; cat > ~/crew/secrets/probe.token'`.
   If the arcade theme is ever off, `/` is the editorial front page with no marker and the probe reports `no_marker`.
+- **cfp-locks**: one read-only SELECT through crew_reader (contests, matches, teams); fetches nothing. Lock rule:
+  the match's kickoff_at as it is now (a moved kickoff moves the lock), none for a TBD kickoff (flag or
+  midnight-ET placeholder) or a postponed game; a club locks at its earliest such game of the round.
+- **cfp-status**: fetches ONLY `https://<host><path_prefix>` (seeds) from `~/crew/cfp-status-allowlist.json` (repo
+  `crew/cfp-status-allowlist.json`, installed beside bin/ and lib/; ops reviews every change), plus at most 3
+  on-list links per page (path_prefixes or follow-only article_prefixes) that name an alive club or player. GET, `redirect: 'manual'` with every hop
+  re-checked against the list (an off-list redirect is refused, not followed), 10 s per request, 1.5 MB per
+  page, 40 pages and a 45 s deadline per run. Any host containing `espn` is refused, listed or not.
 
 ## The database surface
 

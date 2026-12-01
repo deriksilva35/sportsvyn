@@ -1,6 +1,7 @@
 // crew/lib/watcherSoul.test.mjs - Watcher SOUL v1.5.11 (tue-guard) pins.
 // (a) lobby-probe on every board-open and deploy run; error_page = live, hidden:<module> = soon.
 // (b) a NEW app_errors signature on a lobby:* or page:* service = live on first occurrence.
+// cfp-status (watcher-1.5.11): read ONLY through the cfp-status script, on its own runs; nightly without it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -14,7 +15,7 @@ test('Watcher SOUL header is v1.5.11 and no older version string survives', () =
 });
 
 test('lobby-probe is an allowed read and runs on every board and deploy run', () => {
-  assert.match(soul, /game-watch, lobby-probe\. Every script/);
+  assert.match(soul, /game-watch, lobby-probe, /);
   assert.match(soul, /on a board or deploy run, lobby-probe next/);
   assert.match(soul, /run it on EVERY board run \(board-state open or locks_in\) and EVERY deploy run/);
 });
@@ -35,4 +36,36 @@ test('new lobby:* / page:* app_errors signature = live on first occurrence, over
 test('the script the SOUL names exists in dispatch', () => {
   const cli = readFileSync(new URL('./cli.mjs', import.meta.url), 'utf8');
   assert.match(cli, /'lobby-probe': \['\.\/lobbyProbe\.mjs'/);
+});
+
+test('cfp-status: the script is the only reader; no free web reading survives from v1.5.10', () => {
+  assert.match(soul, /game-watch, lobby-probe, cfp-locks, cfp-status\. Every script/);
+  assert.match(soul, /is the ONLY way you read availability/);
+  assert.match(soul, /cites a source URL that cfp-status RETURNED in this run/);
+  assert.match(soul, /No URL from cfp-status, no proposal/);
+  assert.match(soul, /During the cfp-status window only: run cfp-status via sportsvyn-droplet and write deliverables rows\./);
+  assert.match(soul, /read a web page or search the web yourself/);
+  for (const gone of [/plain page reads/i, /public feeds/i, /read public news/i, /official team or conference availability pages/i]) assert.doesNotMatch(soul, gone);
+});
+
+test('cfp-status runs are their own jobs: 09:00 + 17:00 PT, 3 h before each lock, own budget; nightly without it', () => {
+  assert.match(soul, /09:00 and 17:00 PT daily, plus one one-shot run 3 h before each CFP lock \(CrewOS reads the lock times from `cfp-locks`\)/);
+  assert.match(soul, /The job message says "cfp-status run"/);
+  assert.match(soul, /A cfp-status run does the cfp check and nothing else/);
+  assert.match(soul, /\$0\.10 per cfp-status run/);
+  assert.match(soul, /Nightly 06:00 PT \(30 runs\/month\): adds PROVIDER and COST rules\. It never runs the cfp-status check\./);
+  assert.match(soul, /Never on a nightly, board or deploy run/);
+});
+
+test('the ask-first deliverable and the verbatim apply_command are kept from v1.5.10', () => {
+  assert.match(soul, /OUTPUT: ASK-FIRST\. One `deliverables` row per proposed change, status = waiting/);
+  assert.ok(soul.includes('node scripts/player-status-apply.mjs --target prod --sport cfb --player <players.id> --status <OUT|Q|OPTED_OUT|ACTIVE> --reason "<reason>" --source <url>'));
+  assert.match(soul, /NEVER RUN IT/);
+});
+
+test('every script the SOUL names is registered in dispatch and the CLI table', () => {
+  const dispatch = readFileSync(new URL('../bin/dispatch', import.meta.url), 'utf8');
+  for (const n of ['lobby-probe', 'cfp-locks', 'cfp-status']) {
+    assert.match(dispatch, new RegExp(`^ALLOWED=\\(.*\\b${n}\\b`, 'm'), n);
+  }
 });
