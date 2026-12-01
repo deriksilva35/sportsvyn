@@ -24,6 +24,7 @@ import { liveWindowDetail } from '@/lib/pollers/liveWindow';
 import { withAdvisoryLock } from '@/lib/pollers/lock';
 import { recordRun, recordDecision, lastGamesRunAt, probeCfbdBudget } from '@/lib/pollers/runRecorder';
 import { maybeAlert } from '@/lib/pollers/alerts';
+import { relockRunRounds } from '@/lib/run/relock';
 import { refusalAlertBody } from '@/lib/gridiron/kickoffGuard';
 import { BASELINE_INTERVAL_MIN, LIVE_INTERVAL_MIN, GAMES_WINDOW_HOURS } from '@/lib/pollers/cadence';
 
@@ -146,5 +147,18 @@ export async function GET(request) {
     }
   }
 
+  // THE RUN'S ROUND LOCKS FOLLOW THE KICKOFFS JUST WRITTEN (lib/run/relock.js). CrewOS schedules the
+  // cfp-status runs off contests.locks_at, and board-state reads it too. Only after a CFB sync that ran;
+  // a failure is logged and reported in the response, and never fails the games sync above.
+  if (decisions.some((d) => d.source === 'cfb-games' && d.ok)) {
+    try {
+      const relocked = await relockRunRounds({ sport: 'cfb', now: new Date() });
+      if (relocked.length) console.log('[run-relock]', JSON.stringify(relocked));
+      decisions.push({ source: 'cfb-run-relock', ok: true, relocked });
+    } catch (e) {
+      console.error('[run-relock] failed', e);
+      decisions.push({ source: 'cfb-run-relock', ok: false, error: String(e?.message ?? e) });
+    }
+  }
   return Response.json({ season, decisions });
 }

@@ -44,20 +44,31 @@ test('cfp-status: the script is the only reader; no free web reading survives fr
   assert.match(soul, /Never ESPN\./);
   assert.match(soul, /cites a source URL that cfp-status RETURNED in this run/);
   assert.match(soul, /No URL from cfp-status, no proposal/);
-  assert.match(soul, /During the cfp-status window only: run cfp-status via sportsvyn-droplet and write deliverables rows\./);
+  assert.match(soul, /On a cfp-status run only: run cfp-status via sportsvyn-droplet and write deliverables rows\./);
   assert.match(soul, /read a web page or search the web yourself/);
   for (const gone of [/plain page reads/i, /public feeds/i, /read public news/i, /official team or conference availability pages/i]) assert.doesNotMatch(soul, gone);
 });
 
-test('cfp-status runs are their own jobs: 09:00 + 17:00 PT, 3 h before each lock, own budget; nightly without it', () => {
-  assert.match(soul, /09:00 and 17:00 PT daily, plus one run 3 h before each CFP lock \(lock times from `cfp-locks`\)/);
-  assert.match(soul, /as their own jobs or through the poll-triggers board\.open\.at \/ board\.prelock/);
-  assert.match(soul, /whether CrewOS fired it as its own job or through the poll-triggers board\.open\.at \/ board\.prelock/);
+test('a cfp-status run is known ONLY from the crew-trigger line; the exact strings live in ONE place', () => {
+  const block = soul.match(/CFP-STATUS TRIGGER LINES - the ONLY place these strings live[^\n]*\n((?:  .*\n)+)/);
+  assert.ok(block, 'the trigger-lines block');
+  const lines = block[1].trim().split('\n').map((l) => l.trim());
+  assert.deepEqual(lines, ['trigger=cfp-status reason=window', 'trigger=cfp-status reason=prelock']);
+  for (const l of lines) assert.equal(soul.split(l).length - 1, 1, `"${l}" appears once`);
+  assert.match(soul, /ONLY when the first line `crew-trigger take sportsvyn-watcher` prints is exactly one of the CFP-STATUS TRIGGER LINES above/);
+  assert.match(soul, /Never decide it from the clock, the date or the job text/);
+  assert.match(soul, /Any other trigger line, and the 06:00 nightly, = no cfp check/);
+  assert.match(soul, /cron \| deploy \| board \| ci \| asc \| manual \| cfp-status\./);
+  assert.match(soul, /CrewOS's poll-triggers send them \(not OpenClaw jobs\)/);
+  assert.match(soul, /A cfp-status run \(CFP-STATUS TRIGGER LINES\) is never a board run/);
+  assert.doesNotMatch(soul, /job message|as their own jobs|board\.open\.at|board\.prelock|nightly only|Outside those dates/i);
+});
+
+test('cfp-status runs: 09:00 + 17:00 PT and 3 h before each lock, own budget, cfp check only; nightly unchanged', () => {
+  assert.match(soul, /09:00 and 17:00 PT daily Dec 6 2026 - Jan 25 2027, plus an automatic run 3 h before each CFP lock \(read from the round's locks_at\)/);
   assert.match(soul, /A cfp-status run does the cfp check and nothing else/);
   assert.match(soul, /\$0\.10 per cfp-status run/);
-  assert.match(soul, /Nightly 06:00 PT \(30 runs\/month\): adds PROVIDER and COST rules\. Unchanged; it excludes the cfp-status check\./);
-  assert.match(soul, /Every other run never does it, the 06:00 nightly included/);
-  assert.doesNotMatch(soul, /nightly only|nightly 06:00 PT run only/i);
+  assert.match(soul, /Nightly 06:00 PT \(30 runs\/month\): adds PROVIDER and COST rules\. Unchanged; it never does the cfp-status check\./);
 });
 
 test('deliverables: ask-first via exit.publish, kind cfp-status, the APPLY line exactly', () => {
