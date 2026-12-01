@@ -107,6 +107,7 @@ jobs:
             code=$(echo "$files" | awk '
               $0 == "crew/README.md" { found = 1; next }
               $0 == "crew/project.yaml" { found = 1; next }
+              $0 == "crew/agents/watcher/SOUL.md" { found = 1; next }
               $0 == "docs/crew/data-queue.md" { found = 1; next }
               $0 == "docs/crew/sportsvyn-stats" { found = 1; next }
               $0 == "docs/design/daily-full-mock-v3.html" { found = 1; next }
