@@ -205,3 +205,87 @@ test('helpers: html to text; short names never match', () => {
   assert.equal(htmlToText('<p>One.</p><p>Two</p>'), 'One. Two.');
   assert.equal(excerptsFrom('Texas is questionable for the game today.', matchers([{ name: 'Tex', players: [] }])).length, 0);
 });
+
+// ---- missed games (player-card-fix, 2 Dec 2026; cap + rank per the CrewOS ops review of #129) ----
+const DATES = ['11-28', '11-22', '11-14', '11-08', '10-31', '10-24', '10-17', '10-10', '10-03', '09-26', '09-19', '09-12'];
+const WR = (recYds) => ({ rec: 5, rec_yds: recYds });   // 5 + recYds/10 PPR
+const mkRows = (pid, name, team, teamId, games) => games.map((g, i) => ({
+  player_id: pid, full_name: name, position: 'WR', abbr: team, team_id: teamId, match_id: 100 + i,
+  kickoff_at: `2026-${DATES[i]}T20:00:00Z`, ...(g || {}),
+}));
+
+test('missedFrom: the card rule (missed the last game, or 2+ of the last 5); ranked by season PPR avg, streak, latest miss', async () => {
+  const { missedFrom, MISSED_SQL } = await import('./cfpStatus.mjs');
+  const P = WR(50); const _ = null;   // a played game = 10 PPR; null = no line (DNP)
+  const out = missedFrom([
+    ...mkRows(18291, 'Malachi Toney', 'MIA', 1, [_, _, _, _, P, P, P, P, P, P, P, P]),        // 8 of 12, out 4 straight, avg 10
+    ...mkRows(2, 'Steady Starter', 'MIA', 1, Array(12).fill(P)),                                 // never missed: not a candidate
+    ...mkRows(3, 'Two Of Five', 'UGA', 2, [P, _, P, _, P, P, P, P, P, P, P, P]),             // 2 of the last 5, avg 10, streak 0
+    ...mkRows(4, 'Depth Catch', 'UGA', 2, [_, _, _, _, _, _, _, _, _, _, _, P]),                 // 1 of 12, avg 10, streak 11
+    ...mkRows(5, 'Never Played', 'UGA', 2, Array(12).fill(_)),                                   // played none: not a candidate
+    ...mkRows(6, 'Empty Line', 'UGA', 2, [{ rec: 0 }, ...Array(11).fill(WR(250))]),              // a 0-offence line is a DNP; avg 30
+  ].reverse());   // row order from the database does not matter
+  assert.deepEqual(out.map((m) => [m.player, m.ppr_avg, m.streak, m.last_missed]), [
+    ['Empty Line', 30, 1, '2026-11-28'],
+    ['Depth Catch', 10, 11, '2026-11-28'],        // three at 10 PPR: the longer streak first
+    ['Malachi Toney', 10, 4, '2026-11-28'],
+    ['Two Of Five', 10, 0, '2026-11-22'],
+  ]);   // Never Played (no game this season) is not a candidate
+  assert.deepEqual(out[2], { team: 'MIA', team_id: 1, player: 'Malachi Toney', player_id: 18291, position: 'WR', played: 8, of: 12,
+    streak: 4, missed_of_last5: 4, last_played: '2026-10-31', last_missed: '2026-11-28', ppr_avg: 10 });
+  assert.deepEqual(missedFrom([]), []);
+  // The SQL reads only what crew_reader may read, and the round's own clubs.
+  for (const t of ['cfb_player_game_stats', 'cfb_live_player_lines', 'players', 'matches', 'leagues', 'contests']) assert.ok(MISSED_SQL.includes(t), t);
+  assert.doesNotMatch(MISSED_SQL, /\b(INSERT|UPDATE|DELETE)\b/i);
+});
+
+test('missed: the most recent miss breaks a tie on avg and streak', async () => {
+  const { missedFrom } = await import('./cfpStatus.mjs');
+  const P = WR(50); const _ = null;
+  const out = missedFrom([
+    ...mkRows(7, 'Older Miss', 'A', 1, [P, P, _, _, P, P]),
+    ...mkRows(8, 'Newer Miss', 'B', 2, [P, _, _, P, P, P]),
+  ]);
+  assert.deepEqual(out.map((m) => m.player), ['Newer Miss', 'Older Miss']);
+});
+
+test('capMissed: at most 20 checked; skipped = N - 20; the next 5 skipped by name', async () => {
+  const { capMissed, MISSED_CAP } = await import('./cfpStatus.mjs');
+  assert.equal(MISSED_CAP, 20);
+  const ranked = Array.from({ length: 27 }, (_, i) => ({ player: `P${i + 1}`, team: 'MIA', team_id: 1 }));
+  const c = capMissed(ranked);
+  assert.equal(c.candidates, 27); assert.equal(c.checked.length, 20); assert.equal(c.skipped, 7);
+  assert.deepEqual(c.checked.map((m) => m.player), ranked.slice(0, 20).map((m) => m.player));
+  assert.deepEqual(c.next_skipped, ['P21 (MIA)', 'P22 (MIA)', 'P23 (MIA)', 'P24 (MIA)', 'P25 (MIA)']);
+  assert.deepEqual(capMissed(ranked.slice(0, 3)), { candidates: 3, checked: ranked.slice(0, 3), skipped: 0, next_skipped: [] });
+});
+
+test('missedByMatch: a prelock run sees ONLY its match\'s two clubs, capped and ranked the same way', async () => {
+  const { missedByMatch } = await import('./cfpStatus.mjs');
+  const ranked = [
+    ...Array.from({ length: 22 }, (_, i) => ({ player: `M${i}`, team: 'MIA', team_id: 1 })),
+    { player: 'O1', team: 'OSU', team_id: 2 }, { player: 'U1', team: 'UGA', team_id: 3 },
+  ];
+  const by = missedByMatch(ranked, [
+    { match_id: 900, home_team_id: 1, away_team_id: 2, home: 'MIA', away: 'OSU' },
+    { match_id: 901, home_team_id: 3, away_team_id: 4, home: 'UGA', away: 'TEX' },
+  ]);
+  assert.deepEqual(Object.keys(by), ['900', '901']);
+  assert.deepEqual(by['900'].teams, ['MIA', 'OSU']);
+  assert.equal(by['900'].candidates, 23); assert.equal(by['900'].checked.length, 20); assert.equal(by['900'].skipped, 3);
+  assert.ok(by['900'].checked.every((m) => m.team_id === 1 || m.team_id === 2));
+  assert.deepEqual(by['900'].next_skipped, ['M20 (MIA)', 'M21 (MIA)', 'O1 (OSU)']);
+  assert.deepEqual(by['901'], { teams: ['UGA', 'TEX'], candidates: 1, checked: [ranked[23]], skipped: 0, next_skipped: [] });
+});
+
+test('pprPoints is the round\'s scoring (lib/run/football.js footballLineScore) on every column', async () => {
+  const { pprPoints } = await import('./cfpStatus.mjs');
+  const { footballLineScore } = await import('../../lib/run/football.js');
+  const lines = [
+    { pass_att: 30, pass_yds: 287, pass_td: 3, pass_int: 2, rush_car: 6, rush_yds: 41, rush_td: 1, fum_lost: 1 },
+    { rec: 9, rec_yds: 133, rec_td: 2, rush_car: 1, rush_yds: -4 },
+    { rush_car: 22, rush_yds: 157, rush_td: 2, rec: 3, rec_yds: 18, fum_lost: 2 },
+    {},
+  ];
+  for (const l of lines) assert.equal(pprPoints(l), footballLineScore(null, l), JSON.stringify(l));
+});

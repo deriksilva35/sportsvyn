@@ -8,8 +8,8 @@ import { readFileSync } from 'node:fs';
 
 const soul = readFileSync(new URL('../agents/watcher/SOUL.md', import.meta.url), 'utf8');
 
-test('Watcher SOUL header is v1.5.11 and no older version string survives', () => {
-  assert.match(soul.split('\n')[0], /^# Watcher \(SPORTSVŶN\) · v1\.5\.11 · Dec 1 2026$/);
+test('Watcher SOUL header is v1.5.12 and no older version string survives', () => {
+  assert.match(soul.split('\n')[0], /^# Watcher \(SPORTSVŶN\) · v1\.5\.12 · Dec 1 2026$/);
   assert.ok(!/v1\.5\.9\b/.test(soul));
   assert.match(soul, /^PLAINLY: <one sentence>$/m);
 });
@@ -97,4 +97,23 @@ test('prelock runs check the two clubs of their match only; window runs every al
   assert.match(soul, /A PRELOCK run checks ONLY the two clubs of its match: run `cfp-locks`, find the match_id from the trigger line/);
   assert.match(soul, /ignore every excerpt about any other club/);
   assert.match(soul, /A prelock match_id that cfp-locks does not list = no proposals/);
+});
+
+test('v1.5.12: lobby-probe status=warn (token) = one soon ticket keyed by the fingerprint, NEEDS DERIK; expired = SETUP', () => {
+  assert.match(soul, /status=warn \(exit 0, v1\.5\.12\) is the probe's login token, never the lobby/);
+  assert.match(soul, /key = the SUMMARY's `fingerprint=` value \(probe-token-expiring \| probe-token-expiry-unknown\), a NEEDS DERIK hand step/);
+  assert.match(soul, /reason=token_expired \(exit 2\) is SETUP, key lobby-probe/);
+});
+
+test('v1.5.12: cfp-status picks the missed players (cap 20, ranked); window = missed:, prelock = its match in missed_by_match:', () => {
+  assert.match(soul, /then one `missed: \{\.\.\.\}` line, then one `missed_by_match: \{\.\.\.\}` line, then its SUMMARY/);
+  assert.match(soul, /cfp-status picks the players to check for you - never add, drop or re-rank any/);
+  assert.match(soul, /ranked by season PPR average \(per game played\) highest first, then the longest current miss streak, then the most recent miss, and at most 20 are checked per run/);
+  assert.match(soul, /A candidate is a QB\/RB\/WR\/TE on a club in scope who has played this season and missed his team's last game or 2\+ of its last 5/);
+  assert.match(soul, /A WINDOW run uses the `missed:` line \(the round's clubs\); a PRELOCK run uses ONLY the entry of its match_id in `missed_by_match:`/);
+  assert.match(soul, /every player in `checked` gets a status check this run/);
+  assert.match(soul, /none = name him in summary\.scan as `missed games, no source: <player> \(<team>\)`, never a proposal/);
+  assert.match(soul, /WHAT line says `checked <checked> of <candidates>; skipped <skipped>` \(e\.g\. checked 20 of 279; skipped 259\)/);
+  assert.match(soul, /deliverable's summary carries `missed: "checked <checked> of <candidates>; skipped <skipped>"` and `next_skipped` \(the up-to-5 names exactly as printed\)/);
+  assert.match(soul, /apply_command, missed, next_skipped\}\}/);
 });

@@ -5,6 +5,7 @@ This folder is the source of truth for the SPORTSVŶN agent crew (CrewOS, adapte
 - crew/agents/watcher/SOUL.md, crew/agents/data-keeper/SOUL.md, crew/agents/fixer/SOUL.md
 - crew/project.yaml, crew/NOTES.md
 - crew/bin/ and crew/lib/: the droplet scripts (installed under crew-sportsvyn ~/crew/bin as forced commands; contract and SUMMARY formats below)
+  SELF-CONTAINED: ~/crew/{bin,lib} is all the crew host has, so no crew/ runtime file imports anything outside crew/ (node: builtins and crew files only). crew/lib/crewStandalone.test.mjs guards every import and runs crew/bin/cfp-status from a temp ~/crew holding only bin + lib. Shared rules live IN crew/lib and the app imports them from there (crew/lib/footballAvailability.mjs <- lib/run/footballAvailability.js).
 
 CrewOS installs from this repo and records agents.soul_ref = path + commit SHA.
 Every change to a SOUL, project.yaml or NOTES.md is a PR into this folder (required check green, Derik merges). Never edit a Drive copy.
@@ -76,9 +77,9 @@ output, default `~/crew/data`), `CREW_JOB_TIMEOUT_MS`.
 | `board-state` | none | prints one line: `locks_in:<m>`, `open` or `closed` | never; exit 2 prints nothing |
 | `data-keeper` | none | `SUMMARY data-keeper status=ok\|regression job=<id> rows_before=N rows_after=N would_change=N dry_run=<path>` | the dry run's data contradicts itself |
 | `game-watch` | none (any argument is exit 2; dispatch refuses one too) | one line per firing row `G<n> <page\|warn\|live> <key> <detail>`, then `SUMMARY game-watch g1=N g2=N g3=N g4=N g5=N g6=N g7=N status=ok\|regression` | any rule fired: G1 unstarted game past lock, G2 card with no pickable game, G3 midnight-ET kickoff without TBD, G4 board unsettled 6 h after its last final, G5 retention job not ok, G6 frozen live game, G7 scheduled game 15+ min past kickoff (rules, severities and dedupe keys: watch-rules.md "game-watch") |
-| `lobby-probe` | none (any argument is exit 2; dispatch refuses one too) | zero or more `lobby: module hidden by error: <name>` lines, then `SUMMARY lobby-probe status=ok\|regression modules=N hidden=N reason=<-\|error_page\|hidden:<a,b>\|no_marker\|http_<5xx>>` (exit 2: `auth:probe.token` for a missing, expired or revoked token or a signed-out page, `timeout:` / `unreachable:<host>`) | GET `/` as the probe account shows the whole-lobby error state, any module hidden by an error, no health marker, or a 5xx (rule P9 in watch-rules.md; `CREW_PROBE_URL` overrides the URL for tests) |
+| `lobby-probe` | none (any argument is exit 2; dispatch refuses one too) | zero or more `lobby: module hidden by error: <name>` lines, then `SUMMARY lobby-probe status=ok\|regression modules=N hidden=N reason=<-\|error_page\|hidden:<a,b>\|no_marker\|http_<5xx>>` then ` token_expires=<YYYY-MM-DD\|-> days_left=<n\|->`; status=warn for an expiring/unknown token (see below) (exit 2: `auth:probe.token` for a missing, expired or revoked token or a signed-out page, `timeout:` / `unreachable:<host>`) | GET `/` as the probe account shows the whole-lobby error state, any module hidden by an error, no health marker, or a 5xx (rule P9 in watch-rules.md; `CREW_PROBE_URL` overrides the URL for tests) |
 | `cfp-locks` | none (any argument is exit 2; dispatch refuses one too) | ONE line of JSON `[{match_id, teams, lock_at_utc}]` for the open and next CFP Run round (not the preview; `lock_at_utc` null = kickoff TBD or postponed), then `SUMMARY cfp-locks status=ok rounds=N matches=N next_lock=<iso\|->` | never exits 1: it is a schedule reader (CrewOS starts the one-shot cfp-status runs 3 h before each lock); the lock rule is the game's (crew/lib/cfpRound.mjs, pinned to lib/run/rules.js) |
-| `cfp-status` | none (any argument is exit 2; dispatch refuses one too) | ONE line of JSON `[{team, url, fetched_at, excerpt}]` (plain text), then `SUMMARY cfp-status status=ok teams=N urls=N fetched=N refused=N failed=N capped=N excerpts=N` (exit 2: `not_found:cfp-status.allowlist.json` when ~/crew has no allow-list) | never exits 1: the Watcher reads the excerpts and files ask-first deliverables (SOUL v1.5.11); a site that fails or refuses is logged, not exit 2 |
+| `cfp-status` | none (any argument is exit 2; dispatch refuses one too) | ONE line of JSON `[{team, url, fetched_at, excerpt}]` (plain text), then `missed: {candidates, checked: [<=20 {team, team_id, player, player_id, position, played, of, streak, missed_of_last5, last_played, last_missed, ppr_avg}], skipped, next_skipped: [5 names]}` (window scope: the round's clubs), then `missed_by_match: {<match_id>: {teams, candidates, checked, skipped, next_skipped}}` (prelock scope: that match's two clubs); candidates played this season and missed the team's last game or 2+ of its last 5 (the player card's rule, crew/lib/footballAvailability.mjs), ranked by season PPR avg, then current streak, then most recent miss, cap 20; then `SUMMARY cfp-status status=ok teams=N urls=N fetched=N refused=N failed=N capped=N excerpts=N missed=N missed_checked=N` (exit 2: `not_found:cfp-status.allowlist.json` when ~/crew has no allow-list) | never exits 1: the Watcher reads the excerpts and files ask-first deliverables (SOUL v1.5.11); a site that fails or refuses is logged, not exit 2 |
 | `sportsvyn-stats` | `[since]`, `YYYY-MM-DDTHH:MM:SSZ` (default 24 h ago) | none: key=value lines only (Pulse usage numbers, no PII or money); source `docs/crew/sportsvyn-stats`, installed separately | never; a malformed `since` prints `error=bad_since`, exit 2 |
 
 Notes:
@@ -106,6 +107,23 @@ Notes:
   Mint or rotate the token on the Mac or the droplet that holds `PROD_DATABASE_URL`, never in a terminal:
   `scripts/crew-probe-account.mjs --prod --apply` once, then
   `scripts/crew-probe-account.mjs --prod --mint-token | ssh <crew host> 'umask 077; cat > ~/crew/secrets/probe.token'`.
+  TOKEN EXPIRY: lobby-probe reads a non-secret sidecar `probe.token.expires` (one YYYY-MM-DD) beside the slot,
+  never the token, before any request. SUMMARY always ends `token_expires=<date> days_left=<n>`; 1-30 days
+  left on an ok lobby = `status=warn reason=token_expiring ... token_days_left=<n> warn=expiring
+  fingerprint=probe-token-expiring` (exit 0); no sidecar = `status=warn reason=token_expiry_unknown ...
+  fingerprint=probe-token-expiry-unknown` (exit 0); 0 or past = `status=error reason=token_expired` (exit 2,
+  no request). Write the sidecar after every mint (and once to backfill) with the READ-ONLY
+  `scripts/crew-probe-account.mjs --prod --print-expiry` (the latest session's expires; never the token).
+  On considered-cc, as derik in ~/projects/sportsvyn with `set -a && . ./.env.local && set +a`:
+    node scripts/crew-probe-account.mjs --prod --mint-token | sudo -u crew-sportsvyn sh -c 'umask 077; cat > /home/crew-sportsvyn/crew/secrets/probe.token'
+  THE SIDECAR (install box of #129): /home/crew-sportsvyn/crew/secrets/probe.token.expires, owner crew-sportsvyn, mode
+  0600, one line YYYY-MM-DD (UTC). NOTHING WRITES IT AUTOMATICALLY: write it by hand after every mint, and once to
+  backfill. --print-expiry's stdout is exactly one YYYY-MM-DD line, everything else is stderr, a refusal is exit 2 with
+  no stdout. The line captures the date first and writes only when it IS a date (a failed run never leaves an empty
+  or garbage file); it writes a new file and moves it over the old one, so the result is crew-sportsvyn 0600 even
+  when a file (e.g. an empty one from an early run) is already there. On considered-cc as derik, in a subshell so
+  .env.local does not stay in the shell:
+    ( cd ~/projects/sportsvyn && git pull --ff-only && set -a && . ./.env.local && set +a && d=$(node scripts/crew-probe-account.mjs --prod --print-expiry) && echo "$d" | grep -Eqx '[0-9]{4}-[0-9]{2}-[0-9]{2}' && printf '%s\n' "$d" | sudo -u crew-sportsvyn sh -c 'f=/home/crew-sportsvyn/crew/secrets/probe.token.expires; umask 077; cat > "$f.new" && chmod 600 "$f.new" && mv -f "$f.new" "$f"' && echo "probe.token.expires = $d" )
   If the arcade theme is ever off, `/` is the editorial front page with no marker and the probe reports `no_marker`.
 - **cfp-locks**: one read-only SELECT through crew_reader (contests, matches, teams); fetches nothing. Lock rule:
   the match's kickoff_at as it is now (a moved kickoff moves the lock), none for a TBD kickoff (flag or
