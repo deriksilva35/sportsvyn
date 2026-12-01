@@ -23,7 +23,8 @@ export default function CfpPlayerCard({ row, card = null, statusAt = null, conte
       <div className="cf-card" style={{ padding: '14px' }} data-player={row.playerId}>
         <div className="cf-who">
           <b style={{ fontSize: '20px' }}>{row.name}<StatusBadge badge={row.badge} /></b>
-          <small>{[row.team, row.position, row.seed != null ? `#${row.seed} seed` : null, row.kickoff].filter(Boolean).join(' · ')}</small>
+          <small>{[row.team, row.position, row.seed != null ? `#${row.seed} seed` : null].filter(Boolean).join(' · ')}</small>
+          {row.gameLine || row.kickoff ? <small className="cf-game" data-game="1" style={{ whiteSpace: 'normal' }}>{row.gameLine ?? row.kickoff}</small> : null}
         </div>
         <p className="cf-note" data-status-line="1">
           <b>Status: {status}</b>{row.badge?.note && !row.warning ? ` - ${row.badge.note}` : ''}{statusAt ? ` · updated ${statusAt}` : ''}

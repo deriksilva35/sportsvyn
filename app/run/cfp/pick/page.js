@@ -39,7 +39,7 @@ export default async function CfpPickPage({ searchParams, sport = CFP_SPORT }) {
   const tz = g.tz ?? null;
   const rows = view ? pickRows(view.pool, {
     slot, lineup: lineupOfView(view), used: view.used, clubs: view.clubs, games, now, sport,
-    kickoffLabel: (iso) => dateTimeLabel(iso, { tz }),
+    kickoffLabel: (iso) => dateTimeLabel(iso, { tz, generic: true }),
   }) : [];
   const teams = (view?.clubs ?? []).filter((c) => !c.bye)
     .sort((a, b) => Number(a.seed ?? 99) - Number(b.seed ?? 99))
@@ -56,7 +56,7 @@ export default async function CfpPickPage({ searchParams, sport = CFP_SPORT }) {
       <div className="cf-wrap">
         <CfpHead tab="five" title={slot ? addLabel(slot).replace(/^\+ /, '') : 'Pick a player'} preview={g.preview} sport={sport}
           sub={slot ? `This slot takes ${slotTakes(slot)}.` : 'Every player still alive this round.'} />
-        <p className="cf-note"><Link href={sc.base}>&#8249; Your five</Link></p>
+        <p className="cf-note"><Link href={sc.base}>&#8249; Your six</Link></p>
         {sealed ? (
           // A SEALED SLOT HAS NO PICKER: its player's team has kicked off, so
           // the engine refuses every swap into it (refuseReason 'game_started').
@@ -65,7 +65,7 @@ export default async function CfpPickPage({ searchParams, sport = CFP_SPORT }) {
           <CfpPicker base={sc.base} rows={rows} contestId={view?.contest?.id ?? null} slot={slot} slotLabel={label}
             teams={teams} days={days} canEnter={g.access.enter && view?.phase === 'open'} signinHref={g.signinHref} />
         ) : (
-          <p className="cf-note">Every team in this round has kicked off. Your five is locked - follow it on Live.</p>
+          <p className="cf-note">Every team in this round has kicked off. Your six is locked - follow it on Live.</p>
         )}
       </div>
       <SiteFooter />

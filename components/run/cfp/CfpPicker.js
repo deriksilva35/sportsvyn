@@ -2,7 +2,7 @@
 
 // components/run/cfp/CfpPicker.js - screen 2, "Pick a player". Team and day
 // chips, "Playing only" on by default, and one row per player: team, seed,
-// kickoff, PPR avg, status badge + note, ADD.
+// game line (vs / @ opponent, day, PT time), PPR avg, status badge + note, ADD.
 //
 // EVERY ROW ARRIVES DECIDED. lib/run/cfpView.js pickRows() ran the engine's
 // refuseReason and status canAdd on the server; this component filters and
@@ -64,8 +64,7 @@ export default function CfpPicker({
                 <div className="cf-meta">
                   <i>{r.team}</i>
                   {r.position ? <span>{r.position}</span> : null}
-                  {r.seed != null ? <span>#{r.seed} seed</span> : null}
-                  {r.kickoff ? <span>{r.kickoff}</span> : null}
+                  {r.gameLine ? <span data-game="1">{r.gameLine}</span> : r.kickoff ? <span>{r.kickoff}</span> : null}
                   <span>{r.ppg != null ? `${r.ppg} PPR avg` : '– PPR avg'}</span>
                 </div>
                 {r.badge?.note && !r.warning ? <small>{r.badge.note}</small> : null}

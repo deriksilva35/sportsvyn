@@ -9,7 +9,7 @@ import { screenOf } from '@/lib/run/footballScreens';
 export const tabsFor = (sport = 'cfb') => {
   const base = screenOf(sport).base;
   return [
-    { key: 'five', label: 'Your five', href: base },
+    { key: 'five', label: 'Your six', href: base },
     { key: 'live', label: 'Live', href: `${base}/live` },
     { key: 'board', label: 'Board', href: `${base}/board` },
     { key: 'how', label: 'How it works', href: `${base}/how` },

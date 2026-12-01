@@ -1,6 +1,6 @@
 // components/run/cfp/CfpLive.js - screen 5, the live round: rank, name,
 // "N playing · N to go", round points, and a LINEUP button that opens that
-// entry's five with each player's live line and points. PURE - the LINEUP is a
+// entry's six with each player's live line and points. PURE - the LINEUP is a
 // <details>, so it opens without a client bundle.
 //
 // IT DRAWS ONLY WHAT IT IS GIVEN. Rows come from lib/run/cfpView.js
@@ -45,7 +45,7 @@ export default function CfpLive({ rows = [], roundLabel = null }) {
               </div>
             </details>
           </div>
-        )) : <p className="cf-none">Nobody has a five in this round yet.</p>}
+        )) : <p className="cf-none">Nobody has a six in this round yet.</p>}
       </div>
       <p className="cf-note">A pick stays &quot;Locked in&quot; until his team kicks off. Points marked LIVE can still move until the final stats land.</p>
     </>

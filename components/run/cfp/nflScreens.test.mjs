@@ -70,12 +70,12 @@ test('THE STRIP reads WC / DIV / CONF / SB LXI with the published dates, the rou
   assert.match(h, /<b>SB LXI<\/b><span>Feb 14<\/span>/);
 });
 
-test('YOUR FIVE for the NFL: the same five slots, every link under /run/nfl, nothing under /run/cfp', () => {
+test('YOUR SIX for the NFL: the same six slots, every link under /run/nfl, nothing under /run/cfp', () => {
   const slots = view.fiveSlots({ pool: POOL, slots: [{ slot: 'qb', playerId: '210', teamId: 21, name: 'P. 210', team: 'BUF' }] });
   const h = html(M.CfpFive, { contestId: 9, slots, strip: view.roundStrip({ sport: 'nfl' }), base: '/run/nfl', canEnter: true, signedIn: true,
     burned: [{ playerId: '9', name: 'Old Pick', short: 'WC' }],
     boards: [{ key: 'sportsvyn', name: 'Sportsvyn', href: '/run/nfl/board' }] });
-  assert.deepEqual([...h.matchAll(/data-slot="(\w+)" data-filled/g)].map((m) => m[1]), ['qb', 'rb', 'wr1', 'wr2', 'flex']);
+  assert.deepEqual([...h.matchAll(/data-slot="(\w+)" data-filled/g)].map((m) => m[1]), ['qb', 'rb', 'wr1', 'wr2', 'flex', 'flex2']);
   assert.match(h, /href="\/run\/nfl\/pick\?slot=wr1">\+ Add a WR</);
   assert.match(h, /href="\/run\/nfl\/pick\?slot=qb">Swap</);
   assert.doesNotMatch(h, /\/run\/cfp/);
@@ -121,7 +121,9 @@ test('ADD on the NFL picker saves through the same action and lands back on /run
 
 test('HOW IT WORKS for the NFL: the rules name the one bye seed; the scoring card is the Weekly\'s PPR table', () => {
   const h = html(M.CfpHow, { rules: view.cfpRules('nfl'), card: view.scoringCard() });
-  assert.match(h, /Pick 5 a round: QB, RB, WR, WR, FLEX/);
+  assert.match(h, /Pick 6 a round: QB, RB, WR, WR, FLEX, FLEX\. each FLEX takes RB, WR or TE/);
+  assert.match(h, /Your one six counts/);
+  assert.doesNotMatch(h, /five/i);
   assert.match(h, /The 1 seed in each conference has a first-round bye/);
   assert.match(h, /burned for the rest of the postseason/);
   assert.match(h, /data-score-key="rec"/);

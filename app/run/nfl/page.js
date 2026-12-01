@@ -1,5 +1,5 @@
 /**
- * /run/nfl - The Run · NFL, screen 1: your five. The CFP's screens (app/run/cfp)
+ * /run/nfl - The Run · NFL, screen 1: your six. The CFP's screens (app/run/cfp)
  * asked about sport 'nfl': the same page body, its own round, its own RUN_NFL
  * gate (app/run/cfp/gate.js) - a closed door is the same 404.
  */

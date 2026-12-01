@@ -55,8 +55,8 @@ const NOW = new Date();
 const H = 3_600_000;
 const at = (ms) => new Date(NOW.getTime() + ms).toISOString();
 const CLUBS = [
-  { teamId: 10, abbr: 'OSU', seed: 5, bye: false }, { teamId: 11, abbr: 'TEN', seed: 12, bye: false },
-  { teamId: 12, abbr: 'UGA', seed: 6, bye: false }, { teamId: 13, abbr: 'IU', seed: 11, bye: false },
+  { teamId: 10, abbr: 'OSU', seed: 5, bye: false, opponent: 'TEN' }, { teamId: 11, abbr: 'TEN', seed: 12, bye: false, opponent: 'OSU' },
+  { teamId: 12, abbr: 'UGA', seed: 6, bye: false, opponent: 'IU' }, { teamId: 13, abbr: 'IU', seed: 11, bye: false, opponent: 'UGA' },
 ];
 const GAMES = [
   { matchId: '1', kickoffAt: at(-H), status: 'live', homeTeamId: 12, awayTeamId: 13 },
@@ -70,7 +70,7 @@ const POOL = { byClub: {
 } };
 const rowsFor = (slot, extra = {}) => view.pickRows(POOL, { slot, lineup: { wr1: { playerId: '104', teamId: 10 } }, used: { 111: 'first_round' }, clubs: CLUBS, games: GAMES, now: NOW, ...extra });
 
-test('SCREEN 1 - your five: round strip, five slots, "+ Add a WR", burned note, board chips', () => {
+test('SCREEN 1 - your six: round strip, six slots, "+ Add a WR", burned note, board chips', () => {
   const strip = view.roundStrip({ current: 'first_round' });
   const slots = view.fiveSlots({ pool: POOL, slots: [{ slot: 'qb', playerId: '101', teamId: 10, name: 'P. 101', team: 'OSU', game: { kickoffAt: '2026-12-20T03:30:00Z', home: false, opponent: 'TEN' } }] });
   const h = html(M.CfpFive, { contestId: 9, slots, strip, canEnter: true, signedIn: true,
@@ -81,7 +81,9 @@ test('SCREEN 1 - your five: round strip, five slots, "+ Add a WR", burned note, 
   assert.match(h, /<b>QF<\/b><span>Dec 30 \+ Jan 1<\/span>/);
   assert.match(h, /<b>SEMIS<\/b><span>Jan 14-15<\/span>/);
   assert.match(h, /<b>FINAL<\/b><span>Jan 25<\/span>/);
-  assert.deepEqual([...h.matchAll(/data-slot="(\w+)" data-filled/g)].map((m) => m[1]), ['qb', 'rb', 'wr1', 'wr2', 'flex']);
+  assert.deepEqual([...h.matchAll(/data-slot="(\w+)" data-filled/g)].map((m) => m[1]), ['qb', 'rb', 'wr1', 'wr2', 'flex', 'flex2']);
+  assert.equal([...h.matchAll(/class="cf-pos">FLEX<\/span>/g)].length, 2, 'two FLEX rows');
+  assert.match(h, /1 of 6 set/);
   assert.match(h, /href="\/run\/cfp\/pick\?slot=wr1">\+ Add a WR</);
   assert.match(h, />\+ Add an RB</);
   assert.match(h, /data-status="q">Q</, 'the picked Q wears his badge');
@@ -96,7 +98,7 @@ test('SCREEN 1 - your five: round strip, five slots, "+ Add a WR", burned note, 
   // Signed out: no add links, a sign-in.
   const out = html(M.CfpFive, { slots: view.fiveSlots(null), strip, canEnter: false, signedIn: false, signinHref: '/signin?x' });
   assert.doesNotMatch(out, /\/run\/cfp\/pick/);
-  assert.match(out, /Sign in to set your five/);
+  assert.match(out, /Sign in to set your six/);
 });
 
 test('CfpHead: PREVIEW pill only on a preview round, and the four tabs', () => {
@@ -114,11 +116,13 @@ test('SCREEN 2 - pick a player: team chips, Playing only ON, burned / in-your-fi
   // Playing only hides OUT (102) and the opted-out / started ones; the WR slot shows only WRs.
   assert.doesNotMatch(h, /data-player="102"/);
   assert.doesNotMatch(h, /data-player="100"/, 'a QB is not offered for a WR slot');
-  assert.match(h, /data-player="104"[^>]*data-tag="In your five"/);
+  assert.match(h, /data-player="104"[^>]*data-tag="In your six"/);
   assert.match(h, /data-player="111"[^>]*data-tag="Used in RD1"/);
   assert.match(h, /class="cf-prow gone" data-player="111"/);
   assert.match(h, /Questionable - ankle/);
-  assert.match(h, /#5 seed/);
+  // THE GAME LINE on every row: "vs OPP" at home, then the day, the PT clock, the average.
+  assert.match(h, /data-game="1">[A-Z][a-z]{2} [A-Z][a-z]{2} \d+ \u00b7 \d+:\d\d (AM|PM) PT \u00b7 vs TEN</);
+  assert.doesNotMatch(h, /PST|PDT/);
   assert.match(h, /15 PPR avg/);
 });
 
@@ -137,14 +141,20 @@ test('SCREEN 2 mounted: turning Playing only off shows OUT with its reason and a
   await act(async () => document.querySelector('.cf-chip').click());
   // ADD the Q.
   action.calls.length = 0;
-  await act(async () => document.querySelector('[data-add="101"]').click());
-  assert.deepEqual(action.calls[0], { c: 9, s: 'wr2', p: { playerId: '101', teamId: 10, kind: 'WR', position: 'WR', name: 'P. 101', team: 'OSU' } });
-  assert.equal(nav.pushes.at(-1), '/run/cfp');
-  // A refusal prints the server's line.
+  // A REFUSAL STAYS ON THE LIST: it prints the server's line, does not navigate, and the button is live again.
+  const pushed = nav.pushes.length;
   action.setReply({ ok: false, reason: 'game_started', line: 'His team has kicked off - he is locked.' });
   await act(async () => document.querySelector('[data-add="101"]').click());
   assert.match(document.body.textContent, /His team has kicked off - he is locked\./);
+  assert.equal(nav.pushes.length, pushed, 'no navigation on a refusal');
+  assert.equal(document.querySelector('[data-add="101"]').disabled, false);
+  // A SAVED PICK GOES STRAIGHT BACK TO THE ROSTER, in one tap: one push, no extra step.
   action.setReply({ ok: true });
+  await act(async () => document.querySelector('[data-add="101"]').click());
+  assert.deepEqual(action.calls.at(-1), { c: 9, s: 'wr2', p: { playerId: '101', teamId: 10, kind: 'WR', position: 'WR', name: 'P. 101', team: 'OSU' } });
+  assert.equal(nav.pushes.at(-1), '/run/cfp');
+  assert.equal(nav.pushes.length, pushed + 1);
+  assert.equal(document.querySelector('[data-add="101"]').textContent, 'ADDED');
 });
 
 test('SCREEN 3 - player card: status + updated time, season tiles, last five with points, ADD', () => {
@@ -157,6 +167,8 @@ test('SCREEN 3 - player card: status + updated time, season tiles, last five wit
   assert.match(h, /<b>61<\/b><span>Rec<\/span>/);
   assert.match(h, /<td class="o">MICH<\/td><td>7-114 rec · 1 TD<\/td><td class="r cf-pts">21.4<\/td>/);
   assert.match(h, /ADD AS WR/);
+  // THE SAME GAME LINE as the list's row, under the name.
+  assert.match(h, /data-game="1"[^>]*>[A-Z][a-z]{2} [A-Z][a-z]{2} \d+ \u00b7 \d+:\d\d (AM|PM) PT \u00b7 vs TEN</);
   // No card yet: says so, still shows the pool's avg.
   const none = html(M.CfpPlayerCard, { row, card: null, contestId: 9, canEnter: false });
   assert.match(none, /Game log on the way/);

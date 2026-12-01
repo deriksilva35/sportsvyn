@@ -61,10 +61,10 @@ export default function CfpBoard({ rows = [], columns = [], leagues = [], picked
             ))}
             <span className="t">{r.points}</span>
           </div>
-        )) : <p className="cf-none">Nobody has set a five yet.</p>}
+        )) : <p className="cf-none">Nobody has set a six yet.</p>}
       </div>
       <p className="cf-note">
-        Every entry is on the Sportsvyn board automatically, and the same five scores in every league you are in.
+        Every entry is on the Sportsvyn board automatically, and the same six scores in every league you are in.
         House entries are marked and never count for prizes.{preview ? ' Preview rounds never count toward The Run totals.' : ''}
       </p>
     </>
