@@ -8,7 +8,7 @@ import { RoundStrip, StatusBadge } from './CfpHead.js';
 import { CfpClearButton } from './CfpButtons.js';
 
 /**
- * @param slots    [{ slot, label, add, playerId, name, team, position, badge, warning, locked, points }]
+ * @param slots    [{ slot, label, add, playerId, name, team, position, badge, warning, locked, points, gameLine }]
  * @param strip    roundStrip()
  * @param burned   [{ playerId, name, team, round, short }]
  * @param boards   [{ key, name, href }] - Sportsvyn first, then each private league
@@ -35,6 +35,7 @@ export default function CfpFive({
               <div className="cf-who">
                 <b>{s.name}<StatusBadge badge={s.badge} /></b>
                 <small>{[s.team, s.position].filter(Boolean).join(' · ')}</small>
+                {s.gameLine ? <small className="cf-game" data-game="1" style={{ whiteSpace: 'normal' }}>{s.gameLine}</small> : null}
               </div>
             ) : (
               <div className="cf-who">
