@@ -39,7 +39,7 @@ export default async function CfpPickPage({ searchParams, sport = CFP_SPORT }) {
   const tz = g.tz ?? null;
   const rows = view ? pickRows(view.pool, {
     slot, lineup: lineupOfView(view), used: view.used, clubs: view.clubs, games, now, sport,
-    kickoffLabel: (iso) => dateTimeLabel(iso, { tz, generic: true }),
+    kickoffLabel: (iso) => dateTimeLabel(iso, { tz, generic: true }), dateOf: (iso) => dateLabel(iso, { tz, weekday: false }),
   }) : [];
   const teams = (view?.clubs ?? []).filter((c) => !c.bye)
     .sort((a, b) => Number(a.seed ?? 99) - Number(b.seed ?? 99))

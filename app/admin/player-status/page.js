@@ -47,7 +47,7 @@ export default async function PlayerStatusPage({ searchParams }) {
   const flagged = await sql`
     SELECT p.id, p.full_name, t.name AS team, ps.status, ps.note, ps.updated_at
       FROM player_status ps JOIN players p ON p.id = ps.player_id LEFT JOIN teams t ON t.id = p.current_team_id
-     WHERE ps.sport = ${SPORT} AND ps.status <> 'active' ORDER BY ps.updated_at DESC LIMIT 100`;
+     WHERE ps.sport = ${SPORT} AND (ps.status <> 'active' OR ps.note IS NOT NULL) ORDER BY ps.updated_at DESC LIMIT 100`;
   return (
     <main style={{ padding: 16, fontFamily: 'system-ui, sans-serif' }}>
       <h1 style={{ fontSize: 20 }}>Player status - {SPORT.toUpperCase()}</h1>

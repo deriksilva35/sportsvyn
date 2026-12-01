@@ -16,7 +16,7 @@ import { cfpPlayerCard } from '@/lib/run/cfp';
 import { pickRows, lineupOfView, CFP_SPORT } from '@/lib/run/cfpView';
 import { runSport } from '@/lib/run/sports';
 import { screenOf } from '@/lib/run/footballScreens';
-import { dateTimeLabel } from '@/lib/time/display';
+import { dateTimeLabel, dateLabel } from '@/lib/time/display';
 import CfpHead from '@/components/run/cfp/CfpHead';
 import CfpPlayerCard from '@/components/run/cfp/CfpPlayerCard';
 import { cfpGate } from '../../gate';
@@ -43,7 +43,7 @@ export default async function CfpPlayerPage({ params, searchParams, sport = CFP_
   ]);
   const rows = view ? pickRows(view.pool, {
     slot, lineup: lineupOfView(view), used: view.used, clubs: view.clubs, games: roundGames(matchRows), now, sport,
-    kickoffLabel: (iso) => dateTimeLabel(iso, { tz, generic: true }),
+    kickoffLabel: (iso) => dateTimeLabel(iso, { tz, generic: true }), dateOf: (iso) => dateLabel(iso, { tz, weekday: false }),
   }) : [];
   const row = rows.find((r) => r.playerId === String(id));
   if (!row) notFound();
@@ -56,7 +56,7 @@ export default async function CfpPlayerPage({ params, searchParams, sport = CFP_
         <p className="cf-note"><Link href={`${sc.base}/pick${slot ? `?slot=${slot}` : ''}`}>&#8249; Pick a player</Link></p>
         <CfpPlayerCard base={sc.base} row={{ ...row, slotLabel: row.slot ? spec.slotLabel[row.slot] : null }} card={card}
           statusAt={statusAt ? dateTimeLabel(statusAt, { tz, generic: true }) : null}
-          contestId={contest.id} canEnter={g.access.enter && view?.phase === 'open'} />
+          contestId={contest.id} tz={tz} canEnter={g.access.enter && view?.phase === 'open'} />
       </div>
       <SiteFooter />
     </div>
