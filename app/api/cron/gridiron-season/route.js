@@ -24,7 +24,6 @@ import { resolveSeasonYear } from '@/lib/pollers/seasonResolver';
 import { withAdvisoryLock } from '@/lib/pollers/lock';
 import { recordRun, recordDecision, probeCfbdBudget } from '@/lib/pollers/runRecorder';
 import { maybeAlert } from '@/lib/pollers/alerts';
-import { relockRunRounds } from '@/lib/run/relock';
 
 export const dynamic = 'force-dynamic';
 // 300, NOT THE TICK'S 120: this is the whole of both seasons plus broadcasts -
@@ -74,19 +73,6 @@ export async function GET(request) {
     } else {
       decisions.push({ source: lg.source, decision: 'season', ok: outcome.result.ok, id: outcome.result.id,
         ingested: outcome.result.summary?.ingested ?? null });
-    }
-  }
-  // THE RUN'S ROUND LOCKS FOLLOW THE KICKOFFS JUST WRITTEN (lib/run/relock.js). CrewOS schedules the
-  // cfp-status runs off contests.locks_at, and board-state reads it too. Only after a CFB sync that ran;
-  // a failure is logged and reported in the response, and never fails the games sync above.
-  if (decisions.some((d) => d.source === 'cfb-games' && d.ok)) {
-    try {
-      const relocked = await relockRunRounds({ sport: 'cfb', now: new Date() });
-      if (relocked.length) console.log('[run-relock]', JSON.stringify(relocked));
-      decisions.push({ source: 'cfb-run-relock', ok: true, relocked });
-    } catch (e) {
-      console.error('[run-relock] failed', e);
-      decisions.push({ source: 'cfb-run-relock', ok: false, error: String(e?.message ?? e) });
     }
   }
   return Response.json({ season, decisions });

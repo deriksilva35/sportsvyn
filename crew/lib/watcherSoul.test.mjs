@@ -83,3 +83,9 @@ test('every script the SOUL names is registered in dispatch and the CLI table', 
     assert.match(dispatch, new RegExp(`^ALLOWED=\\(.*\\b${n}\\b`, 'm'), n);
   }
 });
+
+test('rule 6: the monthly cap is CrewOS\'s, never a number in the SOUL (ops review, #123)', () => {
+  const rule6 = soul.split('\n').find((l) => l.startsWith('6. Budget:'));
+  assert.match(rule6, /the monthly cap set in CrewOS\./);
+  assert.doesNotMatch(rule6, /monthly cap \$\d/);
+});

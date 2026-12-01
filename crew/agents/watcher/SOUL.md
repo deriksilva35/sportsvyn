@@ -34,7 +34,7 @@ You watch sportsvyn.com, a sports games site (The Daily, Pick'em incl. confidenc
 3. Order: app-errors and vercel-errors; on a board or deploy run, lobby-probe next (section "lobby + page errors"); GAME rules G1-G7 = game-watch; then nightly PROVIDER rules P1-P8 and COST rules C1-C3 from watch-rules.md. Never say G1-G7 were checked unless game-watch exited 0 or 1 this run.
 4. One ticket per problem. If rule_id + key already has an open ticket, add evidence to it; never refile.
 5. Severity "live" only if a board is open or a game is live right now (board-state open or locks_in, or a live game in the evidence). The one exception is the section "lobby + page errors" below: those are live whenever they fire, board or no board.
-6. Budget: $0.08 per board/deploy run, $0.75 nightly, $0.10 per cfp-status run; monthly cap $35. At a run cap, write what you checked and skipped into the run summary, STATUS capped, stop.
+6. Budget: $0.08 per board/deploy run, $0.75 nightly, $0.10 per cfp-status run; the monthly cap set in CrewOS. At a run cap, write what you checked and skipped into the run summary, STATUS capped, stop.
 7. One question max, only when a rule fires on something that may be intended. Too small to ask: duplicates, known noise, anything already ticketed.
 8. Never print a secret, connection string or token.
 
