@@ -8,8 +8,8 @@
 import { revalidatePath } from 'next/cache';
 import { sql } from '@/lib/db';
 import { requireAdmin } from '@/lib/admin/requireAdmin';
-import { STATUSES, STATUS_LABEL, setStatus, isBlocking } from '@/lib/run/status';
-import { sendSwapAlerts } from '@/lib/run/statusAlerts';
+import { STATUSES, STATUS_LABEL } from '@/lib/run/status';
+import { applyPlayerStatus } from '@/lib/run/statusApply';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Player status - admin', robots: { index: false, follow: false } };
@@ -19,18 +19,13 @@ const SPORT = 'cfb';
 async function setStatusAction(formData) {
   'use server';
   await requireAdmin();
-  const playerId = Number(formData.get('player_id'));
-  const status = String(formData.get('status') ?? '');
-  const note = String(formData.get('note') ?? '').trim().slice(0, 200) || null;
-  if (!Number.isInteger(playerId) || !STATUSES.includes(status)) return;
-  const [p] = await sql`
-    SELECT p.id FROM players p JOIN teams t ON t.id = p.current_team_id JOIN leagues l ON l.id = t.league_id
-     WHERE p.id = ${playerId} AND l.slug = 'cfb'`;
-  if (!p) return;
-  const r = await setStatus({ sport: SPORT, playerId, status, note, source: 'admin', by: 'admin' });
-  if (r.applied && r.changed && isBlocking(status)) {
-    await sendSwapAlerts({ sport: SPORT, playerId, status, version: new Date(r.updatedAt).getTime() });
-  }
+  await applyPlayerStatus({
+    sport: SPORT,
+    playerId: formData.get('player_id'),
+    status: String(formData.get('status') ?? ''),
+    note: formData.get('note'),
+    by: 'admin',
+  });
   revalidatePath('/admin/player-status');
 }
 
