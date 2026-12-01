@@ -27,6 +27,7 @@ import { snapshotLiveBoards } from '../../lib/boards/live.js';
 import { snapshotMlbBoards } from '../../lib/boards/mlb.js';
 import { kickIfDayDone } from '../../lib/mlb/advanceKick.js';
 import { kickIfStageDone } from '../../lib/football/advanceKick.js';
+import { kickNflIfStageDone } from '../../lib/football/nflAdvance.js';
 import { createKickThrottle, newFinals } from '../../lib/cfb/finalKick.js';
 import { cfbFinalWeeks, runKickedImport } from '../../lib/cfb/finalKickRun.js';
 import { refreshMlbProbables, REFRESH_MS as PROBABLES_MS } from '../../lib/mlb/probablesRefresh.js';
@@ -403,6 +404,12 @@ async function loop(lg) {
           // is logged and the daily timer runs the same job.
           if (lg.slug === 'cfb' && r.finalIds?.length) {
             try { await kickIfStageDone(sql, r.finalIds, { log }); } catch (e) { log('[cfb] CFP advance check failed:', String(e?.message ?? e).slice(0, 120)); }
+          }
+          // THE NFL PLAYOFF ADVANCE, TRIGGER (a) (run-nfl-1, lib/football/nflAdvance.js): the
+          // CFP's twin - when this poll ended an NFL playoff stage's LAST game, the import that
+          // stages the bracket and opens the next Run round runs five minutes later. Contained.
+          if (lg.slug === 'nfl' && r.finalIds?.length) {
+            try { await kickNflIfStageDone(sql, r.finalIds, { log }); } catch (e) { log('[nfl] playoff advance check failed:', String(e?.message ?? e).slice(0, 120)); }
           }
           // THE CFB BOX SCORE, KICKED BY THE FINAL (sun-6 item 2, lib/cfb/finalKick.js):
           // the CFBD week import for each game this poll turned final, throttled to one

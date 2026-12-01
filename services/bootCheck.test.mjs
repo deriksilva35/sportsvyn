@@ -29,7 +29,7 @@ test('every entry a unit starts boots: imported, built, exits 0 at its gate', as
   const { ok, results } = await runBootCheck({ cwd: REPO, timeoutMs: 8000 });
   for (const r of results) assert.ok(r.ok, `${r.name}: ${r.why}\n${r.output}`);
   assert.equal(ok, true);
-  assert.deepEqual(results.map((r) => r.name), ['live-poller', 'daily-tick', 'mlb-advance', 'cfb-advance']);
+  assert.deepEqual(results.map((r) => r.name), ['live-poller', 'daily-tick', 'mlb-advance', 'cfb-advance', 'nfl-advance']);
   // and it never pointed anywhere real
   for (const r of results) assert.match(r.output, /\[prod-db\] DATABASE_URL -> boot-check\.invalid:5432/);
 });
