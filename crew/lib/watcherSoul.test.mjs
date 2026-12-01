@@ -52,10 +52,12 @@ test('cfp-status: the script is the only reader; no free web reading survives fr
 test('a cfp-status run is known ONLY from the crew-trigger line; the exact strings live in ONE place', () => {
   const block = soul.match(/CFP-STATUS TRIGGER LINES - the ONLY place these strings live[^\n]*\n((?:  .*\n)+)/);
   assert.ok(block, 'the trigger-lines block');
-  const lines = block[1].trim().split('\n').map((l) => l.trim());
-  assert.deepEqual(lines, ['trigger=cfp-status reason=window', 'trigger=cfp-status reason=prelock']);
-  for (const l of lines) assert.equal(soul.split(l).length - 1, 1, `"${l}" appears once`);
-  assert.match(soul, /ONLY when the first line `crew-trigger take sportsvyn-watcher` prints is exactly one of the CFP-STATUS TRIGGER LINES above/);
+  const lines = block[1].trim().split('\n').map((l) => l.trim()).filter((l) => l.startsWith('trigger='));
+  assert.deepEqual(lines, ['trigger=cfp-status reason=window', 'trigger=cfp-status reason=prelock match=<match_id>']);
+  assert.equal(soul.split('trigger=cfp-status reason=window').length - 1, 1, 'the window line appears once');
+  assert.equal(soul.split('trigger=cfp-status reason=prelock match=<match_id>').length - 1, 1, 'the prelock line appears once');
+  assert.match(block[1], /starts with `trigger=cfp-status reason=prelock`, then ` match=` and a match id, a `match_id` that cfp-locks prints/);
+  assert.match(soul, /ONLY when the first line `crew-trigger take sportsvyn-watcher` prints matches one of the CFP-STATUS TRIGGER LINES above/);
   assert.match(soul, /Never decide it from the clock, the date or the job text/);
   assert.match(soul, /Any other trigger line, and the 06:00 nightly, = no cfp check/);
   assert.match(soul, /cron \| deploy \| board \| ci \| asc \| manual \| cfp-status\./);
@@ -65,7 +67,7 @@ test('a cfp-status run is known ONLY from the crew-trigger line; the exact strin
 });
 
 test('cfp-status runs: 09:00 + 17:00 PT and 3 h before each lock, own budget, cfp check only; nightly unchanged', () => {
-  assert.match(soul, /09:00 and 17:00 PT daily Dec 6 2026 - Jan 25 2027, plus an automatic run 3 h before each CFP lock \(read from the round's locks_at\)/);
+  assert.match(soul, /09:00 and 17:00 PT daily Dec 6 2026 - Jan 25 2027, plus an automatic run 3 h before each CFP lock \(one per match\)/);
   assert.match(soul, /A cfp-status run does the cfp check and nothing else/);
   assert.match(soul, /\$0\.10 per cfp-status run/);
   assert.match(soul, /Nightly 06:00 PT \(30 runs\/month\): adds PROVIDER and COST rules\. Unchanged; it never does the cfp-status check\./);
@@ -88,4 +90,11 @@ test('rule 6: the monthly cap is CrewOS\'s, never a number in the SOUL (ops revi
   const rule6 = soul.split('\n').find((l) => l.startsWith('6. Budget:'));
   assert.match(rule6, /the monthly cap set in CrewOS\./);
   assert.doesNotMatch(rule6, /monthly cap \$\d/);
+});
+
+test('prelock runs check the two clubs of their match only; window runs every alive club', () => {
+  assert.match(soul, /a WINDOW run checks every club alive in the open \(else the next\) CFP Run round/);
+  assert.match(soul, /A PRELOCK run checks ONLY the two clubs of its match: run `cfp-locks`, find the match_id from the trigger line/);
+  assert.match(soul, /ignore every excerpt about any other club/);
+  assert.match(soul, /A prelock match_id that cfp-locks does not list = no proposals/);
 });
