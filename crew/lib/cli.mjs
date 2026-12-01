@@ -15,8 +15,8 @@ export const SCRIPTS = Object.freeze({
   'game-watch': ['./gameWatch.mjs', {}],
   'lobby-probe': ['./lobbyProbe.mjs', {}],
   'cfp-locks': ['./cfpLocks.mjs', {}],
-  // cfp-status fetches up to MAX_FETCHES pages at 10 s each, in parallel: past the 9.5 s default.
-  'cfp-status': ['./cfpStatus.mjs', { deadlineMs: 45_000 }],
+  // cfp-status: its own 90 s run cap (cfpStatus.mjs DEFAULT_CAPS.run_ms), so past the 9.5 s default.
+  'cfp-status': ['./cfpStatus.mjs', { deadlineMs: 100_000 }],
 });
 
 export async function run(name, opts = {}) {

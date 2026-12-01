@@ -1,132 +1,206 @@
-// crew/lib/cfpStatus.test.mjs - cfp-status fetches ONLY the allow-list: off-list refused, a redirect
-// off the list refused (not followed), ESPN refused even when listed. No network: fetch is injected.
+// crew/lib/cfpStatus.test.mjs - cfp-status (watcher-1.5.11 v3), network stubbed: allow-list hit + miss,
+// off-list redirect, espn refused, robots disallow, size cap, time cap, run cap, no cookies, output shape.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { loadAllowlist, readAllowlist, refusal, guardedFetch, collect, excerptsFrom, matchers, htmlToText, isEspn } from './cfpStatus.mjs';
+import { readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import {
+  loadAllowlist, readAllowlist, refusal, guardedFetch, makeRun, collect, robotsRules, robotsAllows,
+  excerptsFrom, matchers, htmlToText, isEspn, urlsFor, makeLogger, DEFAULT_CAPS,
+} from './cfpStatus.mjs';
 
-const SITES = loadAllowlist({ sites: [
-  { host: 'www.secsports.com', path_prefixes: ['/reports', '/news'] },
-  { host: 'collegefootballplayoff.com', path_prefixes: ['/news/'] },
-] }).sites;
-
-function fakeFetch(routes) {
+const html = (body) => ({ status: 200, body, type: 'text/html; charset=utf-8' });
+/** A stub fetch: routes[url] = {status, body, type, location} | (init) => that. robots.txt 404 unless routed. */
+function stub(routes = {}) {
   const calls = [];
   const impl = async (url, init) => {
     calls.push({ url, init });
-    const r = routes[url];
-    if (!r) return new Response('nope', { status: 404, headers: { 'content-type': 'text/html' } });
-    if (r.redirect) return new Response(null, { status: 302, headers: { location: r.redirect } });
-    return new Response(r.body, { status: 200, headers: { 'content-type': r.type ?? 'text/html; charset=utf-8' } });
+    let r = routes[url];
+    if (typeof r === 'function') r = await r(init);
+    if (!r) r = { status: 404, body: 'not found', type: 'text/plain' };
+    const headers = { 'content-type': r.type ?? 'text/html' };
+    if (r.location) headers.location = r.location;
+    return new Response(r.status >= 300 && r.status < 400 ? null : r.body, { status: r.status, headers });
   };
-  return { impl, calls };
+  return { impl, calls, pages: () => calls.filter((c) => !c.url.endsWith('/robots.txt')).map((c) => c.url) };
 }
+const ALLOW = (urls, caps) => loadAllowlist({ urls, caps });
+const runFor = (allow, s, extra = {}) => makeRun({ caps: allow.caps, hosts: allow.hosts, fetchImpl: s.impl, ...extra });
+const A = 'https://www.secsports.com/reports/football';
 
-test('an off-list URL is refused before any request', async () => {
-  const CLUBS = [{ name: 'Texas', players: [] }];
+test('allow-list hit: a listed https URL is fetched (robots.txt first) and read as text', async () => {
+  const allow = ALLOW([{ team: null, url: A }]);
+  const s = stub({ [A]: html('<p>ok</p>') });
+  const r = await guardedFetch(runFor(allow, s), A);
+  assert.deepEqual([r.ok, r.url, r.text], [true, A, '<p>ok</p>']);
+  assert.deepEqual(s.calls.map((c) => c.url), ['https://www.secsports.com/robots.txt', A]);
+});
+
+test('allow-list miss: an unlisted host, http, a port or credentials is refused before any request', async () => {
+  const allow = ALLOW([{ team: null, url: A }]);
   for (const [url, why] of [
-    ['https://www.secsports.com/admin', 'off_list'],          // on-list host, off-list path
-    ['https://evil.example/reports', 'off_list'],
-    ['http://www.secsports.com/reports', 'not_https'],
-    ['https://secsports.com/reports', 'off_list'],            // host must match exactly
-    ['https://www.secsports.com:8443/reports', 'off_list'],
-    ['https://u:p@www.secsports.com/reports', 'off_list'],
+    ['https://evil.example/reports', 'off_list'], ['http://www.secsports.com/reports/football', 'not_https'],
+    ['https://secsports.com/reports/football', 'off_list'], ['https://www.secsports.com:8443/x', 'off_list'],
+    ['https://u:p@www.secsports.com/x', 'off_list'], ['not a url', 'bad_url'],
   ]) {
-    const { impl, calls } = fakeFetch({});
-    const r = await guardedFetch(url, SITES, { fetchImpl: impl });
+    const s = stub();
+    const r = await guardedFetch(runFor(allow, s), url);
     assert.deepEqual([r.ok, r.kind, r.reason], [false, 'refused', why], url);
-    assert.equal(calls.length, 0, `${url} made a request`);
+    assert.equal(s.calls.length, 0, `${url} made a request`);
   }
-  assert.equal(refusal('https://www.secsports.com/reports/football-week-14', SITES), null);
-  // article_prefixes: on the list for a followed link, never fetched as a seed
-  const withArt = loadAllowlist({ sites: [{ host: 'theacc.com', path_prefixes: ['/sports/fb'], article_prefixes: ['/news/'] }] }).sites;
-  assert.equal(refusal('https://theacc.com/news/2026/12/1/fb-injury.aspx', withArt), null);
-  const seeds = fakeFetch({});
-  await collect({ clubs: CLUBS, sites: withArt, fetchImpl: seeds.impl });
-  assert.deepEqual(seeds.calls.map((c) => c.url), ['https://theacc.com/sports/fb']);
+  assert.equal(refusal(A, allow.hosts), null);
 });
 
-test('a redirect OFF the list is refused and never followed; an on-list redirect is followed', async () => {
-  const off = fakeFetch({ 'https://www.secsports.com/news': { redirect: 'https://tracker.example/x' } });
-  const r = await guardedFetch('https://www.secsports.com/news', SITES, { fetchImpl: off.impl });
+test('a redirect off the list is refused and never followed; one to a listed host is followed', async () => {
+  const allow = ALLOW([{ team: null, url: A }]);
+  const off = stub({ [A]: { status: 302, location: 'https://tracker.example/x' } });
+  const r = await guardedFetch(runFor(allow, off), A);
   assert.deepEqual([r.ok, r.kind, r.reason, r.url], [false, 'refused', 'redirect_off_list', 'https://tracker.example/x']);
-  assert.deepEqual(off.calls.map((c) => c.url), ['https://www.secsports.com/news']);
-  assert.equal(off.calls[0].init.redirect, 'manual', 'redirects are never followed by fetch itself');
-  assert.equal(off.calls[0].init.method, 'GET');
+  assert.ok(!off.calls.some((c) => c.url.includes('tracker.example')));
+  assert.equal(off.calls.at(-1).init.redirect, 'manual', 'fetch never follows a redirect itself');
 
-  const espn = fakeFetch({ 'https://www.secsports.com/news': { redirect: 'https://www.espn.com/college-football/' } });
-  const e = await guardedFetch('https://www.secsports.com/news', SITES, { fetchImpl: espn.impl });
-  assert.equal(e.reason, 'redirect_espn');
-  assert.equal(espn.calls.length, 1);
-
-  const on = fakeFetch({ 'https://www.secsports.com/news': { redirect: '/news/2026' }, 'https://www.secsports.com/news/2026': { body: '<p>ok</p>' } });
-  const ok = await guardedFetch('https://www.secsports.com/news', SITES, { fetchImpl: on.impl });
-  assert.deepEqual([ok.ok, ok.url], [true, 'https://www.secsports.com/news/2026']);
+  const on = stub({ [A]: { status: 301, location: '/reports/football/2026' }, 'https://www.secsports.com/reports/football/2026': html('<p>moved</p>') });
+  const ok = await guardedFetch(runFor(allow, on), A);
+  assert.deepEqual([ok.ok, ok.url], [true, 'https://www.secsports.com/reports/football/2026']);
 });
 
-test('ESPN is refused even when someone puts it on the list', async () => {
-  const { sites, refused } = loadAllowlist({ sites: [
-    { host: 'www.espn.com', path_prefixes: ['/'] }, { host: 'espncdn.com', path_prefixes: ['/'] }, { host: 'www.secsports.com', path_prefixes: ['/news'] }] });
-  assert.deepEqual(sites.map((s) => s.host), ['www.secsports.com']);
-  assert.deepEqual(refused, [{ host: 'www.espn.com', reason: 'espn' }, { host: 'espncdn.com', reason: 'espn' }]);
-  // and at fetch time, whatever the list says
-  const forced = [{ host: 'www.espn.com', path_prefixes: ['/'] }];
-  const { impl, calls } = fakeFetch({});
-  const r = await guardedFetch('https://www.espn.com/college-football/injuries', forced, { fetchImpl: impl });
-  assert.equal(r.reason, 'espn');
-  assert.equal(calls.length, 0);
-  assert.ok(isEspn('ESPN.com') && isEspn('a.espncdn.com') && !isEspn('secsports.com'));
+test('espn.com and every subdomain are refused, even when listed and even as a redirect target', async () => {
+  const allow = ALLOW([{ team: null, url: 'https://www.espn.com/college-football/injuries' }, { team: null, url: 'https://espn.com/x' }, { team: null, url: 'https://a.b.espn.com/y' }, { team: null, url: A }]);
+  assert.deepEqual(allow.urls.map((u) => u.url), [A]);
+  assert.deepEqual(allow.refused.map((r) => r.reason), ['espn', 'espn', 'espn']);
+  // forced onto the host list anyway: still refused at request time
+  const forced = { caps: DEFAULT_CAPS, hosts: new Set(['www.espn.com', 'www.secsports.com']) };
+  const s = stub({ [A]: { status: 302, location: 'https://www.espn.com/college-football/' } });
+  assert.equal((await guardedFetch(runFor(forced, s), 'https://www.espn.com/college-football/injuries')).reason, 'espn');
+  assert.equal((await guardedFetch(runFor(forced, s), A)).reason, 'redirect_espn');
+  assert.ok(!s.calls.some((c) => /espn/.test(c.url)), 'no request ever reached espn');
+  for (const h of ['espn.com', 'www.espn.com', 'x.y.espn.com', 'ESPN.COM', 'espncdn.com', 'espn.co.uk']) assert.ok(isEspn(h), h);
+  for (const h of ['secsports.com', 'notespn.com', 'espnfan.example']) assert.ok(!isEspn(h), h);
 });
 
-test('the size cap drops the rest of a huge page; non-text is not read', async () => {
-  const big = fakeFetch({ 'https://www.secsports.com/news': { body: 'x'.repeat(200_000) }, 'https://www.secsports.com/reports': { body: 'PDF', type: 'application/pdf' } });
-  const r = await guardedFetch('https://www.secsports.com/news', SITES, { fetchImpl: big.impl, maxBytes: 50_000 });
-  assert.ok(r.ok && r.text.length < 200_000 && r.text.length >= 50_000);
-  const pdf = await guardedFetch('https://www.secsports.com/reports', SITES, { fetchImpl: big.impl });
-  assert.deepEqual([pdf.ok, pdf.reason], [false, 'not_text']);
+test('robots.txt is fetched once per host and honoured; an unreadable robots.txt disallows the host', async () => {
+  const allow = ALLOW([{ team: null, url: A }, { team: null, url: 'https://www.secsports.com/news/football' }, { team: null, url: 'https://down.example/news' }]);
+  const s = stub({
+    'https://www.secsports.com/robots.txt': { status: 200, type: 'text/plain', body: 'User-agent: *\nDisallow: /reports/\nAllow: /reports/public\n\nUser-agent: otherbot\nDisallow: /' },
+    'https://www.secsports.com/news/football': html('<p>news</p>'),
+    'https://down.example/robots.txt': { status: 503, body: 'x', type: 'text/plain' },
+  });
+  const run = runFor(allow, s);
+  assert.equal((await guardedFetch(run, A)).reason, 'robots_disallow');
+  assert.equal((await guardedFetch(run, 'https://www.secsports.com/news/football')).ok, true);
+  assert.equal((await guardedFetch(run, 'https://down.example/news')).reason, 'robots_unavailable');
+  assert.equal(s.calls.filter((c) => c.url === 'https://www.secsports.com/robots.txt').length, 1, 'robots.txt read once per host');
+  assert.ok(!s.calls.some((c) => c.url === A || c.url === 'https://down.example/news'), 'no disallowed page was requested');
+  // the parser: our own group beats '*', longest match wins, Allow wins a tie, $ and * work
+  const rules = robotsRules('User-agent: *\nDisallow: /\n\nUser-agent: sportsvyn-crew-cfp-status\nDisallow: /private\nAllow: /private/ok$\nDisallow: /*.pdf');
+  assert.equal(robotsAllows(rules, '/news'), true);
+  assert.equal(robotsAllows(rules, '/private/x'), false);
+  assert.equal(robotsAllows(rules, '/private/ok'), true);
+  assert.equal(robotsAllows(rules, '/a/b.pdf'), false);
+  assert.equal(robotsAllows(robotsRules(''), '/anything'), true);
+});
+
+test('size cap: a page is cut at page_bytes and the cap is logged', async () => {
+  const allow = ALLOW([{ team: null, url: A }], { page_bytes: 50_000 });
+  const log = [];
+  const r = await guardedFetch(runFor(allow, stub({ [A]: html('x'.repeat(300_000)) }), { log: (e) => log.push(e) }), A);
+  assert.ok(r.ok && r.text.length === 50_000, String(r.text?.length));
+  assert.ok(log.some((e) => e.event === 'cap' && e.cap === 'cap_page_bytes'));
+});
+
+test('time caps: a slow page times out at page_timeout_ms; past run_ms nothing more starts', async () => {
+  const allow = ALLOW([{ team: null, url: A }], { page_timeout_ms: 50 });
+  // never answers; only the AbortSignal ends it (a keep-alive timer stands in for the socket a real
+  // fetch holds open: AbortSignal.timeout is unref'd and would otherwise let the loop drain)
+  const hang = stub({ [A]: (init) => new Promise((_, rej) => {
+    const keep = setTimeout(() => {}, 5_000);
+    init.signal.addEventListener('abort', () => { clearTimeout(keep); rej(init.signal.reason); });
+  }) });
+  const r = await guardedFetch(runFor(allow, hang), A);
+  assert.deepEqual([r.ok, r.kind, r.reason], [false, 'failed', 'timeout']);
+  // run clock past run_ms: refused as a cap, no request made
+  let t = 0;
+  const log = [];
+  const allow2 = ALLOW([{ team: null, url: A }, { team: null, url: 'https://www.secsports.com/b' }], { run_ms: 1000 });
+  const s = stub({ [A]: () => { t = 5000; return html('<p>a</p>'); } });
+  const res = await collect({ clubs: [{ name: 'Texas', players: [] }], allow: allow2, fetchImpl: s.impl, log: (e) => log.push(e), clock: () => t });
+  assert.deepEqual(s.pages(), [A], 'the second url never started');
+  assert.ok(log.some((e) => e.event === 'cap' && e.cap === 'cap_run_ms'));
+  assert.ok(res.run.capped >= 1);
+});
+
+test('run cap: at most run_fetches requests per run, robots.txt included', async () => {
+  const urls = Array.from({ length: 6 }, (_, i) => ({ team: null, url: `https://www.secsports.com/p${i}` }));
+  const allow = ALLOW(urls, { run_fetches: 4 });
+  const s = stub(Object.fromEntries(urls.map((u) => [u.url, html('<p>x</p>')])));
+  const log = [];
+  const res = await collect({ clubs: [{ name: 'Texas', players: [] }], allow, fetchImpl: s.impl, log: (e) => log.push(e) });
+  assert.equal(s.calls.length, 4, 'robots + 3 pages');
+  assert.equal(res.run.fetched, 3);
+  assert.ok(log.some((e) => e.event === 'cap' && e.cap === 'cap_run_fetches'));
+});
+
+test('no cookies: credentials omitted and no Cookie header on any request', async () => {
+  const allow = ALLOW([{ team: null, url: A }]);
+  const s = stub({ [A]: html('<p>x</p>') });
+  await guardedFetch(runFor(allow, s), A);
+  for (const c of s.calls) {
+    assert.equal(c.init.credentials, 'omit');
+    assert.equal(c.init.method, 'GET');
+    assert.ok(!Object.keys(c.init.headers).some((h) => /cookie|authorization/i.test(h)), JSON.stringify(c.init.headers));
+  }
 });
 
 const CLUBS = [{ abbr: 'TEX', name: 'Texas', school: 'Texas', players: ['Arch Manning', 'Quintrevion Wisner'] }, { abbr: 'UGA', name: 'Georgia', school: 'Georgia', players: [] }];
 
-test('excerpts: an availability word AND an alive club or player, one sentence, exact URL', async () => {
-  const page = `<html><script>var out = "Texas is out";</script><body>
-    <p>Texas quarterback Arch Manning is questionable for Saturday with an ankle injury.</p>
+test('output shape: [{team, url, fetched_at, excerpt}], plain text, only alive clubs; no link is followed', async () => {
+  const page = `<html><script>var x = "Texas is out";</script><body>
+    <p>Texas quarterback <b>Arch Manning</b> is questionable for Saturday with an ankle injury.</p>
     <p>Georgia won the game easily last week.</p>
-    <p>Quintrevion Wisner has opted out of the remainder of the season to prepare for the draft.</p>
+    <p>Quintrevion Wisner has opted out of the remainder of the season.</p>
     <p>Alabama's star is out for the season.</p>
-    <a href="/news/2026/12/02/texas-availability">Texas availability update</a>
-    <a href="https://elsewhere.example/texas">Texas elsewhere</a></body></html>`;
-  const art = '<p>Arch Manning returns to practice and will play, the Texas staff said.</p>';
-  const { impl, calls } = fakeFetch({ 'https://www.secsports.com/news': { body: page }, 'https://www.secsports.com/news/2026/12/02/texas-availability': { body: art } });
-  const sites = loadAllowlist({ sites: [{ host: 'www.secsports.com', path_prefixes: ['/news'] }] }).sites;
-  const res = await collect({ clubs: CLUBS, sites, fetchImpl: impl, now: () => new Date('2026-12-02T17:00:00Z') });
-  assert.ok(!calls.some((c) => c.url.includes('elsewhere.example')), 'an off-list link is never followed');
-  assert.deepEqual(res.items.map((i) => [i.team, i.url.replace('https://www.secsports.com', ''), i.excerpt]), [
-    ['Texas', '/news', 'Texas quarterback Arch Manning is questionable for Saturday with an ankle injury.'],
-    ['Texas', '/news', 'Quintrevion Wisner has opted out of the remainder of the season to prepare for the draft.'],
-    ['Texas', '/news/2026/12/02/texas-availability', 'Arch Manning returns to practice and will play, the Texas staff said.'],
+    <a href="/news/2026/12/02/texas-availability">Texas availability update</a></body></html>`;
+  const allow = ALLOW([{ team: null, url: A }, { team: 'Ohio State', url: 'https://www.secsports.com/osu' }]);
+  const s = stub({ [A]: html(page) });
+  const res = await collect({ clubs: CLUBS, allow, fetchImpl: s.impl, now: () => new Date('2026-12-07T17:00:00Z') });
+  assert.deepEqual(res.items, [
+    { team: 'Texas', url: A, fetched_at: '2026-12-07T17:00:00.000Z', excerpt: 'Texas quarterback Arch Manning is questionable for Saturday with an ankle injury.' },
+    { team: 'Texas', url: A, fetched_at: '2026-12-07T17:00:00.000Z', excerpt: 'Quintrevion Wisner has opted out of the remainder of the season.' },
   ]);
-  assert.ok(res.items.every((i) => i.fetched_at === '2026-12-02T17:00:00.000Z'));
-  assert.equal(res.fetched, 2);
+  assert.ok(res.items.every((i) => !/[<>]/.test(i.excerpt)), 'no HTML');
+  assert.deepEqual(s.pages(), [A], 'no link followed, and a page for a club not alive is not fetched');
+  assert.deepEqual(urlsFor(allow.urls, []), [], 'no alive club = nothing to fetch');
 });
 
-test('no alive club = nothing fetched at all', async () => {
-  const { impl, calls } = fakeFetch({});
-  const res = await collect({ clubs: [], sites: SITES, fetchImpl: impl });
-  assert.deepEqual([res.items, calls.length], [[], 0]);
+test('the log: every fetch, refusal and cap is one JSON line in $CREW_LOG_DIR/cfp-status.log', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'cfp-log-'));
+  try {
+    const log = makeLogger({ CREW_LOG_DIR: dir }, { now: () => new Date('2026-12-07T17:00:00Z') });
+    const allow = ALLOW([{ team: null, url: A }, { team: null, url: 'https://www.espn.com/x' }], { run_fetches: 2 });
+    await collect({ clubs: CLUBS, allow, fetchImpl: stub({ [A]: html('<p>x</p>') }).impl, log });
+    const lines = readFileSync(path.join(dir, 'cfp-status.log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    assert.deepEqual(lines.map((l) => l.event), ['refused', 'robots', 'fetch']);
+    assert.equal(lines[0].reason, 'allowlist_espn');
+    assert.ok(lines.every((l) => l.at === '2026-12-07T17:00:00.000Z'));
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('the shipped allow-list loads, has no ESPN, and every site is https-servable host + "/" prefixes', () => {
-  const doc = JSON.parse(readFileSync(new URL('../cfp-status-allowlist.json', import.meta.url), 'utf8'));
-  assert.ok(![...doc.sites, ...doc.teams].some((e) => /espn/i.test(e.host)), 'no ESPN host');
-  const { sites, refused } = readAllowlist();
-  assert.deepEqual(refused, []);
-  assert.ok(sites.length >= 11);
-  assert.ok(sites.some((s) => s.host === 'www.secsports.com' && s.path_prefixes.includes('/reports')));
-  assert.equal(doc.teams.length, 12, 'a placeholder per CFP team, filled Dec 6');
+test('the shipped example: no live hosts, the default caps, and a missing live file is a setup error', () => {
+  const doc = JSON.parse(readFileSync(new URL('../cfp-status.allowlist.example.json', import.meta.url), 'utf8'));
+  assert.ok(doc.urls.every((u) => new URL(u.url).hostname.endsWith('.invalid')), 'example hosts only');
+  assert.deepEqual(doc.caps, { page_bytes: 1_000_000, page_timeout_ms: 10_000, run_fetches: 25, run_ms: 90_000 });
+  assert.deepEqual(loadAllowlist({ urls: [] }).caps, DEFAULT_CAPS);
+  assert.equal(loadAllowlist({ urls: [], caps: { run_ms: 600_000 } }).caps.run_ms, 95_000, 'run_ms stays under the runner deadline');
+  const home = mkdtempSync(path.join(tmpdir(), 'cfp-home-'));
+  try {
+    assert.throws(() => readAllowlist({ CREW_HOME: home }), /cfp-status\.allowlist\.json missing/);
+    writeFileSync(path.join(home, 'cfp-status.allowlist.json'), JSON.stringify(doc));
+    assert.equal(readAllowlist({ CREW_HOME: home }).urls.length, 2);
+  } finally { rmSync(home, { recursive: true, force: true }); }
 });
 
-test('helpers: html to text drops scripts; matchers skip short names', () => {
+test('helpers: html to text; short names never match', () => {
   assert.equal(htmlToText('<p>A &amp; B</p><script>x()</script>'), 'A & B.');
   assert.equal(htmlToText('<p>One.</p><p>Two</p>'), 'One. Two.');
   assert.equal(excerptsFrom('Texas is questionable for the game today.', matchers([{ name: 'Tex', players: [] }])).length, 0);

@@ -40,7 +40,8 @@ test('the script the SOUL names exists in dispatch', () => {
 
 test('cfp-status: the script is the only reader; no free web reading survives from v1.5.10', () => {
   assert.match(soul, /game-watch, lobby-probe, cfp-locks, cfp-status\. Every script/);
-  assert.match(soul, /is the ONLY way you read availability/);
+  assert.match(soul, /availability comes ONLY from running `ssh sportsvyn-droplet cfp-status` \(no arguments\)/);
+  assert.match(soul, /Never ESPN\./);
   assert.match(soul, /cites a source URL that cfp-status RETURNED in this run/);
   assert.match(soul, /No URL from cfp-status, no proposal/);
   assert.match(soul, /During the cfp-status window only: run cfp-status via sportsvyn-droplet and write deliverables rows\./);
@@ -49,17 +50,19 @@ test('cfp-status: the script is the only reader; no free web reading survives fr
 });
 
 test('cfp-status runs are their own jobs: 09:00 + 17:00 PT, 3 h before each lock, own budget; nightly without it', () => {
-  assert.match(soul, /09:00 and 17:00 PT daily, plus one one-shot run 3 h before each CFP lock \(CrewOS reads the lock times from `cfp-locks`\)/);
-  assert.match(soul, /The job message says "cfp-status run"/);
+  assert.match(soul, /09:00 and 17:00 PT daily, plus one run 3 h before each CFP lock \(lock times from `cfp-locks`\)/);
+  assert.match(soul, /as their own jobs or through the poll-triggers board\.open\.at \/ board\.prelock/);
+  assert.match(soul, /whether CrewOS fired it as its own job or through the poll-triggers board\.open\.at \/ board\.prelock/);
   assert.match(soul, /A cfp-status run does the cfp check and nothing else/);
   assert.match(soul, /\$0\.10 per cfp-status run/);
-  assert.match(soul, /Nightly 06:00 PT \(30 runs\/month\): adds PROVIDER and COST rules\. It never runs the cfp-status check\./);
-  assert.match(soul, /Never on a nightly, board or deploy run/);
+  assert.match(soul, /Nightly 06:00 PT \(30 runs\/month\): adds PROVIDER and COST rules\. Unchanged; it excludes the cfp-status check\./);
+  assert.match(soul, /Every other run never does it, the 06:00 nightly included/);
+  assert.doesNotMatch(soul, /nightly only|nightly 06:00 PT run only/i);
 });
 
-test('the ask-first deliverable and the verbatim apply_command are kept from v1.5.10', () => {
-  assert.match(soul, /OUTPUT: ASK-FIRST\. One `deliverables` row per proposed change, status = waiting/);
-  assert.ok(soul.includes('node scripts/player-status-apply.mjs --target prod --sport cfb --player <players.id> --status <OUT|Q|OPTED_OUT|ACTIVE> --reason "<reason>" --source <url>'));
+test('deliverables: ask-first via exit.publish, kind cfp-status, the APPLY line exactly', () => {
+  assert.match(soul, /OUTPUT: ASK-FIRST, via exit\.publish like the Data Keeper\. One `deliverables` row per proposed change, status = waiting, kind "cfp-status"/);
+  assert.ok(soul.includes('`cd ~/projects/sportsvyn && node scripts/player-status-apply.mjs --target prod --sport cfb --player <players.id> --status <OUT|Q|OPTED_OUT|ACTIVE> --reason "<one line>" --source <url>`'));
   assert.match(soul, /NEVER RUN IT/);
 });
 

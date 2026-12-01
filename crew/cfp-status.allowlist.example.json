@@ -1,0 +1,8 @@
+{
+ "_about": "cfp-status allow-list (crew/lib/cfpStatus.mjs). EXAMPLE ONLY: no live hosts. Ops copies it to ~/crew/cfp-status.allowlist.json on considered-cc and fills the urls after Dec 6 2026, and reviews every change. Only the listed https URLs are fetched (no link-following); a redirect may go only to a host that is on this list; espn.com and every subdomain are refused even if listed; robots.txt is fetched and honoured per host. team = the club the page is about (players.current_team_id's teams.name), or null for a conference or CFP page. caps are optional; the values here are the defaults.",
+ "urls": [
+  { "team": null, "url": "https://example.invalid/football/availability-report" },
+  { "team": "Example State", "url": "https://example.invalid/sports/football/news" }
+ ],
+ "caps": { "page_bytes": 1000000, "page_timeout_ms": 10000, "run_fetches": 25, "run_ms": 90000 }
+}
