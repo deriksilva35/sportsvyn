@@ -1,0 +1,150 @@
+/* app/run/cfp/cfp.css - The Run · CFP, arcade light (navy + volt, Rubik /
+   Rubik Mono One). TOKENS ONLY: every colour is an --arcade-* token from
+   app/globals.css (app/tokens.test.mjs counts literals), and the faces are the
+   next/font variables app/layout.js already loads (--font-rubik,
+   --font-rubik-mono), so this sheet adds no font request.
+
+   PHONE FIRST (390px): one column, every row min-width:0 with ellipsis, so
+   nothing can push the page wider than the screen. */
+
+.cfp {
+  background: var(--arcade-page);
+  color: var(--arcade-ink);
+  font-family: var(--font-rubik), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 500;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.cfp *, .cfp *::before, .cfp *::after { box-sizing: border-box; }
+.cf-wrap a { color: inherit; } /* scoped to the content: the site footer renders inside the .cfp wrapper and keeps its own link colours */
+.cf-wrap { max-width: 560px; margin: 0 auto; padding: 0 16px 32px; }
+
+/* ---- head + tabs ---- */
+.cf-hd { background: var(--arcade-primary); color: var(--arcade-on-primary); border-radius: 0 0 var(--arcade-radius-lg) var(--arcade-radius-lg); padding: 16px 16px 12px; margin: 0 -16px 14px; }
+.cf-hd-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cf-eb { font: 400 11px/1.2 var(--font-rubik-mono), ui-monospace, monospace; letter-spacing: .04em; background: var(--arcade-volt); color: var(--arcade-primary); padding: 5px 9px; border-radius: 99px; white-space: nowrap; }
+.cf-pv { font: 400 10px/1 var(--font-rubik-mono), ui-monospace, monospace; border: 1.5px solid var(--arcade-volt); color: var(--arcade-volt); padding: 4px 7px; border-radius: 99px; }
+.cf-title { margin: 10px 0 2px; font-weight: 900; font-size: 26px; line-height: 1.05; letter-spacing: -.01em; }
+.cf-sub { margin: 0; font-size: 13px; opacity: .85; }
+.cf-tabs { display: flex; gap: 6px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
+.cf-tabs::-webkit-scrollbar { display: none; }
+.cf-tab { flex: 0 0 auto; font-weight: 700; font-size: 13px; padding: 7px 12px; border-radius: 99px; text-decoration: none; color: var(--arcade-on-primary); border: 1.5px solid color-mix(in srgb, var(--arcade-on-primary) 35%, transparent); }
+.cf-tab.on { background: var(--arcade-volt); color: var(--arcade-primary); border-color: var(--arcade-volt); }
+
+/* ---- round strip ---- */
+.cf-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 0 0 14px; }
+.cf-rd { background: var(--arcade-surface); border: 1.5px solid var(--arcade-line); border-radius: var(--arcade-radius-md); padding: 8px 6px; text-align: center; min-width: 0; }
+.cf-rd b { display: block; font: 400 12px/1.2 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); }
+.cf-rd span { display: block; font-size: 11px; line-height: 1.25; color: var(--arcade-muted); margin-top: 3px; overflow-wrap: anywhere; }
+.cf-rd.on { background: var(--arcade-volt); border-color: var(--arcade-primary); }
+.cf-rd.on span { color: var(--arcade-primary); }
+.cf-rd.done { opacity: .6; }
+
+/* ---- sections + cards ---- */
+.cf-sec { margin: 18px 0 8px; display: flex; align-items: baseline; gap: 8px; }
+.cf-sec h2 { margin: 0; font-weight: 900; font-size: 18px; color: var(--arcade-primary); }
+.cf-sec small { margin-left: auto; color: var(--arcade-muted); font-size: 12px; }
+.cf-card { background: var(--arcade-page); border: 2px solid var(--arcade-primary); border-radius: var(--arcade-radius-lg); box-shadow: var(--arcade-shadow-card); overflow: hidden; }
+.cf-note { font-size: 13px; color: var(--arcade-muted); margin: 10px 2px; line-height: 1.4; }
+.cf-note b { color: var(--arcade-ink); }
+.cf-err { font-size: 13px; color: var(--arcade-live); margin: 6px 0 0; }
+.cf-warn { font-size: 12px; color: var(--arcade-coin); margin: 3px 0 0; font-weight: 700; }
+.cf-none { padding: 18px; font-size: 14px; color: var(--arcade-muted); }
+
+/* ---- slot rows (the five, a lineup) ---- */
+.cf-slot { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 12px 14px; border-top: 1.5px solid var(--arcade-line); min-height: 60px; }
+.cf-slot:first-child { border-top: 0; }
+.cf-pos { font: 400 12px/1 var(--font-rubik-mono), ui-monospace, monospace; background: var(--arcade-primary); color: var(--arcade-on-primary); border-radius: 10px; padding: 8px 0; text-align: center; }
+.cf-who { min-width: 0; }
+.cf-who b, .cf-who a.nm { display: block; font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
+.cf-who small { display: block; font-size: 12px; color: var(--arcade-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-add { display: block; font-weight: 800; font-size: 15px; color: var(--arcade-chip); text-decoration: none; }
+.cf-side { display: flex; align-items: center; gap: 6px; }
+.cf-lock { font: 400 10px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-muted); }
+.cf-x { border: 1.5px solid var(--arcade-line); background: var(--arcade-surface); color: var(--arcade-ink); border-radius: 99px; font: 700 12px var(--font-rubik), sans-serif; padding: 5px 9px; cursor: pointer; }
+.cf-slot > .cf-warn { grid-column: 2 / -1; margin: -4px 0 0; }
+.cf-pts { font: 400 15px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); text-align: right; }
+
+/* ---- badges ---- */
+.cf-badge { display: inline-block; font: 400 9px/1 var(--font-rubik-mono), ui-monospace, monospace; padding: 3px 6px; border-radius: 6px; vertical-align: 1px; margin-left: 6px; }
+.cf-badge.q { background: var(--arcade-coin); color: var(--arcade-page); }
+.cf-badge.out, .cf-badge.opted_out { background: var(--arcade-live); color: var(--arcade-page); }
+.cf-badge.live { background: var(--arcade-live); color: var(--arcade-page); }
+.cf-tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--arcade-muted); border: 1.5px solid var(--arcade-line); border-radius: 99px; padding: 2px 8px; margin-top: 4px; }
+
+/* ---- chips ---- */
+.cf-chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+.cf-chips::-webkit-scrollbar { display: none; }
+.cf-chip { flex: 0 0 auto; font: 700 13px var(--font-rubik), sans-serif; padding: 7px 12px; border-radius: 99px; border: 1.5px solid var(--arcade-primary); background: var(--arcade-page); color: var(--arcade-primary); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.cf-chip.on { background: var(--arcade-volt); }
+.cf-chip.ghost { border-style: dashed; }
+.cf-toggle { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; margin: 2px 0 10px; color: var(--arcade-primary); }
+.cf-toggle input { width: 18px; height: 18px; accent-color: var(--arcade-primary); }
+
+/* ---- picker rows ---- */
+.cf-prow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 14px; border-top: 1.5px solid var(--arcade-line); }
+.cf-prow:first-child { border-top: 0; }
+.cf-prow.gone { background: var(--arcade-surface-2); }
+.cf-prow.gone .cf-who b, .cf-prow.gone .cf-who a.nm { color: var(--arcade-muted); }
+.cf-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: var(--arcade-muted); margin-top: 2px; }
+.cf-meta i { font-style: normal; font-weight: 700; color: var(--arcade-ink); }
+.cf-btn { font: 400 12px/1 var(--font-rubik-mono), ui-monospace, monospace; background: var(--arcade-volt); color: var(--arcade-primary); border: 2px solid var(--arcade-primary); border-radius: 12px; padding: 10px 14px; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
+.cf-btn[disabled] { background: var(--arcade-surface-2); color: var(--arcade-muted); border-color: var(--arcade-line); cursor: not-allowed; }
+.cf-btn.wide { display: block; width: 100%; padding: 14px; font-size: 14px; }
+
+/* ---- tiles (board, player card) ---- */
+.cf-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
+.cf-tile { background: var(--arcade-surface); border: 1.5px solid var(--arcade-line); border-radius: var(--arcade-radius-md); padding: 10px; min-width: 0; }
+.cf-tile b { display: block; font: 400 20px/1.1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-tile span { display: block; font-size: 11px; color: var(--arcade-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: .05em; }
+.cf-tile.you { background: var(--arcade-volt); border-color: var(--arcade-primary); }
+
+/* ---- ranked rows ---- */
+.cf-rk { display: grid; grid-template-columns: 26px minmax(0, 1fr) repeat(4, 38px) 52px; gap: 4px; align-items: center; padding: 10px 12px; border-top: 1.5px solid var(--arcade-line); font-size: 13px; }
+.cf-rk:first-child { border-top: 0; }
+.cf-rk.hd { font: 400 8px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-muted); background: var(--arcade-surface); }
+.cf-rk.hd .c, .cf-rk.hd .t { font: inherit; color: inherit; overflow: hidden; }
+.cf-rk.you { background: color-mix(in srgb, var(--arcade-volt) 45%, var(--arcade-page)); }
+.cf-rk .n { font: 400 13px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); }
+.cf-rk .h, .cf-lv-row .h b { min-width: 0; display: flex; align-items: baseline; font-weight: 700; }
+.cf-rk .h em, .cf-lv-row .h b em { font-style: normal; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-rk .h small, .cf-lv-row .h b small { flex: 0 0 auto; white-space: nowrap; }
+.cf-rk .h small { font-weight: 500; color: var(--arcade-muted); }
+.cf-rk .c { text-align: right; color: var(--arcade-muted); font-size: 12px; }
+.cf-rk .c.live { color: var(--arcade-live); font-weight: 700; }
+.cf-rk .t { text-align: right; font: 400 13px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); }
+
+/* ---- live list ---- */
+.cf-lv { border-top: 1.5px solid var(--arcade-line); }
+.cf-lv:first-child { border-top: 0; }
+.cf-lv.you { background: color-mix(in srgb, var(--arcade-volt) 35%, var(--arcade-page)); }
+.cf-lv-row { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 12px; }
+.cf-lv-row .n { font: 400 14px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); }
+.cf-lv-row .h { min-width: 0; }
+.cf-lv-row .h b { font-weight: 800; }
+.cf-lv-row .h small { display: block; font-size: 12px; color: var(--arcade-muted); }
+.cf-lv-row .p { font: 400 16px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); }
+.cf-lv details > summary { list-style: none; }
+.cf-lv details > summary::-webkit-details-marker { display: none; }
+.cf-lu { font: 400 10px/1 var(--font-rubik-mono), ui-monospace, monospace; border: 1.5px solid var(--arcade-primary); color: var(--arcade-primary); border-radius: 8px; padding: 6px 8px; cursor: pointer; background: var(--arcade-page); }
+.cf-lv details[open] .cf-lu { background: var(--arcade-volt); }
+.cf-lv-five { padding: 0 12px 12px; }
+.cf-lv-five .cf-slot { padding: 8px 4px; min-height: 0; grid-template-columns: 46px minmax(0, 1fr) auto; }
+.cf-lv-five .cf-pos { padding: 6px 0; font-size: 10px; }
+.cf-hidden { color: var(--arcade-muted); font-weight: 700; }
+
+/* ---- how it works ---- */
+.cf-rules { margin: 0; padding: 4px 16px 4px 36px; }
+.cf-rules li { padding: 8px 0; font-size: 14px; line-height: 1.4; border-top: 1.5px solid var(--arcade-line); }
+.cf-rules li:first-child { border-top: 0; }
+.cf-score { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.cf-score div { padding: 10px 14px; border-top: 1.5px solid var(--arcade-line); font-size: 14px; }
+.cf-score div:nth-child(-n+2) { border-top: 0; }
+.cf-score .v { font: 400 13px/1.4 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); text-align: right; }
+
+/* ---- table (last five) ---- */
+.cf-tbl { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+.cf-tbl th { font: 400 9px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-muted); text-align: left; padding: 10px 12px; background: var(--arcade-surface); }
+.cf-tbl td { padding: 10px 12px; border-top: 1.5px solid var(--arcade-line); vertical-align: top; overflow-wrap: anywhere; }
+.cf-tbl .r { text-align: right; width: 64px; white-space: nowrap; overflow-wrap: normal; }
+.cf-tbl .o { width: 70px; font-weight: 700; }

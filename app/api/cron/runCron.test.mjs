@@ -80,7 +80,7 @@ test('run-open FIRES FROM THE JOB THAT OPENS THE ROUND, not from a clock', () =>
   const s = src('app/api/cron/run-settle/route.js');
   // One job, both halves: the thing that notices a round is decided is the
   // only thing that knows when the next one's morning is.
-  assert.match(s, /settleDueRun\(\)/);
+  assert.match(s, /settleDueRun\(\{ sport, now \}\)/);   // per sport (lib/run/sports.js)
   assert.match(s, /ensureRunRounds\(/);
   assert.match(s, /notifyEvent\(`run-open:\$\{o\.id\}`/);
   // Only on rounds THIS firing created - not on every round that exists.

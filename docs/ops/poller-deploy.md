@@ -10,6 +10,7 @@ Three systemd **user** units on the droplet run Sportsvyn code against PROD:
 | `sportsvyn-live-poller.service` | long-running loop (30 s) | enabled at boot; restarted by a deploy |
 | `sportsvyn-daily-tick.service` | oneshot | `sportsvyn-daily-tick.timer`, every 5 min |
 | `sportsvyn-mlb-advance@.service` | oneshot | `sportsvyn-mlb-advance.timer` (10:00Z, `@timer`) and the poller's day-over kick (`@event`, lib/mlb/advanceKick.js) |
+| `sportsvyn-cfb-advance@.service` | oneshot | `sportsvyn-cfb-advance.timer` (13:00Z, `@timer`; enable for the CFP weeks only) and the poller's stage-over kick (`@event`, lib/football/advanceKick.js). Journal: `journalctl --user -u 'sportsvyn-cfb-advance@*' -o cat \| grep '\[cfb-advance\]'` |
 
 All three run from **`~/deploy/sportsvyn/current`**, never from the working
 checkout `~/projects/sportsvyn` (which has 155 worktrees around it and is
@@ -34,6 +35,7 @@ byte** (no sed step any more):
 - `services/live-poller/systemd/sportsvyn-live-poller.service`
 - `services/daily-tick/systemd/sportsvyn-daily-tick.service` + `.timer`
 - `services/mlb-advance/systemd/sportsvyn-mlb-advance@.service` + `.timer`
+- `services/cfb-advance/systemd/sportsvyn-cfb-advance@.service` + `.timer`
 
 `services/deployUnits.test.mjs` pins the deploy path, the env file and the memory
 caps in every one of them.

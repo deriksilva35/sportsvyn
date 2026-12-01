@@ -34,6 +34,7 @@ import { maybeAlert } from '@/lib/pollers/alerts';
 import { settleDueRun } from '@/lib/run/settle';
 import { ensureRunRounds } from '@/lib/run/create';
 import { roundSettleAlerts } from '@/lib/run/alerts';
+import { RUN_SPORTS, seasonNowFor } from '@/lib/run/sports';
 import { pushEnabled } from '@/lib/push/apns';
 import { notifyEvent, notifyPersonalized } from '@/lib/push/notify';
 
@@ -42,8 +43,8 @@ export const maxDuration = 300;
 
 export const SOURCE = 'run-settle';
 
-/** The season the postseason belongs to. */
-const seasonNow = (now = new Date()) => new Date(now).getUTCFullYear();
+// THE SEASON IS PER SPORT (lib/run/sports.js seasonNowFor): the CFP's January
+// games belong to the autumn's season, and a UTC year would ask for the next.
 
 export async function GET(request) {
   if (!cronAuthorized(request)) return new Response('Unauthorized', { status: 401 });
@@ -52,11 +53,19 @@ export async function GET(request) {
     source: SOURCE,
     kind: 'settle',
     run: async () => {
-      const settled = await settleDueRun();
-      // OPENED AFTER THE SETTLE, IN THE SAME FIRING. A round can only be
-      // opened once the one before it is decided, which the settle above has
-      // just established - so this is the earliest honest moment for it.
-      const opened = await ensureRunRounds(seasonNow());
+      // EVERY SPORT IN THE REGISTRY, each settled then opened in turn.
+      const now = new Date();
+      const settled = { due: 0, results: [] };
+      const opened = [];
+      for (const sport of RUN_SPORTS) {
+        const s = await settleDueRun({ sport, now });
+        settled.due += s.due;
+        settled.results.push(...s.results);
+        // OPENED AFTER THE SETTLE, IN THE SAME FIRING. A round can only be
+        // opened once the one before it is decided, which the settle above has
+        // just established - so this is the earliest honest moment for it.
+        opened.push(...await ensureRunRounds(seasonNowFor(sport, now), { sport, now }));
+      }
       return { ...settled, opened };
     },
   }));
