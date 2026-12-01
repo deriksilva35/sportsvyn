@@ -50,30 +50,36 @@ export default function CfpPicker({
         Playing only
       </label>
 
+      {shown.length ? <p className="cf-note cf-hint" data-hint="1">Tap a name for his season and last 5</p> : null}
       <div className="cf-card">
         {shown.length ? shown.map((r) => {
           const gone = r.mine || r.usedIn != null || !r.canAdd;
           return (
             <div key={r.playerId} className={`cf-prow${gone ? ' gone' : ''}`} data-player={r.playerId}
               data-reason={r.reason ?? ''} data-tag={r.tag ?? ''}>
-              <div className="cf-who">
-                <Link className="nm" href={`${base}/player/${r.playerId}${slot ? `?slot=${slot}` : ''}`}>
-                  {r.short}
-                  {r.badge ? <span className={`cf-badge ${r.badge.status}`} data-status={r.badge.status}>{r.badge.label}</span> : null}
-                </Link>
-                <div className="cf-meta">
-                  <i>{r.team}</i>
-                  {r.position ? <span>{r.position}</span> : null}
-                  {r.gameLine ? <span data-game="1">{r.gameLine}</span> : r.kickoff ? <span>{r.kickoff}</span> : null}
-                  <span>{r.ppg != null ? `${r.ppg} PPR avg` : '– PPR avg'}</span>
+              {/* THE WHOLE ROW BODY IS ONE LINK to his card; ADD stays its sibling (no interactive inside a link). */}
+              <Link className="cf-rowlink" href={`${base}/player/${r.playerId}${slot ? `?slot=${slot}` : ''}`}>
+                <div className="cf-who">
+                  <b className="nm">
+                    {r.short}
+                    {r.badge ? <span className={`cf-badge ${r.badge.status}`} data-status={r.badge.status}>{r.badge.label}</span> : null}
+                  </b>
+                  <div className="cf-meta">
+                    <i>{r.team}</i>
+                    {r.position ? <span>{r.position}</span> : null}
+                    {r.gameLine ? <span data-game="1">{r.gameLine}</span> : r.kickoff ? <span>{r.kickoff}</span> : null}
+                    <span>{r.ppg != null ? `${r.ppg} PPR avg` : '– PPR avg'}</span>
+                  </div>
+                  {r.note && !r.warning ? <small data-status-note="1">{r.note}</small> : null}
+                  {r.warning ? <p className="cf-warn">{r.warning}</p> : null}
+                  {r.availLine ? <p className="cf-warn" data-avail="1">{r.availLine}</p> : null}
+                  {r.tag ? <span className="cf-tag">{r.tag}</span> : null}
+                  {!r.tag && r.reasonLine ? <p className="cf-err">{r.reasonLine}</p> : null}
                 </div>
-                {r.badge?.note && !r.warning ? <small>{r.badge.note}</small> : null}
-                {r.warning ? <p className="cf-warn">{r.warning}</p> : null}
-                {r.tag ? <span className="cf-tag">{r.tag}</span> : null}
-                {!r.tag && r.reasonLine ? <p className="cf-err">{r.reasonLine}</p> : null}
-              </div>
+                <span className="cf-chev" aria-hidden="true">&#8250;</span>
+              </Link>
               {canEnter ? (
-                <CfpAddButton contestId={contestId} slot={r.slot} disabled={!r.canAdd} after={base}
+                <CfpAddButton contestId={contestId} slot={r.slot} after={base} disabled={!r.canAdd}
                   player={{ playerId: r.playerId, teamId: r.teamId, kind: r.kind, position: r.position, name: r.short, team: r.team }} />
               ) : null}
             </div>
