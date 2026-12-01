@@ -14,7 +14,7 @@ import { CfpAddButton } from './CfpButtons.js';
  * @param card  playerCardFor(): { tiles: [{ label, value }], last5: [{ opponent, points, line }] } | null
  * @param statusAt  the status row's updated time, already in the page's zone
  */
-export default function CfpPlayerCard({ row, card = null, statusAt = null, contestId = null, canEnter = false }) {
+export default function CfpPlayerCard({ row, card = null, statusAt = null, contestId = null, canEnter = false, base = '/run/cfp' }) {
   const tiles = card?.tiles ?? card?.season ?? [];
   const games = (card?.last5 ?? card?.games ?? []).slice(0, 5);
   const status = row.badge ? row.badge.label : 'Active';
@@ -62,7 +62,7 @@ export default function CfpPlayerCard({ row, card = null, statusAt = null, conte
 
       {canEnter ? (
         <p className="cf-note">
-          <CfpAddButton wide contestId={contestId} slot={row.slot} disabled={!row.canAdd}
+          <CfpAddButton wide contestId={contestId} slot={row.slot} disabled={!row.canAdd} after={base}
             label={row.slot ? `ADD AS ${String(row.slotLabel ?? row.slot).toUpperCase()}` : 'ADD'}
             player={{ playerId: row.playerId, teamId: row.teamId, kind: row.kind, position: row.position, name: row.short, team: row.team }} />
         </p>

@@ -14,6 +14,7 @@ import { myLeagues } from '@/lib/leagues/core';
 import { cfpStripFor, burnedList } from '@/lib/run/cfp';
 import { fiveSlots, cfpShort, CFP_SPORT } from '@/lib/run/cfpView';
 import { runSport, seasonNowFor } from '@/lib/run/sports';
+import { screenOf } from '@/lib/run/footballScreens';
 import CfpHead from '@/components/run/cfp/CfpHead';
 import CfpFive from '@/components/run/cfp/CfpFive';
 import { cfpGate } from './gate';
@@ -22,38 +23,41 @@ import './cfp.css';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'The Run · CFP - Sportsvyn' };
 
-export default async function CfpFivePage() {
-  const g = await cfpGate('/run/cfp');
+// `sport` is how /run/nfl renders these same screens (app/run/nfl/*); Next passes
+// only { params, searchParams }, so the CFP route is the default.
+export default async function CfpFivePage({ sport = CFP_SPORT } = {}) {
+  const sc = screenOf(sport);
+  const g = await cfpGate(sc.base, { sport });
   const now = new Date();
   const contest = g.contest;
   const [view, strip, burned, leagues] = await Promise.all([
     contest ? runView(g.uid, contest, { now }).catch(() => null) : null,
-    cfpStripFor(contest, { season: g.season ?? seasonNowFor(CFP_SPORT, now), tz: g.tz ?? undefined }).catch(() => []),
+    cfpStripFor(contest, { season: g.season ?? seasonNowFor(sport, now), tz: g.tz ?? undefined, sport }).catch(() => []),
     burnedList(g.uid, contest, { now }).catch(() => []),
     g.uid == null ? [] : myLeagues(g.uid).catch(() => []),
   ]);
-  const spec = runSport(CFP_SPORT);
+  const spec = runSport(sport);
   const slots = fiveSlots(view);
   const roundLabel = view?.contest?.round ? spec.roundLabel[view.contest.round] : null;
   const canEnter = g.access.enter && view?.phase === 'open';
   const boards = [
-    { key: 'sportsvyn', name: 'Sportsvyn', href: '/run/cfp/board' },
-    ...leagues.map((l) => ({ key: `league-${l.id}`, name: l.name, href: `/run/cfp/board?league=${l.id}` })),
+    { key: 'sportsvyn', name: 'Sportsvyn', href: `${sc.base}/board` },
+    ...leagues.map((l) => ({ key: `league-${l.id}`, name: l.name, href: `${sc.base}/board?league=${l.id}` })),
   ];
 
   return (
-    <div className="cfp" data-mode={g.access.mode}>
+    <div className="cfp" data-mode={g.access.mode} data-sport={sport}>
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
-        <CfpHead tab="five" title="Your five" preview={g.preview}
-          sub={view ? `${roundLabel ?? 'This round'} · QB, RB, WR, WR, FLEX` : 'Opens with the first round of the College Football Playoff.'} />
+        <CfpHead tab="five" title="Your five" preview={g.preview} sport={sport}
+          sub={view ? `${roundLabel ?? 'This round'} · QB, RB, WR, WR, FLEX` : sc.opens} />
         {view ? (
-          <CfpFive contestId={view.contest.id} roundLabel={roundLabel} slots={slots} strip={strip}
-            burned={burned.map((b) => ({ ...b, short: cfpShort(b.round) }))} boards={boards}
+          <CfpFive contestId={view.contest.id} roundLabel={roundLabel} slots={slots} strip={strip} base={sc.base}
+            burned={burned.map((b) => ({ ...b, short: cfpShort(b.round, sport) }))} boards={boards}
             canEnter={canEnter} signedIn={g.uid != null} signinHref={g.signinHref}
             phase={view.phase} total={view.total} />
         ) : (
-          <CfpFive strip={strip} slots={slots} boards={boards} canEnter={false}
+          <CfpFive strip={strip} slots={slots} boards={boards} canEnter={false} base={sc.base}
             signedIn={g.uid != null} signinHref={g.signinHref} />
         )}
       </div>

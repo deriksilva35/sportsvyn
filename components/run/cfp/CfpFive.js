@@ -17,6 +17,7 @@ import { CfpClearButton } from './CfpButtons.js';
 export default function CfpFive({
   contestId = null, roundLabel = null, slots = [], strip = [], burned = [], boards = [],
   canEnter = false, signedIn = false, signinHref = '/signin', phase = 'open', total = null,
+  base = '/run/cfp',
 }) {
   const filled = slots.filter((s) => s.playerId != null).length;
   return (
@@ -38,7 +39,7 @@ export default function CfpFive({
             ) : (
               <div className="cf-who">
                 {canEnter && !s.locked
-                  ? <Link className="cf-add" href={`/run/cfp/pick?slot=${s.slot}`}>{s.add}</Link>
+                  ? <Link className="cf-add" href={`${base}/pick?slot=${s.slot}`}>{s.add}</Link>
                   : <b className="cf-hidden">{signedIn ? s.add.replace(/^\+ /, '') : 'Empty'}</b>}
               </div>
             )}
@@ -46,7 +47,7 @@ export default function CfpFive({
               {s.points != null && phase !== 'open' ? <span className="cf-pts">{s.points}</span> : null}
               {s.playerId != null && canEnter && !s.locked ? (
                 <>
-                  <Link className="cf-x" href={`/run/cfp/pick?slot=${s.slot}`}>Swap</Link>
+                  <Link className="cf-x" href={`${base}/pick?slot=${s.slot}`}>Swap</Link>
                   <CfpClearButton contestId={contestId} slot={s.slot} />
                 </>
               ) : s.locked ? <span className="cf-lock">LOCKED</span> : null}

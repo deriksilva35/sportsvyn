@@ -150,14 +150,17 @@ export async function GET(request) {
   // THE RUN'S ROUND LOCKS FOLLOW THE KICKOFFS JUST WRITTEN (lib/run/relock.js). CrewOS schedules the
   // cfp-status runs off contests.locks_at, and board-state reads it too. Only after a CFB sync that ran;
   // a failure is logged and reported in the response, and never fails the games sync above.
-  if (decisions.some((d) => d.source === 'cfb-games' && d.ok)) {
+  // The NFL playoffs' Run rounds follow the NFL sync the same way (run-nfl-1): same function,
+  // sport 'nfl', after an 'nfl-games' sync that ran.
+  for (const [sport, source] of [['cfb', 'cfb-games'], ['nfl', 'nfl-games']]) {
+    if (!decisions.some((d) => d.source === source && d.ok)) continue;
     try {
-      const relocked = await relockRunRounds({ sport: 'cfb', now: new Date() });
-      if (relocked.length) console.log('[run-relock]', JSON.stringify(relocked));
-      decisions.push({ source: 'cfb-run-relock', ok: true, relocked });
+      const relocked = await relockRunRounds({ sport, now: new Date() });
+      if (relocked.length) console.log('[run-relock]', sport, JSON.stringify(relocked));
+      decisions.push({ source: `${sport}-run-relock`, ok: true, relocked });
     } catch (e) {
-      console.error('[run-relock] failed', e);
-      decisions.push({ source: 'cfb-run-relock', ok: false, error: String(e?.message ?? e) });
+      console.error('[run-relock] failed', sport, e);
+      decisions.push({ source: `${sport}-run-relock`, ok: false, error: String(e?.message ?? e) });
     }
   }
   return Response.json({ season, decisions });
