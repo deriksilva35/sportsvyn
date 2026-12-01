@@ -17,21 +17,26 @@ export function CfpAddButton({ contestId, slot, player, disabled = false, label 
   const router = useRouter();
   const [err, setErr] = useState(null);
   const [busy, start] = useTransition();
+  const [saved, setSaved] = useState(false);
+  // A SAVED PICK GOES STRAIGHT BACK TO THE ROSTER (no extra tap): the action has already invalidated
+  // the roster's cached render (revalidatePath), so one push lands on the page with the new player
+  // in his slot. No router.refresh() after it - that re-fetched the pick list and raced the push.
+  // A refusal stays on this list and prints the server's sentence; the button is live again.
   const add = () => {
-    if (disabled || busy) return;
+    if (disabled || busy || saved) return;
     setErr(null);
     start(async () => {
       let r;
       try { r = await saveCfpPickAction(contestId, slot, player); } catch { r = { ok: false, line: UNREACHABLE }; }
       if (!r?.ok) { setErr(r?.line ?? DID_NOT_SAVE); return; }
+      setSaved(true);
       router.push(after);
-      router.refresh();
     });
   };
   return (
     <span className="cf-addwrap">
-      <button type="button" className={`cf-btn${wide ? ' wide' : ''}`} onClick={add} disabled={disabled || busy}
-        data-add={player?.playerId} data-slot={slot ?? ''}>{busy ? '…' : label}</button>
+      <button type="button" className={`cf-btn${wide ? ' wide' : ''}`} onClick={add} disabled={disabled || busy || saved}
+        data-add={player?.playerId} data-slot={slot ?? ''}>{saved ? 'ADDED' : busy ? 'ADDING' : label}</button>
       {err ? <span className="cf-err" role="alert">{err}</span> : null}
     </span>
   );

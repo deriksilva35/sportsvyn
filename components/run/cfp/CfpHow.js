@@ -1,4 +1,4 @@
-// components/run/cfp/CfpHow.js - screen 6, How it works: the five rules and
+// components/run/cfp/CfpHow.js - screen 6, How it works: the rules and
 // the scoring card. PURE, and it types no number: the rules are worded off
 // the sport registry and the card is lib/fantasy/scoring.js's Weekly PPR table
 // (lib/run/cfpView.js cfpRules / scoringCard), so a retune of the Weekly

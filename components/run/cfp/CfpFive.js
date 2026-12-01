@@ -1,6 +1,6 @@
-// components/run/cfp/CfpFive.js - screen 1, "Your five": the round strip, the
-// five slot rows (an empty one reads "+ Add a WR"), the burned note and the
-// boards this one five counts on. A server component; the only client parts
+// components/run/cfp/CfpFive.js - screen 1, "Your six": the round strip, the
+// six slot rows (an empty one reads "+ Add a WR"), the burned note and the
+// boards this one six counts on. A server component; the only client parts
 // are the remove buttons.
 
 import Link from 'next/link';
@@ -23,7 +23,7 @@ export default function CfpFive({
     <>
       <RoundStrip strip={strip} />
       <div className="cf-sec">
-        <h2>{roundLabel ?? 'Your five'}</h2>
+        <h2>{roundLabel ?? 'Your six'}</h2>
         <small>{phase === 'open' ? `${filled} of ${slots.length} set` : total != null ? `${total} pts` : null}</small>
       </div>
       <div className="cf-card" data-five="1">
@@ -57,7 +57,7 @@ export default function CfpFive({
         ))}
       </div>
       {!signedIn ? (
-        <p className="cf-note"><Link className="cf-btn wide" href={signinHref}>Sign in to set your five</Link></p>
+        <p className="cf-note"><Link className="cf-btn wide" href={signinHref}>Sign in to set your six</Link></p>
       ) : null}
 
       <p className="cf-note" data-burned={burned.length}>

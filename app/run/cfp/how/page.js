@@ -1,5 +1,5 @@
 /**
- * /run/cfp/how - screen 6, How it works: the five rules and the scoring card,
+ * /run/cfp/how - screen 6, How it works: the rules and the scoring card,
  * both generated (lib/run/cfpView.js cfpRules / scoringCard - the card is the
  * Weekly's PPR table in lib/fantasy/scoring.js, never retyped).
  */
@@ -20,7 +20,7 @@ export default async function CfpHowPage() {
     <div className="cfp">
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
-        <CfpHead tab="how" title="How it works" preview={g.preview} sub="Five players a round, through the whole playoff." />
+        <CfpHead tab="how" title="How it works" preview={g.preview} sub="Six players a round, through the whole playoff." />
         <CfpHow />
       </div>
       <SiteFooter />

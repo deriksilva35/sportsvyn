@@ -1,10 +1,10 @@
 /**
- * /run/cfp - The Run · CFP, screen 1: your five.
+ * /run/cfp - The Run · CFP, screen 1: your six.
  *
  * GATED (app/run/cfp/gate.js): RUN_CFP=on opens it to everyone; otherwise the
  * admin account, or a house persona on a preview round, and a 404 for anyone
  * else. NEVER A 404 FOR "NO ROUND YET" once let in: the strip and the empty
- * five say when it opens.
+ * six say when it opens.
  */
 
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
@@ -45,8 +45,8 @@ export default async function CfpFivePage() {
     <div className="cfp" data-mode={g.access.mode}>
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
-        <CfpHead tab="five" title="Your five" preview={g.preview}
-          sub={view ? `${roundLabel ?? 'This round'} · QB, RB, WR, WR, FLEX` : 'Opens with the first round of the College Football Playoff.'} />
+        <CfpHead tab="five" title="Your six" preview={g.preview}
+          sub={view ? `${roundLabel ?? 'This round'} · ${spec.slots.map((s) => spec.slotLabel[s]).join(', ')}` : 'Opens with the first round of the College Football Playoff.'} />
         {view ? (
           <CfpFive contestId={view.contest.id} roundLabel={roundLabel} slots={slots} strip={strip}
             burned={burned.map((b) => ({ ...b, short: cfpShort(b.round) }))} boards={boards}

@@ -3,7 +3,7 @@
  *
  * SPORTSVYN IS EVERYONE: every entry is on it automatically. A league chip is
  * the same standing filtered to that league's members - THE SAME SPINE AS THE
- * MLB RUN (lib/leagues/core, runLive with memberIds): one five a round, scored
+ * MLB RUN (lib/leagues/core, runLive with memberIds): one six a round, scored
  * in every league. House personas are tagged and never count for prizes.
  * A PREVIEW round is its own board (runBoard's preview scope) and says so; it
  * never adds to the real totals.
@@ -46,7 +46,7 @@ export default async function CfpBoardPage({ searchParams }) {
     <div className="cfp">
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
-        <CfpHead tab="board" title="Board" preview={g.preview} sub="One five a round, on every board you are on." />
+        <CfpHead tab="board" title="Board" preview={g.preview} sub="One six a round, on every board you are on." />
         {live.liveContestId != null ? <LiveRefresh everyMs={60_000} /> : null}
         <CfpBoard rows={live.rows} columns={columns} leagues={leagues} picked={picked} viewerId={g.uid}
           roundsLeft={roundsLeft} preview={g.preview} liveRound={live.liveRound} />

@@ -4,7 +4,7 @@
 import Link from 'next/link';
 
 export const CFP_TABS = Object.freeze([
-  { key: 'five', label: 'Your five', href: '/run/cfp' },
+  { key: 'five', label: 'Your six', href: '/run/cfp' },
   { key: 'live', label: 'Live', href: '/run/cfp/live' },
   { key: 'board', label: 'Board', href: '/run/cfp/board' },
   { key: 'how', label: 'How it works', href: '/run/cfp/how' },
