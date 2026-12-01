@@ -34,7 +34,7 @@ start_gates:
   data_keeper: 02:00 PT; $0.30/run; 30/month; $10/month; 15 min/run; 1/day
   fixer: subscription ($0); 25 min/session; 3/day
 soul_refs:
-  watcher: 5bce9697  # v1.5.9, installed + registered Nov 11 2026
+  watcher: 3f0bddb2  # v1.5.12, installed by CrewOS Dec 1 2026 23:05Z (card 0127)
   data_keeper: 5bce9697  # v1.5.2, installed + registered Nov 11 2026
   fixer: 263995f7
 db_role: crew_reader (SELECT on crew_stats views only)
