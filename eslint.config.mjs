@@ -1,5 +1,6 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
+import { SWALLOWED_CATCH, SWALLOWED_CATCH_FILES, SWALLOWED_CATCH_IGNORES } from "./lib/lint/swallowedCatch.mjs";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -17,6 +18,14 @@ const eslintConfig = defineConfig([
   {
     files: ['app/**/*.js', 'components/**/*.js', 'lib/**/*.js', 'scripts/**/*.mjs'],
     rules: { 'no-undef': 'error' },
+  },
+  // SWALLOWED ERRORS (tue-guard). .catch(() => null / [] / {}) and empty catch blocks.
+  // `warn` here so an edit shows them; the CI gate is lib/lint/swallowedCatch.test.mjs, which
+  // fails on any site beyond swallowedCatch.baseline.json (448 on 1 Dec 2026, only goes down).
+  {
+    files: [...SWALLOWED_CATCH_FILES],
+    ignores: [...SWALLOWED_CATCH_IGNORES],
+    rules: { 'no-restricted-syntax': ['warn', ...SWALLOWED_CATCH] },
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([
