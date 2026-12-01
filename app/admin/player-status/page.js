@@ -1,5 +1,6 @@
 /**
- * /admin/player-status - set a college player's availability for The Run (CFP).
+ * /admin/player-status - set a player's availability for The Run (CFP: college,
+ * ?sport=cfb, the default; NFL playoffs: ?sport=nfl).
  * Gated by proxy.js Basic Auth on /admin/*, and the action calls requireAdmin()
  * first as well (an action can be POSTed to a non-admin path).
  * Statuses: active / Q / OUT / OPTED OUT. OUT and OPTED OUT cannot be added to a
@@ -9,18 +10,19 @@ import { revalidatePath } from 'next/cache';
 import { sql } from '@/lib/db';
 import { requireAdmin } from '@/lib/admin/requireAdmin';
 import { STATUSES, STATUS_LABEL } from '@/lib/run/status';
-import { applyPlayerStatus } from '@/lib/run/statusApply';
+import { applyPlayerStatus, STATUS_SPORTS } from '@/lib/run/statusApply';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Player status - admin', robots: { index: false, follow: false } };
 
-const SPORT = 'cfb';
+const sportOf = (v) => (STATUS_SPORTS.includes(String(v)) ? String(v) : 'cfb');
 
 async function setStatusAction(formData) {
   'use server';
   await requireAdmin();
+  const sport = sportOf(formData.get('sport'));
   await applyPlayerStatus({
-    sport: SPORT,
+    sport,
     playerId: formData.get('player_id'),
     status: String(formData.get('status') ?? ''),
     note: formData.get('note'),
@@ -30,13 +32,15 @@ async function setStatusAction(formData) {
 }
 
 export default async function PlayerStatusPage({ searchParams }) {
-  const q = String(((await searchParams) ?? {}).q ?? '').trim().slice(0, 80);
+  const sp = (await searchParams) ?? {};
+  const q = String(sp.q ?? '').trim().slice(0, 80);
+  const SPORT = sportOf(sp.sport);
   const like = `%${q}%`;
   const rows = q.length >= 2 ? await sql`
     SELECT p.id, p.full_name, p."position", t.name AS team, ps.status, ps.note
       FROM players p
       JOIN teams t ON t.id = p.current_team_id
-      JOIN leagues l ON l.id = t.league_id AND l.slug = 'cfb'
+      JOIN leagues l ON l.id = t.league_id AND l.slug = ${SPORT}
       LEFT JOIN player_status ps ON ps.player_id = p.id AND ps.sport = ${SPORT}
      WHERE p.full_name ILIKE ${like} OR t.name ILIKE ${like}
      ORDER BY p.full_name LIMIT 25` : [];
@@ -46,13 +50,20 @@ export default async function PlayerStatusPage({ searchParams }) {
      WHERE ps.sport = ${SPORT} AND ps.status <> 'active' ORDER BY ps.updated_at DESC LIMIT 100`;
   return (
     <main style={{ padding: 16, fontFamily: 'system-ui, sans-serif' }}>
-      <h1 style={{ fontSize: 20 }}>Player status - CFB</h1>
+      <h1 style={{ fontSize: 20 }}>Player status - {SPORT.toUpperCase()}</h1>
+      <p data-sports>
+        {STATUS_SPORTS.map((s) => (
+          <a key={s} href={`?sport=${s}`} style={{ marginRight: 12, fontWeight: s === SPORT ? 700 : 400 }}>{s.toUpperCase()}</a>
+        ))}
+      </p>
       <form method="get">
+        <input type="hidden" name="sport" value={SPORT} />
         <input name="q" defaultValue={q} placeholder="player or team" /> <button type="submit">Search</button>
       </form>
       {rows.map((r) => (
         <form key={r.id} action={setStatusAction} data-player={r.id} style={{ margin: '6px 0' }}>
           <input type="hidden" name="player_id" value={r.id} />
+          <input type="hidden" name="sport" value={SPORT} />
           <b>{r.full_name}</b> {r.position} - {r.team}{' '}
           <select name="status" defaultValue={r.status ?? 'active'}>
             {STATUSES.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}

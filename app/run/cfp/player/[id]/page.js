@@ -15,6 +15,7 @@ import { roundMatches, roundGames } from '@/lib/run/pool';
 import { cfpPlayerCard } from '@/lib/run/cfp';
 import { pickRows, lineupOfView, CFP_SPORT } from '@/lib/run/cfpView';
 import { runSport } from '@/lib/run/sports';
+import { screenOf } from '@/lib/run/footballScreens';
 import { dateTimeLabel } from '@/lib/time/display';
 import CfpHead from '@/components/run/cfp/CfpHead';
 import CfpPlayerCard from '@/components/run/cfp/CfpPlayerCard';
@@ -24,12 +25,13 @@ import '../../cfp.css';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Player · The Run · CFP - Sportsvyn' };
 
-export default async function CfpPlayerPage({ params, searchParams }) {
+export default async function CfpPlayerPage({ params, searchParams, sport = CFP_SPORT }) {
   const { id } = await params;
   const q = (await searchParams) ?? {};
-  const spec = runSport(CFP_SPORT);
+  const sc = screenOf(sport);
+  const spec = runSport(sport);
   const slot = spec.slots.includes(String(q.slot)) ? String(q.slot) : null;
-  const g = await cfpGate(`/run/cfp/player/${encodeURIComponent(String(id))}`);
+  const g = await cfpGate(`${sc.base}/player/${encodeURIComponent(String(id))}`, { sport });
   const now = new Date();
   const contest = g.contest;
   if (!contest) notFound();
@@ -37,22 +39,22 @@ export default async function CfpPlayerPage({ params, searchParams }) {
   const [view, matchRows, { card, statusAt }] = await Promise.all([
     runView(g.uid, contest, { now }).catch(() => null),
     roundMatches(contest).catch(() => []),
-    cfpPlayerCard(String(id), contest.season_year).catch(() => ({ card: null, statusAt: null })),
+    cfpPlayerCard(String(id), contest.season_year, sport).catch(() => ({ card: null, statusAt: null })),
   ]);
   const rows = view ? pickRows(view.pool, {
-    slot, lineup: lineupOfView(view), used: view.used, clubs: view.clubs, games: roundGames(matchRows), now,
+    slot, lineup: lineupOfView(view), used: view.used, clubs: view.clubs, games: roundGames(matchRows), now, sport,
     kickoffLabel: (iso) => dateTimeLabel(iso, { tz, generic: true }),
   }) : [];
   const row = rows.find((r) => r.playerId === String(id));
   if (!row) notFound();
 
   return (
-    <div className="cfp">
+    <div className="cfp" data-sport={sport}>
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
-        <CfpHead tab="five" title={row.name} preview={g.preview} sub={[row.team, row.position].filter(Boolean).join(' · ')} />
-        <p className="cf-note"><Link href={`/run/cfp/pick${slot ? `?slot=${slot}` : ''}`}>&#8249; Pick a player</Link></p>
-        <CfpPlayerCard row={{ ...row, slotLabel: row.slot ? spec.slotLabel[row.slot] : null }} card={card}
+        <CfpHead tab="five" title={row.name} preview={g.preview} sport={sport} sub={[row.team, row.position].filter(Boolean).join(' · ')} />
+        <p className="cf-note"><Link href={`${sc.base}/pick${slot ? `?slot=${slot}` : ''}`}>&#8249; Pick a player</Link></p>
+        <CfpPlayerCard base={sc.base} row={{ ...row, slotLabel: row.slot ? spec.slotLabel[row.slot] : null }} card={card}
           statusAt={statusAt ? dateTimeLabel(statusAt, { tz, generic: true }) : null}
           contestId={contest.id} canEnter={g.access.enter && view?.phase === 'open'} />
       </div>

@@ -35,6 +35,7 @@ import { settleDueRun } from '@/lib/run/settle';
 import { ensureRunRounds } from '@/lib/run/create';
 import { roundSettleAlerts } from '@/lib/run/alerts';
 import { RUN_SPORTS, seasonNowFor } from '@/lib/run/sports';
+import { isFootballSport, footballFlagOn } from '@/lib/run/footballScreens';
 import { pushEnabled } from '@/lib/push/apns';
 import { notifyEvent, notifyPersonalized } from '@/lib/push/notify';
 
@@ -94,8 +95,10 @@ export async function GET(request) {
         await notifyPersonalized(`run-settled:${r.contestId}`, recipients).catch(() => {});
       }
     }
-    // THE OPEN, in bulk: one sentence for everyone, once per round.
-    for (const o of (summary.opened ?? []).filter((x) => x.created)) {
+    // THE OPEN, in bulk: one sentence for everyone, once per round. NOT for a football
+    // round whose own flag is off (RUN_CFP / RUN_NFL): the door is closed to the public,
+    // so a push telling everyone it opened would point them at a 404.
+    for (const o of (summary.opened ?? []).filter((x) => x.created && (!isFootballSport(x.sport) || footballFlagOn(x.sport)))) {
       await notifyEvent(`run-open:${o.id}`, { params: { round: o.round } }).catch(() => {});
     }
   }

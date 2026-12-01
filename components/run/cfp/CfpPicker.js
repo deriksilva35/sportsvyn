@@ -16,7 +16,7 @@ import { CfpAddButton } from './CfpButtons.js';
 
 export default function CfpPicker({
   rows = [], contestId = null, slot = null, slotLabel = null, teams = [], days = [],
-  canEnter = false, signinHref = '/signin',
+  canEnter = false, signinHref = '/signin', base = '/run/cfp',
 }) {
   const [team, setTeam] = useState('all');
   const [day, setDay] = useState('all');
@@ -57,7 +57,7 @@ export default function CfpPicker({
             <div key={r.playerId} className={`cf-prow${gone ? ' gone' : ''}`} data-player={r.playerId}
               data-reason={r.reason ?? ''} data-tag={r.tag ?? ''}>
               <div className="cf-who">
-                <Link className="nm" href={`/run/cfp/player/${r.playerId}${slot ? `?slot=${slot}` : ''}`}>
+                <Link className="nm" href={`${base}/player/${r.playerId}${slot ? `?slot=${slot}` : ''}`}>
                   {r.short}
                   {r.badge ? <span className={`cf-badge ${r.badge.status}`} data-status={r.badge.status}>{r.badge.label}</span> : null}
                 </Link>
@@ -73,7 +73,7 @@ export default function CfpPicker({
                 {!r.tag && r.reasonLine ? <p className="cf-err">{r.reasonLine}</p> : null}
               </div>
               {canEnter ? (
-                <CfpAddButton contestId={contestId} slot={r.slot} disabled={!r.canAdd}
+                <CfpAddButton contestId={contestId} slot={r.slot} disabled={!r.canAdd} after={base}
                   player={{ playerId: r.playerId, teamId: r.teamId, kind: r.kind, position: r.position, name: r.short, team: r.team }} />
               ) : null}
             </div>

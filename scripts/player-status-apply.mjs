@@ -1,6 +1,6 @@
 // scripts/player-status-apply.mjs - apply ONE approved Watcher "cfp-status" deliverable.
 //
-//   node scripts/player-status-apply.mjs --target prod --sport cfb --player <players.id> \
+//   node scripts/player-status-apply.mjs --target prod --sport cfb|nfl --player <players.id> \
 //        --status OUT|Q|OPTED_OUT|ACTIVE --reason "..." --source <url>
 //
 // Calls lib/run/statusApply.js applyPlayerStatus - the SAME function the /admin/player-status
@@ -60,7 +60,7 @@ export function parseFlags(argv) {
 export function checkFlags(f) {
   for (const k of REQUIRED) if (!f[k] || !String(f[k]).trim()) return `missing --${k}`;
   if (!['dev', 'prod'].includes(f.target)) return '--target must be dev or prod';
-  if (f.sport !== 'cfb') return '--sport must be cfb';
+  if (!['cfb', 'nfl'].includes(f.sport)) return '--sport must be cfb or nfl';
   if (!/^\d+$/.test(f.player)) return '--player must be a players.id';
   if (!/^https?:\/\/\S+$/.test(f.source)) return '--source must be an http(s) url';
   return null;

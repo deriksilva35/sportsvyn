@@ -84,7 +84,10 @@ test('run-open FIRES FROM THE JOB THAT OPENS THE ROUND, not from a clock', () =>
   assert.match(s, /ensureRunRounds\(/);
   assert.match(s, /notifyEvent\(`run-open:\$\{o\.id\}`/);
   // Only on rounds THIS firing created - not on every round that exists.
-  assert.match(s, /\.filter\(\(x\) => x\.created\)/);
+  assert.match(s, /\.filter\(\(x\) => x\.created && /);
+  // ... and never the bulk open for a football round whose own flag (RUN_CFP / RUN_NFL) is off: the door
+  // is closed, so a push telling everyone it opened would point them at a 404.
+  assert.match(s, /!isFootballSport\(x\.sport\) \|\| footballFlagOn\(x\.sport\)/);
   // The settled result is per reader; the open is bulk.
   assert.match(s, /notifyPersonalized\(`run-settled:\$\{r\.contestId\}`/);
   assert.match(s, /\.filter\(\(x\) => x\.settled\)/);

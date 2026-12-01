@@ -13,7 +13,7 @@ import { systemdKick } from '../lib/mlb/advanceKick.js';
 import { ADVANCE_UNIT } from '../lib/mlb/advance.js';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SERVICES = ['live-poller', 'daily-tick', 'mlb-advance', 'cfb-advance'];
+const SERVICES = ['live-poller', 'daily-tick', 'mlb-advance', 'cfb-advance', 'nfl-advance'];
 // Walk, do not list: a new unit under services/*/systemd/ is covered the day it lands.
 const unitFiles = SERVICES.flatMap((s) => readdirSync(path.join(REPO, 'services', s, 'systemd'))
   .map((f) => path.join('services', s, 'systemd', f)));
@@ -34,7 +34,7 @@ test('the deploy script knows every unit file in the repo (and nothing that is n
   const sh = readFileSync(path.join(REPO, 'scripts/deploy-poller.sh'), 'utf8');
   const listed = [...sh.matchAll(/^\s+(services\/[^\s]+\/systemd\/[^\s]+)$/gm)].map((m) => m[1]).sort();
   assert.deepEqual(listed, [...unitFiles].sort());
-  assert.equal(serviceFiles.length, 4);
+  assert.equal(serviceFiles.length, 5);
 });
 
 for (const f of serviceFiles) {

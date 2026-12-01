@@ -13,6 +13,7 @@ import { runView } from '@/lib/run/entry';
 import { roundMatches, roundGames } from '@/lib/run/pool';
 import { pickRows, lineupOfView, addLabel, slotTakes, CFP_SPORT } from '@/lib/run/cfpView';
 import { runSport } from '@/lib/run/sports';
+import { screenOf } from '@/lib/run/footballScreens';
 import { dateTimeLabel, dateLabel } from '@/lib/time/display';
 import CfpHead from '@/components/run/cfp/CfpHead';
 import CfpPicker from '@/components/run/cfp/CfpPicker';
@@ -22,11 +23,12 @@ import '../cfp.css';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Pick a player · The Run · CFP - Sportsvyn' };
 
-export default async function CfpPickPage({ searchParams }) {
+export default async function CfpPickPage({ searchParams, sport = CFP_SPORT }) {
   const q = (await searchParams) ?? {};
-  const spec = runSport(CFP_SPORT);
+  const sc = screenOf(sport);
+  const spec = runSport(sport);
   const slot = spec.slots.includes(String(q.slot)) ? String(q.slot) : null;
-  const g = await cfpGate(`/run/cfp/pick${slot ? `?slot=${slot}` : ''}`);
+  const g = await cfpGate(`${sc.base}/pick${slot ? `?slot=${slot}` : ''}`, { sport });
   const now = new Date();
   const contest = g.contest;
   const [view, matchRows] = await Promise.all([
@@ -36,7 +38,7 @@ export default async function CfpPickPage({ searchParams }) {
   const games = roundGames(matchRows);
   const tz = g.tz ?? null;
   const rows = view ? pickRows(view.pool, {
-    slot, lineup: lineupOfView(view), used: view.used, clubs: view.clubs, games, now,
+    slot, lineup: lineupOfView(view), used: view.used, clubs: view.clubs, games, now, sport,
     kickoffLabel: (iso) => dateTimeLabel(iso, { tz, generic: true }),
   }) : [];
   const teams = (view?.clubs ?? []).filter((c) => !c.bye)
@@ -49,18 +51,18 @@ export default async function CfpPickPage({ searchParams }) {
   const sealed = slot ? (view?.slots ?? []).find((s) => s.slot === slot && s.playerId != null && s.locked) ?? null : null;
 
   return (
-    <div className="cfp">
+    <div className="cfp" data-sport={sport}>
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
-        <CfpHead tab="five" title={slot ? addLabel(slot).replace(/^\+ /, '') : 'Pick a player'} preview={g.preview}
+        <CfpHead tab="five" title={slot ? addLabel(slot).replace(/^\+ /, '') : 'Pick a player'} preview={g.preview} sport={sport}
           sub={slot ? `This slot takes ${slotTakes(slot)}.` : 'Every player still alive this round.'} />
-        <p className="cf-note"><Link href="/run/cfp">&#8249; Your six</Link></p>
+        <p className="cf-note"><Link href={sc.base}>&#8249; Your six</Link></p>
         {sealed ? (
           // A SEALED SLOT HAS NO PICKER: its player's team has kicked off, so
           // the engine refuses every swap into it (refuseReason 'game_started').
           <p className="cf-note" data-sealed={slot}>Your {label} is locked - {sealed.name ? `${sealed.name}'s` : 'his'} team has kicked off, so this slot can no longer change.</p>
         ) : view?.phase === 'open' || !view ? (
-          <CfpPicker rows={rows} contestId={view?.contest?.id ?? null} slot={slot} slotLabel={label}
+          <CfpPicker base={sc.base} rows={rows} contestId={view?.contest?.id ?? null} slot={slot} slotLabel={label}
             teams={teams} days={days} canEnter={g.access.enter && view?.phase === 'open'} signinHref={g.signinHref} />
         ) : (
           <p className="cf-note">Every team in this round has kicked off. Your six is locked - follow it on Live.</p>
