@@ -215,6 +215,15 @@ test('missing probe.token.expires -> status=warn reason=token_expiry_unknown, ex
   assert.match(last(r), SUMMARY);
 });
 
+test('an EMPTY or unparseable probe.token.expires (a failed backfill pipe) is token_expiry_unknown: warn, rc 0', async () => {
+  respond = () => ({ body: page(marker({ modules: 28 })) });
+  for (const expires of ['', 'unknown argument: --print-expiry', '2027-13-45']) {
+    const r = await run({ expires });
+    assert.equal(r.status, 0, `${JSON.stringify(expires)}: ${r.stdout}${r.stderr}`);
+    assert.equal(last(r), 'SUMMARY lobby-probe status=warn modules=28 hidden=0 reason=token_expiry_unknown token_expires=- days_left=- warn=expiry_unknown fingerprint=probe-token-expiry-unknown');
+  }
+});
+
 test('a lobby regression is still a regression near expiry (a warn never hides it)', async () => {
   respond = () => ({ body: ERROR_PAGE });
   const r = await run({ expires: dayIn(3) });

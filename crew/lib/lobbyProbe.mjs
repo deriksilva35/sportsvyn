@@ -156,6 +156,6 @@ export async function main({ argv, env, now = new Date() }) {
   if (tok.state === 'ok') return { lines: [], summary: { status: 'ok', ...base, reason: '-', ...tok.fields }, code: 0 };
   const line = tok.state === 'warn'
     ? `lobby: probe.token expires ${tok.fields.token_expires} (${tok.fields.days_left} days): re-mint it (crew/README.md, lobby-probe)`
-    : `lobby: ${EXPIRY_FILE} is missing: write it with scripts/crew-probe-account.mjs --print-expiry (crew/README.md)`;
+    : `lobby: ${EXPIRY_FILE} is missing, empty or not a date: write it with scripts/crew-probe-account.mjs --print-expiry (crew/README.md)`;
   return { lines: [line], summary: { status: 'warn', ...base, reason: tok.reason, ...tok.fields, ...tok.warnFields }, code: 0 };
 }
