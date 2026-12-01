@@ -1,0 +1,51 @@
+# sportsvyn-nfl-advance@.service - the NFL playoff bracket advance (run-nfl-1).
+#
+# ONE JOB, TWO TRIGGERS, the instance name says which:
+#   @timer   sportsvyn-nfl-advance.timer, 13:00Z daily (the safety net)
+#   @event   the live poller, five minutes after an NFL playoff stage's last game goes
+#            final (lib/football/nflAdvance.js kickNflIfStageDone, a transient systemd-run timer)
+#   @manual  by hand: systemctl --user start sportsvyn-nfl-advance@manual
+# systemd never runs one instance twice at once; the job's own lock
+# ($XDG_RUNTIME_DIR/sportsvyn-nfl-advance.lock) keeps the instances apart.
+#
+# INSTALL (user units, like the poller - no root on this box): installed and
+# kept current by scripts/deploy-poller.sh --install-units (docs/ops/poller-deploy.md);
+# the timer is enabled once, by hand:
+#   systemctl --user enable --now sportsvyn-nfl-advance.timer
+#
+# RUNS FROM THE DEPLOY FOLDER (sun-12 item 7), like the poller: the commit that
+# was deployed, not the working checkout. The @event kick (lib/football/nflAdvance.js)
+# only runs `systemctl --user start sportsvyn-nfl-advance@event.service`, so it
+# inherits this WorkingDirectory - there is no second path to keep in step.
+# systemd resolves `current` when each run starts: a deploy reaches the next run
+# with no restart. EnvironmentFile is the main tree's .env.local, for the reason
+# in sportsvyn-live-poller.service.
+#   journalctl --user -u 'sportsvyn-nfl-advance@*' -o cat | grep '\[nfl-advance\]'
+
+[Unit]
+Description=Sportsvyn NFL playoff bracket advance (%i)
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/deploy/sportsvyn/current
+EnvironmentFile=%h/projects/sportsvyn/.env.local
+ExecStart=%h/.nvm/versions/node/v22.23.1/bin/node --import ./services/_preload/prod-db.mjs services/nfl-advance/index.mjs --trigger %i
+TimeoutStartSec=15min
+# MEMORY CAP: the job spawns the postseason import as a child node process, and
+# the child is in this unit's cgroup, so the cap covers both. No run has logged a
+# memory peak yet; 1G is generous for two node processes and still a wall.
+MemoryHigh=768M
+MemoryMax=1G
+MemorySwapMax=256M
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sportsvyn-nfl-advance
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+# The lock lives in the user runtime dir, shared with a manual run.
+ReadWritePaths=%t

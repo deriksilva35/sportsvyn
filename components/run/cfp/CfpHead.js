@@ -2,25 +2,33 @@
 // PREVIEW pill on a preview round, the title, and the four tabs. PURE.
 
 import Link from 'next/link';
+import { screenOf } from '@/lib/run/footballScreens';
 
-export const CFP_TABS = Object.freeze([
-  { key: 'five', label: 'Your six', href: '/run/cfp' },
-  { key: 'live', label: 'Live', href: '/run/cfp/live' },
-  { key: 'board', label: 'Board', href: '/run/cfp/board' },
-  { key: 'how', label: 'How it works', href: '/run/cfp/how' },
-]);
+// THE TABS, FOR ANY FOOTBALL SPORT: the CFP's own list below is `tabsFor('cfb')`;
+// the NFL's is the same four under /run/nfl.
+export const tabsFor = (sport = 'cfb') => {
+  const base = screenOf(sport).base;
+  return [
+    { key: 'five', label: 'Your six', href: base },
+    { key: 'live', label: 'Live', href: `${base}/live` },
+    { key: 'board', label: 'Board', href: `${base}/board` },
+    { key: 'how', label: 'How it works', href: `${base}/how` },
+  ];
+};
+export const CFP_TABS = Object.freeze(tabsFor('cfb'));
 
-export default function CfpHead({ tab = 'five', title = 'The Run · CFP', sub = null, preview = false }) {
+export default function CfpHead({ tab = 'five', title = null, sub = null, preview = false, sport = 'cfb' }) {
+  const sc = screenOf(sport);
   return (
     <header className="cf-hd">
       <div className="cf-hd-top">
-        <span className="cf-eb">THE RUN · CFP</span>
+        <span className="cf-eb">{sc.eyebrow}</span>
         {preview ? <span className="cf-pv" data-preview="1">PREVIEW</span> : null}
       </div>
-      <h1 className="cf-title">{title}</h1>
+      <h1 className="cf-title">{title ?? sc.name}</h1>
       {sub ? <p className="cf-sub">{sub}</p> : null}
-      <nav className="cf-tabs" aria-label="The Run · CFP">
-        {CFP_TABS.map((t) => (
+      <nav className="cf-tabs" aria-label={sc.name}>
+        {tabsFor(sport).map((t) => (
           <Link key={t.key} href={t.href} className={`cf-tab${t.key === tab ? ' on' : ''}`}
             aria-current={t.key === tab ? 'page' : undefined}>{t.label}</Link>
         ))}

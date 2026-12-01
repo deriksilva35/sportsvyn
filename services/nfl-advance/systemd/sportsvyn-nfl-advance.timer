@@ -1,0 +1,14 @@
+# sportsvyn-nfl-advance.timer - trigger (b), the safety net: 13:00Z daily, whether or not
+# the poller's stage-over kick fired.
+# ENABLE IT FOR THE NFL PLAYOFF WEEKS ONLY (the last regular-season week, 10 Jan 2027, to
+# Super Bowl LXI, 14 Feb 2027); outside them the import finds no bracket and stages nothing.
+[Unit]
+Description=Sportsvyn NFL playoff bracket advance, 13:00Z daily
+
+[Timer]
+OnCalendar=*-*-* 13:00:00 UTC
+Persistent=true
+Unit=sportsvyn-nfl-advance@timer.service
+
+[Install]
+WantedBy=timers.target

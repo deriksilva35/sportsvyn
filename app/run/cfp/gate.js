@@ -10,10 +10,12 @@ import { resolveShellMode } from '@/lib/shell/shell';
 import { shellSigninHref } from '@/lib/shell/signinHref';
 import { readViewerTz } from '@/lib/gridiron/serverTz';
 
-export async function cfpGate(path = '/run/cfp') {
+// THE SAME GATE SERVES /run/nfl (run-nfl-1): `sport` picks the round and the flag
+// (RUN_CFP / RUN_NFL); the answer for a closed door is the same 404.
+export async function cfpGate(path = '/run/cfp', { sport = 'cfb' } = {}) {
   const session = await auth();
   const uid = session?.user?.id ?? null;
-  const ctx = await cfpContext(uid, { now: new Date() });
+  const ctx = await cfpContext(uid, { now: new Date(), sport });
   if (!ctx.access.view) notFound();
   const shell = await resolveShellMode().catch(() => null);
   const tz = await readViewerTz().catch(() => null);

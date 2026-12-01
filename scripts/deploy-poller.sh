@@ -64,8 +64,10 @@ UNIT_FILES=(
   services/mlb-advance/systemd/sportsvyn-mlb-advance.timer
   services/cfb-advance/systemd/sportsvyn-cfb-advance@.service
   services/cfb-advance/systemd/sportsvyn-cfb-advance.timer
+  services/nfl-advance/systemd/sportsvyn-nfl-advance@.service
+  services/nfl-advance/systemd/sportsvyn-nfl-advance.timer
 )
-ENTRYPOINTS=(services/_preload/prod-db.mjs services/live-poller/index.mjs services/daily-tick/index.mjs services/mlb-advance/index.mjs services/cfb-advance/index.mjs)
+ENTRYPOINTS=(services/_preload/prod-db.mjs services/live-poller/index.mjs services/daily-tick/index.mjs services/mlb-advance/index.mjs services/cfb-advance/index.mjs services/nfl-advance/index.mjs)
 
 say()  { printf '[deploy-poller] %s\n' "$*"; }
 die()  { printf '[deploy-poller] REFUSED: %s\n' "$*" >&2; exit 1; }

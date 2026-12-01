@@ -21,17 +21,17 @@ const cell = (c) => (c == null ? '–' : c.kind === 'set' ? 'set' : c.kind === '
  * @param picked    the league in view, or null for Sportsvyn
  * @param roundsLeft rounds not yet settled
  */
-export default function CfpBoard({ rows = [], columns = [], leagues = [], picked = null, viewerId = null, roundsLeft = 0, preview = false, liveRound = null }) {
+export default function CfpBoard({ rows = [], columns = [], leagues = [], picked = null, viewerId = null, roundsLeft = 0, preview = false, liveRound = null, base = '/run/cfp' }) {
   const me = rows.find((r) => String(r.userId) === String(viewerId)) ?? null;
   const top = rows.slice(0, 50);
   const shown = me && !top.includes(me) ? [...top, me] : top;
   return (
     <>
       <div className="cf-chips" aria-label="Boards">
-        <Link className={`cf-chip${picked ? '' : ' on'}`} href="/run/cfp/board" data-board="sportsvyn">Sportsvyn</Link>
+        <Link className={`cf-chip${picked ? '' : ' on'}`} href={`${base}/board`} data-board="sportsvyn">Sportsvyn</Link>
         {leagues.map((l) => (
           <Link key={l.id} className={`cf-chip${picked && String(picked.id) === String(l.id) ? ' on' : ''}`}
-            href={`/run/cfp/board?league=${l.id}`} data-board={`league-${l.id}`}>{l.name}</Link>
+            href={`${base}/board?league=${l.id}`} data-board={`league-${l.id}`}>{l.name}</Link>
         ))}
         <Link className="cf-chip ghost" href="/leagues/new">+ Start a league</Link>
       </div>
