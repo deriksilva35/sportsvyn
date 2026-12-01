@@ -63,13 +63,18 @@ export function readToken(file, env = process.env) {
   return v;
 }
 
-/** The `# expires <ISO>` line of a token file as a Date, or null (absent file, no line, bad date). Not secret. */
-export function readTokenExpiry(file, env = process.env) {
+/**
+ * A non-secret sidecar holding a token's expiry (e.g. probe.token.expires): its first line, an ISO date
+ * (YYYY-MM-DD) or timestamp, as 'YYYY-MM-DD' (UTC). null when the file is absent, empty or not a date.
+ * Never touches the token file itself.
+ */
+export function readExpirySidecar(file, env = process.env) {
   const p = join(secretsDir(env), file);
   if (!existsSync(p)) return null;
-  const m = readFileSync(p, 'utf8').match(/^#\s*expires\s+(\S+)\s*$/m);
-  const d = m ? new Date(m[1]) : null;
-  return d && Number.isFinite(d.getTime()) ? d : null;
+  const first = readFileSync(p, 'utf8').split('\n').map((l) => l.trim()).find((l) => l && !l.startsWith('#'));
+  if (!first || !/^\d{4}-\d\d-\d\d([T ][\d:.]+Z?)?$/.test(first)) return null;
+  const d = new Date(first.length === 10 ? `${first}T00:00:00Z` : first);
+  return Number.isFinite(d.getTime()) ? d.toISOString().slice(0, 10) : null;
 }
 
 /** `KEY=value` out of an env-style file. null when absent. */

@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { neon } from '@neondatabase/serverless';
 import path from 'node:path';
-import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { parseFlags } from './crew-probe-account.mjs';
 
@@ -52,7 +51,7 @@ test('dry run writes nothing; --apply creates the probe user once and is idempot
   assert.equal((await sql`SELECT count(*)::int n FROM users WHERE email = ${EMAIL}`)[0].n, 1, 'still one row');
 });
 
-test('--mint-token: refuses a terminal before touching the database; on a pipe stdout is the token then its # expires line', async () => {
+test('--mint-token: refuses a terminal before touching the database; on a pipe the token is the only stdout line', async () => {
   const u = await user();
   // A pty-less way to prove the refusal path: the script's main() is driven with isTTY true.
   const { main } = await import('./crew-probe-account.mjs');
@@ -63,30 +62,32 @@ test('--mint-token: refuses a terminal before touching the database; on a pipe s
 
   const r = run('--mint-token', '--ttl-min', '15');
   assert.equal(r.status, 0, r.stderr);
-  const [token, expLine, ...rest] = r.stdout.split('\n');
+  const token = r.stdout.trim();
   assert.match(token, /^[0-9a-f]{64}$/);
-  assert.match(expLine, /^# expires \d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
-  assert.deepEqual(rest, [''], 'stdout is the token and its expiry line, nothing else');
+  assert.equal(r.stdout, `${token}\n`, 'stdout is the token and nothing else');
   assert.ok(!r.stderr.includes(token), 'stderr never carries the token');
   const rows = await sessionsOf(u.id);
   assert.equal(rows.length, 1);
   assert.equal(rows[0].sessionToken, token);
-  assert.equal(expLine.slice('# expires '.length), new Date(rows[0].expires).toISOString(), 'the line is the row\'s expiry');
-  // The file the pipe writes still reads as the bare token, and its expiry is readable (crew/lib/common.mjs).
-  const { readToken, readTokenExpiry } = await import('../crew/lib/common.mjs');
-  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
-  const dir = mkdtempSync(path.join(os.tmpdir(), 'crew-mint-'));
-  writeFileSync(path.join(dir, 'probe.token'), r.stdout);
-  assert.equal(readToken('probe.token', { CREW_SECRETS_DIR: dir }), token);
-  assert.equal(readTokenExpiry('probe.token', { CREW_SECRETS_DIR: dir })?.toISOString(), new Date(rows[0].expires).toISOString());
-  rmSync(dir, { recursive: true, force: true });
   const mins = (new Date(rows[0].expires) - Date.now()) / 60_000;
   assert.ok(mins > 13 && mins <= 15.1, `short ttl, got ${mins}`);
 
   const long = run('--mint-token');
   assert.equal(long.status, 0, long.stderr);
-  const days = (new Date((await sessionsOf(u.id)).find((s) => s.sessionToken === long.stdout.split('\n')[0]).expires) - Date.now()) / 86_400_000;
+  const days = (new Date((await sessionsOf(u.id)).find((s) => s.sessionToken === long.stdout.trim()).expires) - Date.now()) / 86_400_000;
   assert.ok(days > 364 && days <= 365.1, `365 days, got ${days}`);
+});
+
+test('--print-expiry: read only, stdout is the latest session expiry as YYYY-MM-DD, no token anywhere', async () => {
+  const u = await user();
+  const rows = await sessionsOf(u.id);
+  const latest = rows.map((r) => new Date(r.expires)).sort((a, b) => b - a)[0];
+  const r = run('--print-expiry');
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout, `${latest.toISOString().slice(0, 10)}\n`);
+  for (const s of rows) assert.ok(!r.stdout.includes(s.sessionToken) && !r.stderr.includes(s.sessionToken), 'never the token');
+  assert.equal((await sessionsOf(u.id)).length, rows.length, 'nothing written');
+  assert.throws(() => parseFlags(['--print-expiry', '--mint-token']), /stands alone/);
 });
 
 test('--revoke deletes the probe user sessions and nobody else', async () => {

@@ -9,14 +9,18 @@ import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readMarkers, ageMarker, cookieHeader, daysLeft, expiryWarning, WARN_DAYS } from './lobbyProbe.mjs';
+import { readMarkers, ageMarker, cookieHeader, daysLeft, tokenState, WARN_DAYS } from './lobbyProbe.mjs';
 import { ageCookieValue } from '../../lib/auth/ageCookie.js';
 import { SCRIPTS } from './cli.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BIN = path.join(HERE, '..', 'bin', 'lobby-probe');
 const TOKEN = 'tok_0123456789abcdef0123456789abcdef_NOT_REAL';
-const SUMMARY = /^SUMMARY lobby-probe status=(ok|regression) modules=(\d+|-) hidden=(\d+|-) reason=\S+( warn=token_expires_in:\d+d)?$/;
+const SUMMARY = /^SUMMARY lobby-probe status=(ok|warn|regression|error) modules=(\d+|-) hidden=(\d+|-) reason=\S+ token_expires=(\d{4}-\d\d-\d\d|-) days_left=(-?\d+|-)( token_days_left=\d+)?( warn=(expiring|expiry_unknown) fingerprint=probe-token-(expiring|expiry-unknown))?$/;
+// The sidecar date N UTC days from today (lobby-probe counts UTC calendar days).
+const dayIn = (n) => { const d = new Date(); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + n)).toISOString().slice(0, 10); };
+const FAR = dayIn(200);
+const TF = ` token_expires=${FAR} days_left=200`;
 
 const marker = ({ modules = 45, hidden = 0, names = '', signedIn = 1 } = {}) =>
   `<div hidden="" data-sv-lobby-health="" data-modules="${modules}" data-hidden="${hidden}" data-hidden-names="${names}" data-signed-in="${signedIn}"></div>`;
@@ -26,6 +30,7 @@ const ERROR_PAGE = page('<section class="mod" data-sv-lobby-error=""><p class="m
 let server; let base; let respond; let seen;
 before(async () => {
   server = http.createServer((req, res) => {
+    requests += 1;
     seen = { url: req.url, cookie: req.headers.cookie ?? '', ua: req.headers['user-agent'] ?? '' };
     const r = respond(req);
     res.writeHead(r.status ?? 200, { 'content-type': 'text/html', ...(r.headers ?? {}) });
@@ -36,9 +41,11 @@ before(async () => {
 });
 after(() => new Promise((ok) => server.close(ok)));
 
-function run({ token = TOKEN, url = base, args = [], expires = null } = {}) {
+let requests = 0;
+function run({ token = TOKEN, url = base, args = [], expires = FAR } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), 'crew-lp-'));
-  if (token !== null) writeFileSync(path.join(dir, 'probe.token'), `${token}\n${expires ? `# expires ${expires}\n` : ''}`);
+  if (token !== null) writeFileSync(path.join(dir, 'probe.token'), `${token}\n`);
+  if (expires !== null) writeFileSync(path.join(dir, 'probe.token.expires'), `${expires}\n`);
   return new Promise((resolve) => {
     const p = spawn(process.execPath, [BIN, ...args], { env: { PATH: process.env.PATH, HOME: process.env.HOME, CREW_SECRETS_DIR: dir, CREW_PROBE_URL: url } });
     let stdout = ''; let stderr = '';
@@ -53,7 +60,7 @@ test('ok: marker present, signed in, nothing hidden -> exit 0 and the ok SUMMARY
   respond = () => ({ body: page(marker({ modules: 45 })) });
   const r = await run();
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.equal(last(r), 'SUMMARY lobby-probe status=ok modules=45 hidden=0 reason=-');
+  assert.equal(last(r), `SUMMARY lobby-probe status=ok modules=45 hidden=0 reason=-${TF}`);
   assert.match(last(r), SUMMARY);
   // The request: plain-http URL -> the non-Secure cookie name, plus the age marker, and a non-shell UA.
   assert.match(seen.cookie, new RegExp(`^authjs\\.session-token=${TOKEN}; sv_age=[0-9a-f]{32}$`));
@@ -67,25 +74,25 @@ test('hidden module: exit 1, one line per module, reason=hidden:<names joined by
   assert.equal(r.status, 1);
   assert.match(r.stdout, /module hidden by error: daily-home/);
   assert.match(r.stdout, /module hidden by error: tonight/);
-  assert.equal(last(r), 'SUMMARY lobby-probe status=regression modules=45 hidden=2 reason=hidden:daily-home,tonight');
+  assert.equal(last(r), `SUMMARY lobby-probe status=regression modules=45 hidden=2 reason=hidden:daily-home,tonight${TF}`);
 });
 
 test('error page: exit 1 reason=error_page', async () => {
   respond = () => ({ body: ERROR_PAGE });
   const r = await run();
   assert.equal(r.status, 1);
-  assert.equal(last(r), 'SUMMARY lobby-probe status=regression modules=- hidden=- reason=error_page');
+  assert.equal(last(r), `SUMMARY lobby-probe status=regression modules=- hidden=- reason=error_page${TF}`);
 });
 
 test('200 with no marker: exit 1 reason=no_marker; a 5xx: exit 1 reason=http_<code>', async () => {
   respond = () => ({ body: page('<p>hello</p>') });
   let r = await run();
   assert.equal(r.status, 1);
-  assert.equal(last(r), 'SUMMARY lobby-probe status=regression modules=- hidden=- reason=no_marker');
+  assert.equal(last(r), `SUMMARY lobby-probe status=regression modules=- hidden=- reason=no_marker${TF}`);
   respond = () => ({ status: 503, body: 'down' });
   r = await run();
   assert.equal(r.status, 1);
-  assert.equal(last(r), 'SUMMARY lobby-probe status=regression modules=- hidden=- reason=http_503');
+  assert.equal(last(r), `SUMMARY lobby-probe status=regression modules=- hidden=- reason=http_503${TF}`);
 });
 
 test('no token (missing, or empty): exit 2 auth:probe.token, and the site is never called', async () => {
@@ -172,44 +179,71 @@ test('lobby-probe is in the cli table', () => {
   assert.ok(SCRIPTS['lobby-probe']);
 });
 
-// ---- the expiry warning (1 Dec 2026: the token lapsed and the probe could only fail) ----
-const inDays = (d) => new Date(Date.now() + d * 86_400_000 + 3_600_000).toISOString();
+// ---- token expiry (CrewOS probe-expiry spec, 1 Dec 2026) ----
+const WARN_LINE = (n) => `SUMMARY lobby-probe status=warn modules=28 hidden=0 reason=token_expiring token_expires=${dayIn(n)} days_left=${n} token_days_left=${n} warn=expiring fingerprint=probe-token-expiring`;
 
-test('expiry line under WARN_DAYS: still exit 0, one warning line, warn=token_expires_in:<N>d on the SUMMARY', async () => {
+test('expiry 31 days out -> ok; 30 and 1 -> warn token_expiring with the fixed fingerprint, exit 0', async () => {
   respond = () => ({ body: page(marker({ modules: 28 })) });
-  const r = await run({ expires: inDays(12) });
-  assert.equal(r.status, 0, r.stdout + r.stderr);
-  assert.equal(last(r), 'SUMMARY lobby-probe status=ok modules=28 hidden=0 reason=- warn=token_expires_in:12d');
-  assert.match(last(r), SUMMARY);
-  assert.match(r.stdout, /^lobby: probe\.token expires in 12 days \(\d{4}-\d\d-\d\d\)$/m);
-  assert.match(seen.cookie, new RegExp(`^authjs\\.session-token=${TOKEN}; `), 'the # line never reaches the cookie');
-});
-
-test('expiry far off, or no expiry line (a pre-warning token): the plain ok SUMMARY', async () => {
-  respond = () => ({ body: page(marker({ modules: 28 })) });
-  for (const expires of [inDays(364), null]) {
-    const r = await run({ expires });
+  const ok = await run({ expires: dayIn(31) });
+  assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+  assert.equal(last(ok), `SUMMARY lobby-probe status=ok modules=28 hidden=0 reason=- token_expires=${dayIn(31)} days_left=31`);
+  for (const n of [30, 1]) {
+    const r = await run({ expires: dayIn(n) });
     assert.equal(r.status, 0, r.stdout + r.stderr);
-    assert.equal(last(r), 'SUMMARY lobby-probe status=ok modules=28 hidden=0 reason=-');
-    assert.equal(r.stdout.trimEnd().split('\n').length, 1);
+    assert.equal(last(r), WARN_LINE(n));
+    assert.match(last(r), SUMMARY);
+    assert.match(r.stdout, new RegExp(`^lobby: probe\\.token expires ${dayIn(n)} \\(${n} days\\)`, 'm'));
   }
 });
 
-test('a regression is reported as before even with a near expiry (the warning rides only on ok)', async () => {
-  respond = () => ({ body: ERROR_PAGE });
-  const r = await run({ expires: inDays(3) });
-  assert.equal(r.status, 1);
-  assert.match(last(r), /reason=error_page$/);
+test('expiry today or past -> status=error reason=token_expired, exit 2, and NO request is made', async () => {
+  respond = () => ({ body: page(marker({ modules: 28 })) });
+  for (const n of [0, -3]) {
+    const before = requests;
+    const r = await run({ expires: dayIn(n) });
+    assert.equal(r.status, 2, r.stdout + r.stderr);
+    assert.equal(last(r), `SUMMARY lobby-probe status=error modules=- hidden=- reason=token_expired token_expires=${dayIn(n)} days_left=${n}`);
+    assert.equal(requests, before, 'the expiry check makes no network call');
+  }
 });
 
-test('daysLeft / expiryWarning: whole days down, the 30-day edge, unknown = no warning', () => {
-  const now = new Date('2026-12-01T12:00:00Z');
+test('missing probe.token.expires -> status=warn reason=token_expiry_unknown, exit 0', async () => {
+  respond = () => ({ body: page(marker({ modules: 28 })) });
+  const r = await run({ expires: null });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(last(r), 'SUMMARY lobby-probe status=warn modules=28 hidden=0 reason=token_expiry_unknown token_expires=- days_left=- warn=expiry_unknown fingerprint=probe-token-expiry-unknown');
+  assert.match(last(r), SUMMARY);
+});
+
+test('a lobby regression is still a regression near expiry (a warn never hides it)', async () => {
+  respond = () => ({ body: ERROR_PAGE });
+  const r = await run({ expires: dayIn(3) });
+  assert.equal(r.status, 1);
+  assert.equal(last(r), `SUMMARY lobby-probe status=regression modules=- hidden=- reason=error_page token_expires=${dayIn(3)} days_left=3`);
+});
+
+test('the token never appears in output on any expiry path, and is never in argv', async () => {
+  respond = () => ({ body: page(marker({ modules: 28 })) });
+  for (const expires of [dayIn(200), dayIn(10), dayIn(0), null]) {
+    const r = await run({ expires });
+    assert.ok(!r.stdout.includes(TOKEN) && !r.stderr.includes(TOKEN), `token leaked (expires ${expires})`);
+  }
+  // The bin takes no arguments (any is exit 2), so the token can only come from the file inside the process.
+  const r = await run({ args: [TOKEN] });
+  assert.equal(r.status, 2);
+  assert.ok(!r.stdout.includes(TOKEN) && !r.stderr.includes(TOKEN));
+});
+
+test('daysLeft / tokenState: UTC calendar days, the 30/31 edge, 0 = expired, bad or missing = unknown', () => {
+  const now = new Date('2026-12-01T23:30:00Z');
   assert.equal(WARN_DAYS, 30);
-  assert.equal(daysLeft(new Date('2026-12-31T11:59:59Z'), now), 29);
-  assert.equal(daysLeft(null, now), null);
-  assert.equal(expiryWarning(new Date('2026-12-31T12:00:00Z'), now), null, '30 days left: no warning yet');
-  assert.deepEqual(expiryWarning(new Date('2026-12-31T11:00:00Z'), now),
-    { line: 'lobby: probe.token expires in 29 days (2026-12-31)', warn: 'token_expires_in:29d' });
-  assert.equal(expiryWarning(new Date('2026-11-30T12:00:00Z'), now).warn, 'token_expires_in:0d');
-  assert.equal(expiryWarning(new Date('nope'), now), null);
+  assert.equal(daysLeft('2027-12-01', now), 365);
+  assert.equal(daysLeft('2026-12-01', now), 0);
+  assert.equal(daysLeft('nope', now), null);
+  assert.equal(tokenState('2027-01-01', now).state, 'ok');        // 31
+  assert.equal(tokenState('2026-12-31', now).state, 'warn');      // 30
+  assert.equal(tokenState('2026-12-02', now).state, 'warn');      // 1
+  assert.equal(tokenState('2026-12-01', now).state, 'expired');   // 0
+  assert.equal(tokenState(null, now).state, 'unknown');
+  assert.deepEqual(tokenState('2026-12-31', now).warnFields, { token_days_left: 30, warn: 'expiring', fingerprint: 'probe-token-expiring' });
 });

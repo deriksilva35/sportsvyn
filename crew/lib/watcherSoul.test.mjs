@@ -99,8 +99,8 @@ test('prelock runs check the two clubs of their match only; window runs every al
   assert.match(soul, /A prelock match_id that cfp-locks does not list = no proposals/);
 });
 
-test('v1.5.12: lobby-probe warn=token_expires_in = soon, key lobby-probe:token, NEEDS DERIK, not a lobby or SETUP ticket', () => {
-  assert.match(soul, /Exit 0 with `warn=token_expires_in:<N>d` on the SUMMARY \(v1\.5\.12\)/);
-  assert.match(soul, /one ticket severity soon, key `lobby-probe:token`, a NEEDS DERIK hand step/);
-  assert.match(soul, /never a lobby ticket and never a SETUP/);
+test('v1.5.12: lobby-probe status=warn (token) = one soon ticket keyed by the fingerprint, NEEDS DERIK; expired = SETUP', () => {
+  assert.match(soul, /status=warn \(exit 0, v1\.5\.12\) is the probe's login token, never the lobby/);
+  assert.match(soul, /key = the SUMMARY's `fingerprint=` value \(probe-token-expiring \| probe-token-expiry-unknown\), a NEEDS DERIK hand step/);
+  assert.match(soul, /reason=token_expired \(exit 2\) is SETUP, key lobby-probe/);
 });

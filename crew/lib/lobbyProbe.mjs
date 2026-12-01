@@ -16,18 +16,26 @@
 // OUTCOMES (the SUMMARY is `lobby-probe status=<ok|regression|error> modules=N hidden=N reason=...`):
 //   exit 0 ok            200, marker present, signed-in, hidden=0, no error state
 //   exit 1 regression    reason=error_page | hidden:<name,name> | no_marker | http_<5xx>
-// EXPIRY WARNING (1 Dec 2026, after the token lapsed): scripts/crew-probe-account.mjs --mint-token writes a
-// second line `# expires <ISO>` under the token (readToken skips # lines, so the token reads as before).
-// When that line is there and the session has fewer than WARN_DAYS left, an ok run prints one
-// `lobby: probe.token expires in N days (YYYY-MM-DD)` line and appends `warn=token_expires_in:<N>d` to the
-// SUMMARY; the exit stays 0. No expiry line (a token minted before this) = no warning, nothing else changes.
+// TOKEN EXPIRY (CrewOS probe-expiry spec, 1 Dec 2026, after the token lapsed and the probe could only fail).
+// The expiry is read from the NON-SECRET sidecar <secrets>/probe.token.expires (one ISO date, written by
+// `scripts/crew-probe-account.mjs --print-expiry`), never from the token, and checked BEFORE any request:
+// no network call is made to learn it. days_left = UTC calendar days from today to that date.
+//   > 30 days      the lobby result as below, plus `token_expires=<YYYY-MM-DD> days_left=<n>`
+//   1..30 days     an ok lobby reads `status=warn reason=token_expiring token_expires=.. days_left=<n>
+//                  token_days_left=<n> warn=expiring fingerprint=probe-token-expiring`, exit 0
+//   0 or past      `status=error reason=token_expired token_expires=.. days_left=<n>`, exit 2, nothing fetched
+//   no sidecar     an ok lobby reads `status=warn reason=token_expiry_unknown ... warn=expiry_unknown
+//                  fingerprint=probe-token-expiry-unknown`, exit 0
+// A lobby regression (exit 1) is reported as before and carries the token fields; a warn never hides it.
+// The fingerprint is fixed so the Spotter files ONE NEEDS DERIK card, not one per run.
 //   exit 2 setup error   auth:probe.token (no/empty token, session expired or revoked, redirect to sign-in/age),
 //                        timeout:<host>, unreachable:<host>, not_found:args
 import { createHash } from 'node:crypto';
-import { parseArgs, readToken, readTokenExpiry, rememberSecret, SetupError, networkError, statusError, HTTP_TIMEOUT_MS } from './common.mjs';
+import { parseArgs, readToken, readExpirySidecar, rememberSecret, SetupError, networkError, statusError, HTTP_TIMEOUT_MS } from './common.mjs';
 
 export const DEFAULT_URL = 'https://sportsvyn.com/';
 const TOKEN_FILE = 'probe.token';
+export const EXPIRY_FILE = 'probe.token.expires';
 export const WARN_DAYS = 30;
 const DAY_MS = 86_400_000;
 const UA = 'sportsvyn-crew-lobby-probe/1'; // must NOT contain the native shell's UA token
@@ -68,26 +76,44 @@ export function readMarkers(html) {
   return { error, marker: { modules, hidden: Math.max(hidden, names.length), names, signedIn: attrOf(tag, 'data-signed-in') === '1' } };
 }
 
-const regression = (reason, extra = {}, lines = []) => ({
-  lines, summary: { status: 'regression', modules: extra.modules ?? '-', hidden: extra.hidden ?? '-', reason }, code: 1,
+const regression = (reason, extra = {}, lines = [], tok = null) => ({
+  lines, summary: { status: 'regression', modules: extra.modules ?? '-', hidden: extra.hidden ?? '-', reason, ...(tok?.fields ?? {}) }, code: 1,
 });
 
-/** PURE. Whole days left before `expires` (rounded down), or null when unknown. */
+const utcDay = (d) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+
+/** PURE. UTC calendar days from `now` to the expiry date 'YYYY-MM-DD', or null when unknown. */
 export function daysLeft(expires, now = new Date()) {
-  const t = expires instanceof Date ? expires.getTime() : NaN;
-  return Number.isFinite(t) ? Math.floor((t - new Date(now).getTime()) / DAY_MS) : null;
+  if (!expires || !/^\d{4}-\d\d-\d\d$/.test(expires)) return null;
+  const t = Date.parse(`${expires}T00:00:00Z`);
+  return Number.isFinite(t) ? Math.round((t - utcDay(new Date(now))) / DAY_MS) : null;
 }
 
-/** PURE. The warning for an ok run: { line, warn } when under WARN_DAYS, else null. */
-export function expiryWarning(expires, now = new Date(), warnDays = WARN_DAYS) {
+/** PURE. The token's state from its sidecar date: { state: ok|warn|expired|unknown, fields } for the SUMMARY. */
+export function tokenState(expires, now = new Date(), warnDays = WARN_DAYS) {
   const d = daysLeft(expires, now);
-  if (d == null || d >= warnDays) return null;
-  const left = Math.max(d, 0);
-  return { line: `lobby: probe.token expires in ${left} days (${expires.toISOString().slice(0, 10)})`, warn: `token_expires_in:${left}d` };
+  if (d == null) {
+    return { state: 'unknown', reason: 'token_expiry_unknown',
+      fields: { token_expires: '-', days_left: '-' },
+      warnFields: { warn: 'expiry_unknown', fingerprint: 'probe-token-expiry-unknown' } };
+  }
+  const fields = { token_expires: expires, days_left: d };
+  if (d <= 0) return { state: 'expired', reason: 'token_expired', fields };
+  if (d <= warnDays) {
+    return { state: 'warn', reason: 'token_expiring', fields,
+      warnFields: { token_days_left: d, warn: 'expiring', fingerprint: 'probe-token-expiring' } };
+  }
+  return { state: 'ok', fields };
 }
 
 export async function main({ argv, env, now = new Date() }) {
   parseArgs(argv, []);
+  // The expiry first, from the sidecar alone: an expired token is reported without a request.
+  const tok = tokenState(readExpirySidecar(EXPIRY_FILE, env), now);
+  if (tok.state === 'expired') {
+    return { lines: [`lobby: probe.token expired ${tok.fields.token_expires}: re-mint it (crew/README.md, lobby-probe)`],
+      summary: { status: 'error', modules: '-', hidden: '-', reason: 'token_expired', ...tok.fields }, code: 2 };
+  }
   const token = readToken(TOKEN_FILE, env);
   if (!token) throw new SetupError('probe.token is missing or empty (secrets dir)', 'auth', TOKEN_FILE);
   const url = env.CREW_PROBE_URL || DEFAULT_URL;
@@ -114,19 +140,22 @@ export async function main({ argv, env, now = new Date() }) {
     throw e instanceof SetupError ? e : networkError(e, 'lobby request', host);
   }
 
-  if (status >= 500) return regression(`http_${status}`);
+  if (status >= 500) return regression(`http_${status}`, {}, [], tok);
   if (status !== 200) throw statusError(status, 'lobby request', host);
 
   const { error, marker } = readMarkers(html);
-  if (error) return regression('error_page', marker ? { modules: marker.modules, hidden: marker.hidden } : {}, ['lobby: whole-lobby error state is showing']);
-  if (!marker) return regression('no_marker', {}, ['lobby: 200 but no data-sv-lobby-health marker in the page']);
+  if (error) return regression('error_page', marker ? { modules: marker.modules, hidden: marker.hidden } : {}, ['lobby: whole-lobby error state is showing'], tok);
+  if (!marker) return regression('no_marker', {}, ['lobby: 200 but no data-sv-lobby-health marker in the page'], tok);
   if (!marker.signedIn) throw new SetupError('lobby rendered signed out: probe.token is expired or revoked', 'auth', TOKEN_FILE);
   if (marker.hidden > 0) {
     const lines = marker.names.map((n) => `lobby: module hidden by error: ${n}`);
     const reason = `hidden:${marker.names.length ? marker.names.join(',') : 'unnamed'}`;
-    return regression(reason, { modules: marker.modules, hidden: marker.hidden }, lines);
+    return regression(reason, { modules: marker.modules, hidden: marker.hidden }, lines, tok);
   }
-  const w = expiryWarning(readTokenExpiry(TOKEN_FILE, env), now);
-  const summary = { status: 'ok', modules: marker.modules, hidden: 0, reason: '-', ...(w ? { warn: w.warn } : {}) };
-  return { lines: w ? [w.line] : [], summary, code: 0 };
+  const base = { modules: marker.modules, hidden: 0 };
+  if (tok.state === 'ok') return { lines: [], summary: { status: 'ok', ...base, reason: '-', ...tok.fields }, code: 0 };
+  const line = tok.state === 'warn'
+    ? `lobby: probe.token expires ${tok.fields.token_expires} (${tok.fields.days_left} days): re-mint it (crew/README.md, lobby-probe)`
+    : `lobby: ${EXPIRY_FILE} is missing: write it with scripts/crew-probe-account.mjs --print-expiry (crew/README.md)`;
+  return { lines: [line], summary: { status: 'warn', ...base, reason: tok.reason, ...tok.fields, ...tok.warnFields }, code: 0 };
 }
