@@ -54,7 +54,7 @@ export default async function CfpPlayerPage({ params, searchParams }) {
         <p className="cf-note"><Link href={`/run/cfp/pick${slot ? `?slot=${slot}` : ''}`}>&#8249; Pick a player</Link></p>
         <CfpPlayerCard row={{ ...row, slotLabel: row.slot ? spec.slotLabel[row.slot] : null }} card={card}
           statusAt={statusAt ? dateTimeLabel(statusAt, { tz, generic: true }) : null}
-          contestId={contest.id} canEnter={g.access.enter && view?.phase === 'open'} />
+          contestId={contest.id} base="/run/cfp" tz={tz} canEnter={g.access.enter && view?.phase === 'open'} />
       </div>
       <SiteFooter />
     </div>

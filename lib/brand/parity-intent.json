@@ -1,79 +1,94 @@
 {
   "changes": [
     {
-      "file": "app/pickem/confidence.css",
-      "key": ".cfd-live { clip-path }",
-      "after": "inset(50%)"
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-chev { color }",
+      "after": "#666666"
     },
     {
-      "file": "app/pickem/confidence.css",
-      "key": ".cfd-live { height }",
-      "after": "1px"
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-chev { flex }",
+      "after": "0 0 auto"
     },
     {
-      "file": "app/pickem/confidence.css",
-      "key": ".cfd-live { overflow }",
-      "after": "hidden"
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-chev { font-size }",
+      "after": "22px"
     },
     {
-      "file": "app/pickem/confidence.css",
-      "key": ".cfd-live { position }",
-      "after": "absolute"
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-chev { line-height }",
+      "after": "1"
     },
     {
-      "file": "app/pickem/confidence.css",
-      "key": ".cfd-live { white-space }",
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-hint { margin }",
+      "after": "2px 2px 8px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rowlink .cf-who { flex }",
+      "after": "1 1 auto"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rowlink { align-items }",
+      "after": "center"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rowlink { color }",
+      "after": "inherit"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rowlink { display }",
+      "after": "flex"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rowlink { gap }",
+      "after": "8px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rowlink { min-width }",
+      "after": "0"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rowlink { text-decoration }",
+      "after": "none"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rowlink:focus-visible { border-radius }",
+      "after": "8px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rowlink:focus-visible { outline }",
+      "after": "2px solid #1a1650"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rowlink:focus-visible { outline-offset }",
+      "after": "2px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-tbl .d { overflow-wrap }",
+      "after": "normal"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-tbl .d { white-space }",
       "after": "nowrap"
     },
     {
-      "file": "app/pickem/confidence.css",
-      "key": ".cfd-live { width }",
-      "after": "1px"
-    },
-    {
-      "file": "app/pickem/confidence.css",
-      "key": ".cfd-rankbtn { background }",
-      "after": "transparent"
-    },
-    {
-      "file": "app/pickem/confidence.css",
-      "key": ".cfd-rankbtn { border }",
-      "after": "1px solid #d4ff00"
-    },
-    {
-      "file": "app/pickem/confidence.css",
-      "key": ".cfd-rankbtn { border-radius }",
-      "after": "99px"
-    },
-    {
-      "file": "app/pickem/confidence.css",
-      "key": ".cfd-rankbtn { color }",
-      "after": "#d4ff00"
-    },
-    {
-      "file": "app/pickem/confidence.css",
-      "key": ".cfd-rankbtn { cursor }",
-      "after": "pointer"
-    },
-    {
-      "file": "app/pickem/confidence.css",
-      "key": ".cfd-rankbtn { font }",
-      "after": "700 11px ?--font-jetbrains-mono,ui-monospace,monospace"
-    },
-    {
-      "file": "app/pickem/confidence.css",
-      "key": ".cfd-rankbtn { letter-spacing }",
-      "after": "0.04em"
-    },
-    {
-      "file": "app/pickem/confidence.css",
-      "key": ".cfd-rankbtn { min-height }",
-      "after": "44px"
-    },
-    {
-      "file": "app/pickem/confidence.css",
-      "key": ".cfd-rankbtn { padding }",
-      "after": "0 14px"
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-tbl .d { width }",
+      "after": "62px"
     }
   ]
 }

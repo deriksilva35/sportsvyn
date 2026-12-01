@@ -160,12 +160,18 @@ test('SCREEN 2 mounted: turning Playing only off shows OUT with its reason and a
 test('SCREEN 3 - player card: status + updated time, season tiles, last five with points, ADD', () => {
   const row = rowsFor('wr2').find((r) => r.playerId === '101');
   const card = { tiles: [{ key: 'ppg', label: 'PPR / G', value: '15.0' }, { key: 'rec', label: 'Rec', value: '61' }],
-    last5: [{ opponent: 'MICH', points: 21.4, line: '7-114 rec · 1 TD' }, { opponent: 'PSU', points: 9, line: '4-50 rec' }] };
-  const h = html(M.CfpPlayerCard, { row: { ...row, slotLabel: 'WR' }, card, statusAt: 'Mon Dec 14 · 3:00 PM ET', contestId: 9, canEnter: true });
-  assert.match(h, /Status: Q<\/b> · updated Mon Dec 14 · 3:00 PM ET/);
+    last5: [
+      { matchId: '1', home: true, opponent: 'MICH', kickoffAt: '2026-11-28T20:00:00Z', dnp: false, points: 21.4, line: '7-114 rec · 1 TD' },
+      { matchId: '2', home: false, opponent: 'PSU', kickoffAt: '2026-11-21T20:00:00Z', dnp: true, points: null, line: null },
+    ] };
+  const h = html(M.CfpPlayerCard, { row: { ...row, slotLabel: 'WR' }, card, statusAt: 'Mon Dec 14 · 3:00 PM PT', contestId: 9, canEnter: true });
+  assert.match(h, /Status: Q<\/b>[^<]* · Updated Mon Dec 14 · 3:00 PM PT/);
+  assert.match(h, /class="cf-badge q"/, 'the status badge sits in the header');
   assert.match(h, /<b>15.0<\/b><span>PPR \/ G<\/span>/);
   assert.match(h, /<b>61<\/b><span>Rec<\/span>/);
-  assert.match(h, /<td class="o">MICH<\/td><td>7-114 rec · 1 TD<\/td><td class="r cf-pts">21.4<\/td>/);
+  assert.match(h, /<td class="o">vs MICH<\/td><td class="d">Nov 28<\/td><td>7-114 rec · 1 TD<\/td><td class="r cf-pts">21.4<\/td>/);
+  // A game he did not play: "@ PSU", DNP, points '-'.
+  assert.match(h, /<td class="o">@ PSU<\/td><td class="d">Nov 21<\/td><td>DNP<\/td><td class="r cf-pts">-<\/td>/);
   assert.match(h, /ADD AS WR/);
   // THE SAME GAME LINE as the list's row, under the name.
   assert.match(h, /data-game="1"[^>]*>[A-Z][a-z]{2} [A-Z][a-z]{2} \d+ \u00b7 \d+:\d\d (AM|PM) PT \u00b7 vs TEN</);
@@ -240,4 +246,41 @@ test('MLB Run files are untouched by the CFP screens (no CFP import in them)', (
   for (const f of ['../RunRoster.js', '../../../app/run/page.js', '../../../app/run/board/page.js', '../../../app/actions/run.js']) {
     assert.doesNotMatch(readFileSync(path.join(__dirname, f), 'utf8'), /cfp/i, f);
   }
+});
+
+test('PICK ROW: the whole body is ONE link to the card, ADD is its sibling (no interactive inside a link), chevron + hint', () => {
+  const rows = rowsFor('wr2');
+  const h = html(M.CfpPicker, { rows, contestId: 9, slot: 'wr2', teams: CLUBS, days: [], canEnter: true });
+  assert.match(h, /Tap a name for his season and last 5/);
+  const dom = new JSDOM(h).window.document;
+  const row = dom.querySelector('[data-player="101"]');
+  const link = row.querySelector('a.cf-rowlink');
+  assert.equal(link.getAttribute('href'), '/run/cfp/player/101?slot=wr2');
+  assert.ok(link.textContent.includes('P. 101') && link.textContent.includes('PPR avg'), 'the name AND the meta are inside the link');
+  assert.equal(link.querySelectorAll('a, button, input').length, 0, 'nothing interactive nested in the link');
+  assert.equal(link.querySelector('.cf-chev').getAttribute('aria-hidden'), 'true');
+  const add = row.querySelector('button[data-add]');
+  assert.ok(add && !link.contains(add), 'ADD is outside the link');
+  assert.equal(row.querySelectorAll('a').length, 1, 'one link per row');
+  // A base prop moves every href (the NFL Run reuses these components).
+  const nfl = html(M.CfpPicker, { rows, contestId: 9, slot: 'wr2', teams: CLUBS, days: [], canEnter: true, base: '/run/nfl' });
+  assert.match(nfl, /href="\/run\/nfl\/player\/101\?slot=wr2"/);
+  assert.doesNotMatch(nfl, /href="\/run\/cfp\//);
+});
+
+test('PLAYER CARD ADD: same action as the row, pending/ADDED label, push back to the roster (the base), refusal stays', async () => {
+  const row = rowsFor('wr2').find((r) => r.playerId === '101');
+  const root = createRoot(document.getElementById('root')); roots.add(root);
+  await act(async () => root.render(React.createElement(M.CfpPlayerCard, { row: { ...row, slotLabel: 'WR' }, card: null, contestId: 9, canEnter: true, base: '/run/nfl' })));
+  const btn = () => document.querySelector('[data-add="101"]');
+  const pushed = nav.pushes.length;
+  action.setReply({ ok: false, reason: 'game_started', line: 'His team has kicked off - he is locked.' });
+  await act(async () => btn().click());
+  assert.match(document.body.textContent, /His team has kicked off - he is locked\./);
+  assert.equal(nav.pushes.length, pushed, 'a refusal stays on the card');
+  action.setReply({ ok: true });
+  await act(async () => btn().click());
+  assert.deepEqual(action.calls.at(-1), { c: 9, s: 'wr2', p: { playerId: '101', teamId: 10, kind: 'WR', position: 'WR', name: 'P. 101', team: 'OSU' } });
+  assert.equal(nav.pushes.at(-1), '/run/nfl');
+  assert.equal(btn().textContent, 'ADDED');
 });
