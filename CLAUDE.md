@@ -417,6 +417,17 @@ release; it ships nothing. The script refuses a commit not on origin/main
 journal line as proof, exits 1 if the head is wrong, and keeps three releases.
 Runbook, first install and journal reading: docs/ops/poller-deploy.md.
 
+## A REJECTED Data Keeper job: this repo writes the `rejected:` line (CrewOS ops, 2 Dec, standing)
+
+When Derik REJECTS a Data Keeper card (AVLIS), THIS session writes the rejection into
+docs/crew/data-queue.md, in a small PR of its own, exactly as that file's header describes:
+under the job's entry, `  - rejected: <YYYY-MM-DD> fp=<12 hex>`, with the date of the rejection and
+the fp from the `fp=` on that night's SUMMARY line (the card carries it). No fp only if the job must
+not run at all until the line is removed. Merge commit, as always. The Data Keeper cannot edit the
+queue and takes no arguments, so without this line it re-files the same job every night (receipt:
+2000-2001, Nov 8 - Dec 2, #133). A job that turns out to be already applied is ticked instead, with a
+`done:` line.
+
 ## Processes on the shared droplet
 
 Never kill processes by name or pattern (pkill -f, killall). Stop only processes this session started, by their PID. All projects share this droplet.
