@@ -39,12 +39,13 @@ writes only inside `if (apply)`).
   - done: APPLIED on PROD Nov 30 2026 (2000: 569 rows, 2001: 548; nfl_player_season_totals created_at 17:39-22:29Z) but never ticked, so the Data Keeper re-filed it nightly and it was REJECTED in AVLIS on Dec 1 and Dec 2 (dk-rejected-job). Ticked Dec 2.
   - notes: step C of the Daily season-pool plan (mon-5). Reads the tracked workbooks in .data/footballdb/NFL_Player_Stats_1980-1999/ (they include 2000 and 2001). Contradiction = `gamesConflict` above 0. Quiet window only; the gate afterwards is 300 draws at 100% on PROD rows.
 
-- [ ] **daily-season-backfill 1997-1999**
+- [x] **daily-season-backfill 1997-1999**
   - script: scripts/footballdb-import.mjs
   - dry-run: `node scripts/footballdb-import.mjs 1997-1999`
   - apply: `DATABASE_URL="$PROD_DATABASE_URL" node scripts/footballdb-import.mjs 1997-1999 --apply`
   - parser: footballdb-import
   - sample: `^\d{4}\s+teams\(About\)|^\s+written=|^\s+\S.* -> never attached`
+  - done: on PROD since Sep 4 2026 (1997: 530 rows, 1998: 520, 1999: 558 = 1608; nfl_player_season_totals created_at 00:44-00:46Z) but never ticked. Ticked Dec 2 on Derik's ruling (#133).
   - notes: "add 1997-2001" in the plan; follows 2000-2001. Same script and gate. Pre-2002 seasons fail mostly on the TE slot (footballdb has no position column), so read the positions step before the apply.
 
 - [ ] **team-colours recheck**

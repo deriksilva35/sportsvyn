@@ -369,7 +369,9 @@ test('the real docs/crew/data-queue.md: three jobs in order, existing scripts, d
   assert.deepEqual(jobs.map((j) => j.title), ['daily-season-backfill 2000-2001', 'daily-season-backfill 1997-1999', 'team-colours recheck']);
   // 2000-2001 was APPLIED on Nov 30 and re-filed until rejected (dk-rejected-job): ticked, so never run again
   assert.equal(jobs[0].checked, true);
-  assert.equal(keeper.topUnchecked(jobs).title, 'daily-season-backfill 1997-1999');
+  // 1997-1999 has been on PROD since Sep 4 (1608 rows): ticked on Derik's ruling, #133
+  assert.equal(jobs[1].checked, true);
+  assert.equal(keeper.topUnchecked(jobs).title, 'team-colours recheck');
   for (const j of jobs) {
     const argv = keeper.dryRunArgv(j.fields['dry-run']); // throws on an apply flag or a non-script
     assert.ok(existsSync(path.join(ROOT, argv[0])), `${argv[0]} exists`);
