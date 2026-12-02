@@ -36,8 +36,11 @@ const totalsFingerprint = async (years) => {
 
 test('footballdb-import with no flags (the queue\'s dry-run command) writes nothing to the database', async () => {
   const jobs = parseQueue(readFileSync(path.join(ROOT, 'docs', 'crew', 'data-queue.md'), 'utf8'));
-  const job = jobs.find((j) => j.fields.parser === 'footballdb-import' && !j.checked);
-  assert.ok(job, 'an open footballdb-import job in docs/crew/data-queue.md');
+  // An open job if there is one, else the last one: the pin is the SCRIPT's no-flag default, which a
+  // ticked job's command still exercises (every footballdb job was ticked on Dec 2, #133).
+  const fdb = jobs.filter((j) => j.fields.parser === 'footballdb-import');
+  const job = fdb.find((j) => !j.checked) ?? fdb.at(-1);
+  assert.ok(job, 'a footballdb-import job in docs/crew/data-queue.md');
   const [node, script, ...args] = job.fields['dry-run'].split(/\s+/);
   assert.equal(node, 'node');
   assert.equal(script, 'scripts/footballdb-import.mjs');
