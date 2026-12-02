@@ -8,6 +8,17 @@
 //
 // Output: counts before/after, 10 sample rows, the dry-run file path, `APPLY: <command>`, SUMMARY.
 // Exit 1 when the data contradicts itself (see contradictions()).
+//
+// A REJECTED JOB IS NEVER PROPOSED AGAIN ON THE SAME DATA (dk-rejected-job, 2 Dec 2026: the 2000-2001
+// backfill was rejected in AVLIS on Dec 1 and Dec 2 and re-filed anyway, because this script always
+// took the top unchecked job and the Data Keeper - no arguments, no queue edits - could not skip it).
+// The queue entry carries `- rejected: <YYYY-MM-DD> fp=<12 hex>`, written by Derik's session. Each run
+// still dry-runs a rejected job (seconds) and fingerprints the result (fingerprint(): the totals lines
+// only, never the noisy ones); the same fingerprint = the data has not changed = skip it and move down
+// the queue. A different fingerprint = the data changed, so it is proposed again, saying it was rejected.
+// `rejected: <date>` with no fp = skipped without running until the line is removed.
+// SUMMARY carries fp=<the proposed job's fingerprint> skipped=<rejected jobs passed over>.
+import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -71,6 +82,28 @@ const PARSERS = {
   },
 };
 
+// The lines a job's fingerprint is made of, per parser: the totals, never the process ids, warnings or
+// the order of ids inside an AMBIGUOUS list (those differ every night on the same data).
+const FP_LINES = {
+  'footballdb-import': /^TOTALS |^\s+written=/,
+  'team-colours-fill': /^\s+(cfb|epl)\s+none |^\s+(FILL|UNFILLED)\s/,
+};
+
+/** PURE. 12 hex: the job's dry-run command + its totals lines (trimmed, sorted). Same data -> same fp. */
+export function fingerprint(job, out) {
+  const re = FP_LINES[job?.fields?.parser] ?? /^TOTALS |^SUMMARY /;
+  const lines = String(out).split('\n').filter((l) => re.test(l)).map((l) => l.trim().replace(/\s+/g, ' ')).sort();
+  return createHash('sha256').update(`${job?.fields?.['dry-run'] ?? ''}\n${lines.join('\n')}`).digest('hex').slice(0, 12);
+}
+
+/** PURE. The queue's `rejected:` field -> { date, fp|null }, or null when the job is not rejected. */
+export function rejectionOf(job) {
+  const v = job?.fields?.rejected;
+  if (!v) return null;
+  const m = String(v).match(/^(\d{4}-\d{2}-\d{2})(?:\s+fp=([0-9a-f]{12}))?\b/);
+  return { date: m?.[1] ?? String(v).slice(0, 10), fp: m?.[2] ?? null };
+}
+
 /** PURE. Lines that say the data disagrees with itself. */
 export function contradictions(out, parsed) {
   const found = [...String(out).matchAll(/^\s*(CONTRADICTION|CONFLICT)\b.*$/gim)].map((m) => m[0].trim());
@@ -124,42 +157,53 @@ export async function main({ argv, env }) {
   parseArgs(argv, []);
   const url = requireReaderUrl(env);
   const root = repoRoot(env);
-  const jobs = parseQueue(readFileSync(join(root, 'docs', 'crew', 'data-queue.md'), 'utf8'));
-  const job = topUnchecked(jobs);
-  if (!job) return { lines: ['data queue is empty: nothing to do'], summary: { status: 'ok', job: '-', rows_before: '-', rows_after: '-', would_change: '-', dry_run: '-' }, code: 0 };
-
-  const argvJob = dryRunArgv(job.fields['dry-run']);
-  if (!job.fields.apply) throw new SetupError(`job ${job.id} has no apply command to hand to Derik`, 'not_found', 'data-queue');
-  if (!existsSync(join(root, argvJob[0]))) throw new SetupError(`script ${argvJob[0]} not found in the checkout`, 'not_found', 'data-queue');
+  const jobs = parseQueue(readFileSync(join(root, 'docs', 'crew', 'data-queue.md'), 'utf8')).filter((j) => !j.checked);
+  const empty = (lines, skipped) => ({ lines, summary: { status: 'ok', job: '-', rows_before: '-', rows_after: '-', would_change: '-', dry_run: '-', fp: '-', skipped }, code: 0 });
+  if (!jobs.length) return empty(['data queue is empty: nothing to do'], 0);
 
   const childEnv = { PATH: env.PATH ?? '/usr/bin:/bin', HOME: env.HOME ?? homedir(), DATABASE_URL: url };
   const cfbd = readToken('cfbd.token', env);
   if (cfbd) childEnv.CFBD_API_KEY = cfbd;
-
-  const { code, out } = await runScript(root, argvJob, childEnv, env.CREW_JOB_TIMEOUT_MS ? Number(env.CREW_JOB_TIMEOUT_MS) : JOB_TIMEOUT_MS);
-  const clean = redact(out);
   const dir = env.CREW_DATA_DIR || join(homedir(), 'crew', 'data');
-  mkdirSync(dir, { recursive: true });
-  const file = join(dir, `${new Date().toISOString().slice(0, 10)}-${job.id}.txt`);
-  writeFileSync(file, `# ${job.title}\n# dry run: ${job.fields['dry-run']}\n# exit: ${code}\n\n${clean}`);
-  if (code !== 0) throw new SetupError(`job script exited ${code}; full output in ${file}`, 'unreachable', 'dry-run');
+  const skipped = [];
 
-  let before = null;
-  if (job.fields.parser === 'footballdb-import') before = await footballdbRowsBefore(url, argvJob.slice(1));
-  const a = assess(job, clean, before);
-  const bad = a.contradictions.length > 0;
-  const lines = [
-    `job: ${job.title}`,
-    `counts: before=${a.rowsBefore ?? '-'} after=${a.rowsAfter ?? '-'} would_change=${a.wouldChange}`,
-    `sample rows (${a.samples.length} of ${SAMPLE_ROWS}):`,
-    ...a.samples.map((s) => `  ${s.trim()}`),
-    ...(bad ? ['CONTRADICTIONS:', ...a.contradictions.map((c) => `  ${c}`)] : []),
-    `dry run output: ${file}`,
-    `APPLY: ${job.fields.apply}`,
-  ];
-  return {
-    lines,
-    summary: { status: bad ? 'regression' : 'ok', job: job.id, rows_before: a.rowsBefore ?? '-', rows_after: a.rowsAfter ?? '-', would_change: a.wouldChange, dry_run: file },
-    code: bad ? 1 : 0,
-  };
+  for (const job of jobs) {
+    const rejected = rejectionOf(job);
+    if (rejected && !rejected.fp) { skipped.push(`skipped: ${job.title} (rejected ${rejected.date})`); continue; }
+    const argvJob = dryRunArgv(job.fields['dry-run']);
+    if (!job.fields.apply) throw new SetupError(`job ${job.id} has no apply command to hand to Derik`, 'not_found', 'data-queue');
+    if (!existsSync(join(root, argvJob[0]))) throw new SetupError(`script ${argvJob[0]} not found in the checkout`, 'not_found', 'data-queue');
+
+    const { code, out } = await runScript(root, argvJob, childEnv, env.CREW_JOB_TIMEOUT_MS ? Number(env.CREW_JOB_TIMEOUT_MS) : JOB_TIMEOUT_MS);
+    const clean = redact(out);
+    mkdirSync(dir, { recursive: true });
+    const file = join(dir, `${new Date().toISOString().slice(0, 10)}-${job.id}.txt`);
+    writeFileSync(file, `# ${job.title}\n# dry run: ${job.fields['dry-run']}\n# exit: ${code}\n\n${clean}`);
+    if (code !== 0) throw new SetupError(`job script exited ${code}; full output in ${file}`, 'unreachable', 'dry-run');
+
+    const fp = fingerprint(job, clean);
+    if (rejected && rejected.fp === fp) { skipped.push(`skipped: ${job.title} (rejected ${rejected.date}, data unchanged, fp=${fp})`); continue; }
+
+    let before = null;
+    if (job.fields.parser === 'footballdb-import') before = await footballdbRowsBefore(url, argvJob.slice(1));
+    const a = assess(job, clean, before);
+    const bad = a.contradictions.length > 0;
+    const lines = [
+      ...skipped,
+      `job: ${job.title}`,
+      ...(rejected ? [`previously rejected ${rejected.date} (fp=${rejected.fp}); the data has changed since (fp=${fp})`] : []),
+      `counts: before=${a.rowsBefore ?? '-'} after=${a.rowsAfter ?? '-'} would_change=${a.wouldChange}`,
+      `sample rows (${a.samples.length} of ${SAMPLE_ROWS}):`,
+      ...a.samples.map((x) => `  ${x.trim()}`),
+      ...(bad ? ['CONTRADICTIONS:', ...a.contradictions.map((c) => `  ${c}`)] : []),
+      `dry run output: ${file}`,
+      `APPLY: ${job.fields.apply}`,
+    ];
+    return {
+      lines,
+      summary: { status: bad ? 'regression' : 'ok', job: job.id, rows_before: a.rowsBefore ?? '-', rows_after: a.rowsAfter ?? '-', would_change: a.wouldChange, dry_run: file, fp, skipped: skipped.length },
+      code: bad ? 1 : 0,
+    };
+  }
+  return empty([...skipped, 'every unchecked job is rejected on unchanged data: nothing to propose'], skipped.length);
 }
