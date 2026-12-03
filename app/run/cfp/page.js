@@ -12,7 +12,7 @@ import SiteFooter from '@/components/SiteFooter';
 import { runView } from '@/lib/run/entry';
 import { myLeagues } from '@/lib/leagues/core';
 import { cfpStripFor, burnedList } from '@/lib/run/cfp';
-import { fiveSlots, cfpShort, CFP_SPORT } from '@/lib/run/cfpView';
+import { fiveSlots, cfpShort, roundTitle, CFP_SPORT } from '@/lib/run/cfpView';
 import { runSport, seasonNowFor } from '@/lib/run/sports';
 import { screenOf } from '@/lib/run/footballScreens';
 import CfpHead from '@/components/run/cfp/CfpHead';
@@ -38,7 +38,7 @@ export default async function CfpFivePage({ sport = CFP_SPORT } = {}) {
   ]);
   const spec = runSport(sport);
   const slots = fiveSlots(view);
-  const roundLabel = view?.contest?.round ? spec.roundLabel[view.contest.round] : null;
+  const roundLabel = view?.contest ? roundTitle(view.contest, sport) : null;
   const canEnter = g.access.enter && view?.phase === 'open';
   const boards = [
     { key: 'sportsvyn', name: 'Sportsvyn', href: `${sc.base}/board` },

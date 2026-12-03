@@ -70,13 +70,14 @@ test('THE STRIP reads WC / DIV / CONF / SB LXI with the published dates, the rou
   assert.match(h, /<b>SB LXI<\/b><span>Feb 14<\/span>/);
 });
 
-test('YOUR SIX for the NFL: the same six slots, every link under /run/nfl, nothing under /run/cfp', () => {
-  const slots = view.fiveSlots({ pool: POOL, slots: [{ slot: 'qb', playerId: '210', teamId: 21, name: 'P. 210', team: 'BUF' }] });
+test('YOUR SIX for the NFL: QB, RB, WR, TE, FLEX, FLEX, every link under /run/nfl, nothing under /run/cfp', () => {
+  const slots = view.fiveSlots({ contest: { sport: 'nfl' }, pool: POOL, slots: [{ slot: 'qb', playerId: '210', teamId: 21, name: 'P. 210', team: 'BUF' }] });
   const h = html(M.CfpFive, { contestId: 9, slots, strip: view.roundStrip({ sport: 'nfl' }), base: '/run/nfl', canEnter: true, signedIn: true,
     burned: [{ playerId: '9', name: 'Old Pick', short: 'WC' }],
     boards: [{ key: 'sportsvyn', name: 'Sportsvyn', href: '/run/nfl/board' }] });
-  assert.deepEqual([...h.matchAll(/data-slot="(\w+)" data-filled/g)].map((m) => m[1]), ['qb', 'rb', 'wr1', 'wr2', 'flex', 'flex2']);
+  assert.deepEqual([...h.matchAll(/data-slot="(\w+)" data-filled/g)].map((m) => m[1]), ['qb', 'rb', 'wr1', 'te', 'flex', 'flex2']);
   assert.match(h, /href="\/run\/nfl\/pick\?slot=wr1">\+ Add a WR</);
+  assert.match(h, /href="\/run\/nfl\/pick\?slot=te">\+ Add a TE</);
   assert.match(h, /href="\/run\/nfl\/pick\?slot=qb">Swap</);
   assert.doesNotMatch(h, /\/run\/cfp/);
   assert.match(h, /Old Pick \(WC\)/);
@@ -110,18 +111,21 @@ test('THE PICKER for the NFL: player links under /run/nfl, the bye club says why
 });
 
 test('ADD on the NFL picker saves through the same action and lands back on /run/nfl', async () => {
-  const rows = view.pickRows(POOL, { slot: 'wr2', clubs: CLUBS, games: GAMES, now: NOW, sport: 'nfl' });
+  // the TE slot is TE only: the WR is greyed there
+  const te = view.pickRows(POOL, { slot: 'te', clubs: CLUBS, games: GAMES, now: NOW, sport: 'nfl' });
+  assert.equal(te.find((r) => r.playerId === '211').reason, 'wrong_kind');
+  const rows = view.pickRows(POOL, { slot: 'wr1', clubs: CLUBS, games: GAMES, now: NOW, sport: 'nfl' });
   const root = createRoot(document.getElementById('root')); roots.add(root);
-  await act(async () => root.render(React.createElement(M.CfpPicker, { rows, contestId: 9, slot: 'wr2', teams: CLUBS, days: [], canEnter: true, base: '/run/nfl' })));
+  await act(async () => root.render(React.createElement(M.CfpPicker, { rows, contestId: 9, slot: 'wr1', teams: CLUBS, days: [], canEnter: true, base: '/run/nfl' })));
   action.calls.length = 0;
   await act(async () => document.querySelector('[data-add="211"]').click());
-  assert.deepEqual(action.calls[0], { c: 9, s: 'wr2', p: { playerId: '211', teamId: 21, kind: 'WR', position: 'WR', name: 'P. 211', team: 'BUF' } });
+  assert.deepEqual(action.calls[0], { c: 9, s: 'wr1', p: { playerId: '211', teamId: 21, kind: 'WR', position: 'WR', name: 'P. 211', team: 'BUF' } });
   assert.equal(nav.pushes.at(-1), '/run/nfl');
 });
 
 test('HOW IT WORKS for the NFL: the rules name the one bye seed; the scoring card is the Weekly\'s PPR table', () => {
   const h = html(M.CfpHow, { rules: view.cfpRules('nfl'), card: view.scoringCard() });
-  assert.match(h, /Pick 6 a round: QB, RB, WR, WR, FLEX, FLEX\. each FLEX takes RB, WR or TE/);
+  assert.match(h, /Pick 6 a round: QB, RB, WR, TE, FLEX, FLEX\. each FLEX takes RB, WR or TE/);
   assert.match(h, /Your one six counts/);
   assert.doesNotMatch(h, /five/i);
   assert.match(h, /The 1 seed in each conference has a first-round bye/);

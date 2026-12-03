@@ -13,8 +13,7 @@ import SiteFooter from '@/components/SiteFooter';
 import LiveRefresh from '@/components/scores/LiveRefresh';
 import { cfpLive } from '@/lib/run/cfp';
 import { myLeagues, leagueMemberIds } from '@/lib/leagues/core';
-import { CFP_SPORT } from '@/lib/run/cfpView';
-import { runSport } from '@/lib/run/sports';
+import { CFP_SPORT, roundTitle } from '@/lib/run/cfpView';
 import { screenOf } from '@/lib/run/footballScreens';
 import CfpHead from '@/components/run/cfp/CfpHead';
 import CfpLive from '@/components/run/cfp/CfpLive';
@@ -34,8 +33,7 @@ export default async function CfpLivePage({ searchParams, sport = CFP_SPORT }) {
   const live = g.contest
     ? await cfpLive(g.contest, { viewerId: g.uid, memberIds, now: new Date() }).catch(() => ({ rows: [], anyLive: false }))
     : { rows: [], anyLive: false };
-  const round = g.contest?.meta?.round ?? null;
-  const roundLabel = round ? runSport(sport).roundLabel[round] : null;
+  const roundLabel = g.contest ? roundTitle(g.contest, sport) : null;
 
   return (
     <div className="cfp" data-sport={sport}>
