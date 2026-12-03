@@ -33,6 +33,9 @@ console.log(new Date().toISOString(), `daily-tick starting: pid=${process.pid} h
 
 const { neon } = await import('@neondatabase/serverless');
 const { tick } = await import('../../lib/daily/seasonBoardTick.js');
+// THE NFL INJURY SYNC rides this tick (3 Dec): it runs itself every 30 min and in the 2 h before each
+// Run NFL lock (lib/run/nflInjuries.js syncDue), recorded in sync_runs and alerted on failure. Never throws.
+const { maybeSyncNflInjuries } = await import('../../lib/run/nflInjuries.js');
 
 // THE BOOT CHECK (lib/ops/bootCheck.mjs): with --boot-check, exit 0 here,
 // imported and built, before the tick writes anything. A no-op otherwise.
@@ -41,6 +44,9 @@ await bootCheckGate('daily-tick');
 
 const sql = neon(process.env.DATABASE_URL);
 const now = new Date().toISOString();
+
+const inj = await maybeSyncNflInjuries(sql, { now: new Date(now) });
+if (inj.ran) console.log(`[daily-tick] nfl-injuries ${inj.why} ok=${inj.ok} run=${inj.id}`);
 
 try {
   const r = await tick(sql, now);
