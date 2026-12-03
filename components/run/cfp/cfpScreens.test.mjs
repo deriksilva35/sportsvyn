@@ -342,22 +342,29 @@ test('PLAYER CARD ADD: same action as the row, pending/ADDED label, push back to
 // ---------------------------------------------------------------------------
 const COLS = [{ round: 'wild_card', short: 'WC' }, { round: 'divisional', short: 'DIV' }, { round: 'conference', short: 'CONF' }, { round: 'super_bowl', short: 'SB' }];
 
-test('BOARD CHIPS: the two actions come LAST, after Sportsvyn and every league; signed out they link to sign-in', () => {
+test('BOARD CHIPS: the two actions are their own line OUTSIDE the scrolling row (3 Dec); signed out they link to sign-in', () => {
   const h = html(M.CfpBoard, { rows: [], columns: COLS, leagues: [{ id: 4, name: 'Silva Family' }, { id: 5, name: 'Work' }], viewerId: 7, base: '/run/nfl', sport: 'nfl' });
-  const chips = [...new JSDOM(h).window.document.querySelectorAll('.cf-chips > .cf-chip')].map((c) => c.textContent);
-  assert.deepEqual(chips, ['Sportsvyn', 'Silva Family', 'Work', '+ Start a league', 'Join with code']);
+  const doc = new JSDOM(h).window.document;
+  const chips = [...doc.querySelectorAll('.cf-chips > .cf-chip')].map((c) => c.textContent);
+  assert.deepEqual(chips, ['Sportsvyn', 'Silva Family', 'Work']);
+  assert.equal(doc.querySelector('.cf-chips [data-action]'), null, 'no action inside the scrolling row');
+  assert.equal(doc.querySelector('.cf-chipbar > .cf-acts').textContent, '+ Start a league · Join with code');
   const out = new JSDOM(html(M.CfpBoard, { rows: [], columns: COLS, viewerId: null, base: '/run/nfl', sport: 'nfl', signinHref: '/signin?next=x' })).window.document;
   assert.equal(out.querySelector('[data-action="start"]').getAttribute('href'), '/signin?next=x');
   assert.equal(out.querySelector('[data-action="join"]').getAttribute('href'), '/signin?next=x');
   assert.equal(out.querySelector('button[data-action]'), null, 'no sheet to open when signed out');
 });
 
-test('BOARD CHIPS: the row scrolls sideways and never wraps (css)', () => {
+test('BOARD CHIPS: a phone scrolls sideways with an edge fade; a wide screen wraps (css)', () => {
   const css = readFileSync(path.join(__dirname, '../../../app/run/cfp/cfp.css'), 'utf8');
   const rule = css.match(/\.cf-chips \{[^}]*\}/)[0];
   assert.match(rule, /flex-wrap: nowrap/);
   assert.match(rule, /overflow-x: auto/);
   assert.match(css.match(/\.cf-chip \{[^}]*\}/)[0], /flex: 0 0 auto/);
+  assert.match(css, /\.cf-chips-wrap::after \{[^}]*linear-gradient/, 'the fade says there is more');
+  const wide = css.slice(css.indexOf('@media (min-width: 720px)'));
+  assert.match(wide, /\.cf-chips \{ flex-wrap: wrap; overflow-x: visible; \}/);
+  assert.match(wide, /\.cf-chips-wrap::after \{ display: none; \}/);
 });
 
 test('START SHEET: Create files the league on THIS sport, then shows the code and the invite link with Share', async () => {
@@ -399,10 +406,11 @@ test('JOIN SHEET: a code lands on that league\'s board URL; a short code is refu
 
 test('TEST RUN COLUMNS: the heads read the test labels, and the row cells key into them', () => {
   const columns = leagueView.previewColumns('nfl', [{ label: 'TEST RD 2', roundIndex: 2 }, { label: 'TEST RD 1', roundIndex: 1 }]);
-  assert.deepEqual(columns.map((c) => c.short), ['TEST RD 1', 'TEST RD 2']);
+  assert.deepEqual(columns.map((c) => c.short), ['RD 1', 'RD 2'], 'the head drops TEST (the PREVIEW tag says it)');
+  assert.deepEqual(columns.map((c) => c.label), ['TEST RD 1', 'TEST RD 2']);
   const rows = [{ userId: 7, handle: 'me', rank: 1, points: 30, rounds: { wild_card: { kind: 'points', points: 10 }, divisional: { kind: 'points', points: 20 } } }];
   const doc = new JSDOM(html(M.CfpBoard, { rows, columns, viewerId: 7, preview: true, base: '/run/nfl', sport: 'nfl' })).window.document;
-  assert.deepEqual([...doc.querySelectorAll('.cf-rk.hd .c')].map((c) => c.textContent), ['TEST RD 1', 'TEST RD 2']);
+  assert.deepEqual([...doc.querySelectorAll('.cf-rk.hd .c')].map((c) => c.textContent), ['RD 1', 'RD 2']);
   assert.deepEqual([...doc.querySelectorAll('.cf-rk.you .c')].map((c) => c.textContent), ['10', '20']);
   assert.doesNotMatch(doc.body.textContent, /\bWC\b|\bDIV\b|CONF|SB LXI/);
 });
