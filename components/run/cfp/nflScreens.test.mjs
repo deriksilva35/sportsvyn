@@ -168,3 +168,11 @@ test('THE ROUTES: /run/nfl renders the CFP pages with sport nfl; the gate is the
   const lib = read('lib/run/cfp.js');
   assert.match(lib, /isFootballSport\(c\.sport\)/);
 });
+
+test('YOUR SIX on a TEST round says the picks are cleared and the leagues stay (3 Dec); a real round does not', () => {
+  const slots = view.fiveSlots({ contest: { sport: 'nfl' }, pool: POOL, slots: [] });
+  const t = html(M.CfpFive, { contestId: 9, slots, strip: [], base: '/run/nfl', canEnter: true, signedIn: true, preview: true });
+  assert.match(t, /data-preview-note="1">Test round - picks are cleared after it settles\. Your leagues stay\.</);
+  const r = html(M.CfpFive, { contestId: 9, slots, strip: [], base: '/run/nfl', canEnter: true, signedIn: true });
+  assert.doesNotMatch(r, /data-preview-note/);
+});

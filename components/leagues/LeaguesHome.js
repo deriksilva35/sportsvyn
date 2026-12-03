@@ -51,7 +51,7 @@ export function LeagueActions() {
 }
 
 /** The INVITED card: a league a link named, one tap from joining. */
-export function InvitedCard({ inviteKey, name, line, refusal = null, already = false, leagueId = null }) {
+export function InvitedCard({ inviteKey, name, line, refusal = null, already = false, leagueId = null, landHref = null }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
   const router = useRouter();
@@ -60,7 +60,7 @@ export function InvitedCard({ inviteKey, name, line, refusal = null, already = f
     const res = await joinInviteAction(inviteKey).catch(() => ({ ok: false, reason: REFUSALS.failed }));
     setBusy(false);
     if (!res.ok) { setErr(res.reason); return; }
-    router.replace(`/leagues/${res.leagueId}`);
+    router.replace(landHref ?? `/leagues/${res.leagueId}`);
     router.refresh();
   }
   return (
@@ -70,7 +70,7 @@ export function InvitedCard({ inviteKey, name, line, refusal = null, already = f
       {refusal && <p className="lv-refusal">{refusal}</p>}
       <div className="lv-invited-row">
         {already ? (
-          <Link className="lv-btn lv-btn--primary" href={`/leagues/${leagueId}`}>You&rsquo;re in - open it</Link>
+          <Link className="lv-btn lv-btn--primary" href={landHref ?? `/leagues/${leagueId}`}>You&rsquo;re in - open it</Link>
         ) : !refusal ? (
           <button type="button" className="lv-btn lv-btn--primary" onClick={join} disabled={busy}>{busy ? 'Joining…' : 'Join'}</button>
         ) : null}

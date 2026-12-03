@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { loadEnvFile } from './player-status-apply.mjs';
-import { refusal, parseArgs, undoPath } from './run-preview-wipe.mjs';
+import { refusal, parseArgs, undoPath, childTables, KEEP } from './run-preview-wipe.mjs';
 
 loadEnvFile();
 const { neon } = await import('@neondatabase/serverless');
@@ -19,7 +19,7 @@ const SEASON = 2095;
 const TAG = `runwipe-${process.pid}-${Date.now()}`;
 const dayAt = (n) => new Date(Date.UTC(2095, 0, 1) + ((Date.now() % 3000) + n) * 86_400_000).toISOString().slice(0, 10);
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'runwipe-'));
-const made = { matches: [], contests: [], users: [] };
+const made = { matches: [], contests: [], users: [], leagues: [] };
 const quiet = () => {};
 let league; let teams; let userId;
 
@@ -52,6 +52,7 @@ after(async () => {
   await sql`DELETE FROM sync_runs WHERE source = 'push' AND summary->>'eventId' = ANY(${made.contests.map((i) => `run-settled:${i}`)})`;
   await sql`DELETE FROM contests WHERE id = ANY(${made.contests})`;
   await sql`DELETE FROM matches WHERE id = ANY(${made.matches})`;
+  await sql`DELETE FROM player_leagues WHERE id = ANY(${made.leagues})`;
   await sql`DELETE FROM users WHERE id = ANY(${made.users})`;
   const [left] = await sql`SELECT (SELECT count(*)::int FROM contests WHERE id = ANY(${made.contests})) c, (SELECT count(*)::int FROM matches WHERE id = ANY(${made.matches})) m, (SELECT count(*)::int FROM users WHERE id = ANY(${made.users})) u`;
   assert.deepEqual(left, { c: 0, m: 0, u: 0 }, 'teardown removed every fixture');
@@ -127,4 +128,34 @@ test('DEV: refuses an unsettled preview, a non-preview run round and a non-run c
   assert.equal((await sql`SELECT count(*)::int n FROM contests WHERE id = ANY(${[id, real.id, other.id]})`)[0].n, 3, 'all three survive');
   const files = fs.existsSync(path.join(home, 'undo')) ? fs.readdirSync(path.join(home, 'undo')) : [];
   assert.equal(files.filter((f) => [id, real.id, other.id].some((n) => f.includes(`-wipe-${n}-`))).length, 0, 'no undo file for any refusal');
+});
+
+test('pure: a league table that ever gains an FK to contests is REFUSED, never wiped (3 Dec)', async () => {
+  for (const t of ['player_leagues', 'public.league_members', 'player_league_games', 'league_events']) assert.match(t, KEEP, t);
+  for (const t of ['contest_entries', 'live_board_snapshots', 'draft_contest_boards']) assert.doesNotMatch(t, KEEP, t);
+  const fake = { query: async () => [{ tbl: 'public.contest_entries', col: 'contest_id', width: 1 }, { tbl: 'public.league_members', col: 'contest_id', width: 1 }] };
+  await assert.rejects(() => childTables(fake), /a league table now references contests/);
+});
+
+test('DEV: LEAGUES SURVIVE THE WIPE - the league, its members, its join code and invite token (3 Dec)', async () => {
+  const { createRunLeague } = await import('../lib/leagues/core.js');
+  const [{ id: friend }] = await sql`INSERT INTO users (handle, name, first_seen_context) VALUES (${`${TAG}-f`}, 'Run wipe friend', 'test') RETURNING id`;
+  made.users.push(friend);
+  const lg = await createRunLeague(userId, `Wipe keep ${process.pid}`, { sport: 'cfb', season: SEASON });
+  assert.equal(lg.ok, true, JSON.stringify(lg));
+  const leagueId = lg.leagueId ?? lg.id ?? lg.league?.id;
+  made.leagues.push(leagueId);
+  await sql`INSERT INTO league_members (league_id, user_id) VALUES (${leagueId}, ${friend}) ON CONFLICT DO NOTHING`;
+  const before = (await sql`SELECT join_code, invite_token, (SELECT count(*)::int FROM league_members WHERE league_id = ${leagueId}) AS members FROM player_leagues WHERE id = ${leagueId}`)[0];
+  assert.equal(before.members, 2);
+
+  const id = await previewRound('keep', dayAt(9));
+  await sql`INSERT INTO contest_entries (contest_id, user_id, lineup, score) VALUES (${id}, ${friend}, '{"qb":{"playerId":"1","teamId":1,"name":"X"}}'::jsonb, 7)`;
+  await sql`UPDATE contests SET settled = true WHERE id = ${id}`;
+  const done = await wipe({ sql, contestId: id, home, target: 'dev', apply: true, log: quiet });
+  assert.equal(done.ok, true);
+  assert.equal((await countFor(id)).e, 0, 'the test round\'s picks are gone');
+  const after = (await sql`SELECT join_code, invite_token, (SELECT count(*)::int FROM league_members WHERE league_id = ${leagueId}) AS members FROM player_leagues WHERE id = ${leagueId}`)[0];
+  assert.deepEqual(after, before, 'league, members, join code and invite token unchanged');
+  assert.ok(!Object.keys(done.counts).some((t) => KEEP.test(t)), 'no league table in the plan');
 });

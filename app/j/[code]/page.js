@@ -87,13 +87,13 @@ export default async function InvitePage({ params }) {
             <p className="lv-hero-line">{rulesLine(lg)}</p>
             {windowLine && <p className="lv-hero-line">{windowLine}</p>}
             {p.already ? (
-              <Link className="lv-btn lv-btn--primary lv-btn--block" href={leagueHref(lg.id)}>You&rsquo;re in - open the league</Link>
+              <Link className="lv-btn lv-btn--primary lv-btn--block" href={lg.landHref ?? leagueHref(lg.id)}>You&rsquo;re in - open the league</Link>
             ) : p.reason ? (
               <p className="lv-refusal" role="status">{REFUSALS[p.reason] ?? REFUSALS.failed}.</p>
             ) : uid == null ? (
               <a className="lv-btn lv-btn--primary lv-btn--block" href={shellSigninHref(dest, isShell)}>Sign in to join</a>
             ) : (
-              <InviteJoin inviteKey={key.value} name={lg.name} />
+              <InviteJoin inviteKey={key.value} name={lg.name} landHref={lg.landHref ?? null} />
             )}
             <p className="lv-note">Free, always. Your picks stay yours; the league just puts your people on one board.</p>
           </section>

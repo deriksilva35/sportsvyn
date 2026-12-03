@@ -17,7 +17,7 @@ import { CfpClearButton } from './CfpButtons.js';
 export default function CfpFive({
   contestId = null, roundLabel = null, slots = [], strip = [], burned = [], boards = [],
   canEnter = false, signedIn = false, signinHref = '/signin', phase = 'open', total = null,
-  base = '/run/cfp',
+  base = '/run/cfp', preview = false,
 }) {
   const filled = slots.filter((s) => s.playerId != null).length;
   return (
@@ -27,6 +27,7 @@ export default function CfpFive({
         <h2>{roundLabel ?? 'Your six'}</h2>
         <small>{phase === 'open' ? `${filled} of ${slots.length} set` : total != null ? `${total} pts` : null}</small>
       </div>
+      {preview ? <p className="cf-note" data-preview-note="1">Test round - picks are cleared after it settles. Your leagues stay.</p> : null}
       <div className="cf-card" data-five="1">
         {slots.map((s) => (
           <div key={s.slot} className="cf-slot" data-slot={s.slot} data-filled={s.playerId != null ? '1' : '0'}>

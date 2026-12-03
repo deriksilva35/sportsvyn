@@ -17,7 +17,9 @@
 //     rosters, scores, house entries), live_board_snapshots, draft_contest_boards.
 //   * the push send-once ledgers, keyed by the contest id inside an event string (no FK):
 //       sync_runs  (source 'push', summary->>'eventId')   and   push_sends (event_key)
-//     for run-open:<id>, run-settled:<id>, run-reminder:<id>:<day>.
+//     for run-open:<id>, run-settled:<id>, run-reminder:<id>:<day>, run-swap:<id>:<player>:<v>.
+//   NEVER a league: player_leagues, league_members, join codes and invite tokens survive (KEEP, refused
+//   if a league table ever gains an FK to contests).
 //   Derived, so nothing to delete: the burn (usedPlayers reads contest_entries), board ranks and league
 //   standings (lib/leagues/results.js reads contests + contest_entries), alerts (computed per send).
 //
@@ -57,7 +59,12 @@ export function refusal(c) {
 }
 
 // Event strings the push ledgers key a Run round by (lib/push, app/api/cron/run-*).
-const eventPatterns = (id) => ({ exact: [`run-open:${id}`, `run-settled:${id}`], like: `run-reminder:${id}:%` });
+const eventPatterns = (id) => ({ exact: [`run-open:${id}`, `run-settled:${id}`], like: `run-reminder:${id}:%`, swap: `run-swap:${id}:%` });
+
+// LEAGUES SURVIVE A WIPE (Derik, 3 Dec: testers must not have to rejoin). No league table references
+// contests today (player_leagues, league_members, league_events, league_removals, player_league_games
+// hang off player_leagues / users), so a wipe never reaches them; this REFUSES if a future FK changes that.
+export const KEEP = /(^|\.)(player_leagues|player_league_\w+|league_\w+)$/;
 
 /** Tables with a single-column FK to contests(id), read off the catalog. */
 export async function childTables(sql) {
@@ -69,6 +76,8 @@ export async function childTables(sql) {
       JOIN pg_attribute a ON a.attrelid = k.conrelid AND a.attnum = k.conkey[1]
      WHERE k.contype = 'f' AND k.confrelid = 'public.contests'::regclass
      ORDER BY 1`);
+  const leagues = rows.filter((r) => KEEP.test(r.tbl));
+  if (leagues.length) throw new Error(`a league table now references contests (${leagues.map((r) => r.tbl).join(', ')}): a wipe would reach leagues; refused`);
   const multi = rows.filter((r) => r.width !== 1);
   if (multi.length) throw new Error(`multi-column FK to contests on ${multi.map((r) => r.tbl).join(', ')}; extend the script`);
   return rows.map((r) => ({ table: r.tbl.replace(/^public\./, ''), qualified: r.tbl, col: r.col }));
@@ -88,15 +97,15 @@ export async function buildPlan(sql, id) {
   }));
   plan.push({
     table: 'push_sends',
-    select: 'SELECT to_jsonb(t) AS row FROM push_sends t WHERE t.event_key = ANY($1) OR t.event_key LIKE $2',
-    del: 'DELETE FROM push_sends WHERE event_key = ANY($1) OR event_key LIKE $2',
-    params: [ev.exact, ev.like],
+    select: 'SELECT to_jsonb(t) AS row FROM push_sends t WHERE t.event_key = ANY($1) OR t.event_key LIKE $2 OR t.event_key LIKE $3',
+    del: 'DELETE FROM push_sends WHERE event_key = ANY($1) OR event_key LIKE $2 OR event_key LIKE $3',
+    params: [ev.exact, ev.like, ev.swap],
   });
   plan.push({
     table: 'sync_runs',
-    select: "SELECT to_jsonb(t) AS row FROM sync_runs t WHERE t.source = 'push' AND (t.summary->>'eventId' = ANY($1) OR t.summary->>'eventId' LIKE $2)",
-    del: "DELETE FROM sync_runs WHERE source = 'push' AND (summary->>'eventId' = ANY($1) OR summary->>'eventId' LIKE $2)",
-    params: [ev.exact, ev.like],
+    select: "SELECT to_jsonb(t) AS row FROM sync_runs t WHERE t.source = 'push' AND (t.summary->>'eventId' = ANY($1) OR t.summary->>'eventId' LIKE $2 OR t.summary->>'eventId' LIKE $3)",
+    del: "DELETE FROM sync_runs WHERE source = 'push' AND (summary->>'eventId' = ANY($1) OR summary->>'eventId' LIKE $2 OR summary->>'eventId' LIKE $3)",
+    params: [ev.exact, ev.like, ev.swap],
   });
   plan.push({
     table: 'contests',
