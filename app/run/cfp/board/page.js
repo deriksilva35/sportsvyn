@@ -14,7 +14,7 @@ import SiteFooter from '@/components/SiteFooter';
 import LiveRefresh from '@/components/scores/LiveRefresh';
 import { runLive } from '@/lib/boards/mlb';
 import { roundColumnsFor } from '@/lib/run/board';
-import { previewColumns } from '@/lib/run/leagueView';
+import { previewColumns, previewRoundsLeft } from '@/lib/run/leagueView';
 import { sql } from '@/lib/db';
 import { settledRounds } from '@/lib/run/create';
 import { myLeagues, leagueMemberIds, leagueMemberJoins } from '@/lib/leagues/core';
@@ -31,7 +31,7 @@ export const metadata = { title: 'Board · The Run · CFP - Sportsvyn' };
 
 async function previewContestsOf(season, sport) {
   return sql`
-    SELECT c.meta->>'label' AS label, (c.meta->>'roundIndex')::int AS "roundIndex"
+    SELECT c.meta->>'label' AS label, (c.meta->>'roundIndex')::int AS "roundIndex", c.settled
       FROM contests c
      WHERE c.game_type = 'run' AND c.sport = ${sport} AND c.season_year = ${season}
        AND COALESCE((c.meta->>'preview')::boolean, false)
@@ -58,7 +58,8 @@ export default async function CfpBoardPage({ searchParams, sport = CFP_SPORT }) 
   // way runBoard keys a preview round (meta.roundIndex), not WC/DIV/CONF/SB.
   const columns = (g.preview ? previewColumns(sport, tests) : null)
     ?? roundColumnsFor(sport).map((c) => ({ ...c, short: cfpShort(c.round, sport) }));
-  const roundsLeft = runSport(sport).rounds.length - done.length;
+  // A TEST run counts its own rounds (2 for NFL TEST), not the real four (3 Dec).
+  const roundsLeft = g.preview && tests.length ? previewRoundsLeft(tests) : runSport(sport).rounds.length - done.length;
 
   return (
     <div className="cfp" data-sport={sport}>
