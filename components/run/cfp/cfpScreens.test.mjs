@@ -277,10 +277,11 @@ test('SCREEN 5 - live round: rank, "N playing · N to go", points, LINEUP; ANOTH
   assert.equal([...h.matchAll(/class="cf-lu">LINEUP</g)].length, 2);
 });
 
-test('SCREEN 6 - how it works: five rules, and the scoring card is the table\'s', async () => {
+test('SCREEN 6 - how it works: six rules (the last: private leagues are members only), and the scoring card is the table\'s', async () => {
   const { SCORING, RECEPTION_PTS } = await import('../../../lib/fantasy/scoring.js');
   const h = html(M.CfpHow, {});
-  assert.equal([...h.matchAll(/data-rule="\d"/g)].length, 5);
+  assert.equal([...h.matchAll(/data-rule="\d"/g)].length, 6);
+  assert.match(h, /Private leagues are members only\. House entries play only on the Sportsvyn board/);
   const keep = SCORING.passTd;
   try {
     SCORING.passTd = keep + 7;
