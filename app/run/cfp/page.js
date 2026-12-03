@@ -55,7 +55,7 @@ export default async function CfpFivePage({ sport = CFP_SPORT } = {}) {
           <CfpFive contestId={view.contest.id} roundLabel={roundLabel} slots={slots} strip={strip} base={sc.base}
             burned={burned.map((b) => ({ ...b, short: cfpShort(b.round, sport) }))} boards={boards}
             canEnter={canEnter} signedIn={g.uid != null} signinHref={g.signinHref}
-            phase={view.phase} total={view.total} />
+            phase={view.phase} total={view.total} preview={g.preview} />
         ) : (
           <CfpFive strip={strip} slots={slots} boards={boards} canEnter={false} base={sc.base}
             signedIn={g.uid != null} signinHref={g.signinHref} />
