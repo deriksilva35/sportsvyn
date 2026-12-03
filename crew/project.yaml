@@ -35,7 +35,7 @@ start_gates:
   fixer: subscription ($0); 25 min/session; 3/day
 soul_refs:
   watcher: 3f0bddb2  # v1.5.12, installed by CrewOS Dec 1 2026 23:05Z (card 0127)
-  data_keeper: 5bce9697  # v1.5.2, installed + registered Nov 11 2026
+  data_keeper: 24a622f6  # v1.5.3, installed by CrewOS Dec 2 2026 17:40 (SOUL sha256 b9ddaaf4; crew worktree at 24a622f6)
   fixer: 263995f7
 db_role: crew_reader (SELECT on crew_stats views only)
 watch_rules: crew/watch-rules.md  # installed into the Watcher workspace at docs/crew/watch-rules.md; GAME G1-G7, PROVIDER P1-P8, COST C1-C3
