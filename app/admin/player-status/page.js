@@ -9,7 +9,7 @@
 import { revalidatePath } from 'next/cache';
 import { sql } from '@/lib/db';
 import { requireAdmin } from '@/lib/admin/requireAdmin';
-import { STATUSES, STATUS_LABEL } from '@/lib/run/status';
+import { STATUSES, STATUS_LABEL, clearAdminStatus } from '@/lib/run/status';
 import { applyPlayerStatus, STATUS_SPORTS } from '@/lib/run/statusApply';
 
 export const dynamic = 'force-dynamic';
@@ -31,13 +31,22 @@ async function setStatusAction(formData) {
   revalidatePath('/admin/player-status');
 }
 
+// "Back to feed": the NFL has an injury feed (lib/run/nflInjuries.js), and an admin row wins over it
+// until it is cleared here. The next sync run decides the player's status again.
+async function clearStatusAction(formData) {
+  'use server';
+  await requireAdmin();
+  await clearAdminStatus({ sport: sportOf(formData.get('sport')), playerId: formData.get('player_id') });
+  revalidatePath('/admin/player-status');
+}
+
 export default async function PlayerStatusPage({ searchParams }) {
   const sp = (await searchParams) ?? {};
   const q = String(sp.q ?? '').trim().slice(0, 80);
   const SPORT = sportOf(sp.sport);
   const like = `%${q}%`;
   const rows = q.length >= 2 ? await sql`
-    SELECT p.id, p.full_name, p."position", t.name AS team, ps.status, ps.note
+    SELECT p.id, p.full_name, p."position", t.name AS team, ps.status, ps.note, ps.source
       FROM players p
       JOIN teams t ON t.id = p.current_team_id
       JOIN leagues l ON l.id = t.league_id AND l.slug = ${SPORT}
@@ -45,7 +54,7 @@ export default async function PlayerStatusPage({ searchParams }) {
      WHERE p.full_name ILIKE ${like} OR t.name ILIKE ${like}
      ORDER BY p.full_name LIMIT 25` : [];
   const flagged = await sql`
-    SELECT p.id, p.full_name, t.name AS team, ps.status, ps.note, ps.updated_at
+    SELECT p.id, p.full_name, t.name AS team, ps.status, ps.note, ps.source, ps.updated_at
       FROM player_status ps JOIN players p ON p.id = ps.player_id LEFT JOIN teams t ON t.id = p.current_team_id
      WHERE ps.sport = ${SPORT} AND (ps.status <> 'active' OR ps.note IS NOT NULL) ORDER BY ps.updated_at DESC LIMIT 100`;
   return (
@@ -70,11 +79,14 @@ export default async function PlayerStatusPage({ searchParams }) {
           </select>{' '}
           <input name="note" defaultValue={r.note ?? ''} placeholder="note" maxLength={200} />{' '}
           <button type="submit">Save</button>
+          {r.source === 'admin' && SPORT === 'nfl' ? (
+            <>{' '}<button type="submit" formAction={clearStatusAction} data-clear={r.id}>Back to feed</button></>
+          ) : r.source === 'provider' ? <small> (feed)</small> : null}
         </form>
       ))}
       <h2 style={{ fontSize: 16 }}>Flagged now ({flagged.length})</h2>
       <ul data-flagged>
-        {flagged.map((f) => <li key={f.id}>{f.full_name} ({f.team}) - {STATUS_LABEL[f.status]}{f.note ? ` - ${f.note}` : ''}</li>)}
+        {flagged.map((f) => <li key={f.id}>{f.full_name} ({f.team}) - {STATUS_LABEL[f.status]}{f.note ? ` - ${f.note}` : ''}{f.source === 'provider' ? ' (feed)' : ''}</li>)}
       </ul>
     </main>
   );
