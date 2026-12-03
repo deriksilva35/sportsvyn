@@ -30,12 +30,19 @@ export default function CfpBoard({ rows = [], columns = [], leagues = [], picked
   const shown = me && !top.includes(me) ? [...top, me] : top;
   return (
     <>
-      <div className="cf-chips" aria-label="Boards">
-        <Link className={`cf-chip${picked ? '' : ' on'}`} href={`${base}/board`} data-board="sportsvyn">Sportsvyn</Link>
-        {leagues.map((l) => (
-          <Link key={l.id} className={`cf-chip${picked && String(picked.id) === String(l.id) ? ' on' : ''}`}
-            href={`${base}/board?league=${l.id}`} data-board={`league-${l.id}`}>{l.name}</Link>
-        ))}
+      {/* THE ACTIONS ARE OUT OF THE SCROLLING ROW (Derik, 3 Dec: desktop Safari clipped them after the
+          5th league, with no cue): chips wrap on a wide screen and scroll with an edge fade on a phone;
+          the action line under them (right-aligned beside them on a wide screen) is always visible. */}
+      <div className="cf-chipbar">
+        <div className="cf-chips-wrap">
+          <div className="cf-chips" aria-label="Boards">
+            <Link className={`cf-chip${picked ? '' : ' on'}`} href={`${base}/board`} data-board="sportsvyn">Sportsvyn</Link>
+            {leagues.map((l) => (
+              <Link key={l.id} className={`cf-chip${picked && String(picked.id) === String(l.id) ? ' on' : ''}`}
+                href={`${base}/board?league=${l.id}`} data-board={`league-${l.id}`}>{l.name}</Link>
+            ))}
+          </div>
+        </div>
         <CfpLeagueActions sport={sport} signedIn={viewerId != null} signinHref={signinHref} />
       </div>
 

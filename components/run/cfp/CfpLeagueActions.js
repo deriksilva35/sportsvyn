@@ -115,17 +115,21 @@ export default function CfpLeagueActions({ sport, signedIn = false, signinHref =
   const [sheet, setSheet] = useState(null);
   if (!signedIn) {
     return (
-      <>
-        <Link className="cf-chip ghost" href={signinHref} data-action="start">+ Start a league</Link>
-        <Link className="cf-chip ghost" href={signinHref} data-action="join">Join with code</Link>
-      </>
+      <p className="cf-acts">
+        <Link className="cf-act" href={signinHref} data-action="start">+ Start a league</Link>
+        <span aria-hidden="true"> · </span>
+        <Link className="cf-act" href={signinHref} data-action="join">Join with code</Link>
+      </p>
     );
   }
   const close = () => setSheet(null);
   return (
     <>
-      <button type="button" className="cf-chip ghost" data-action="start" onClick={() => setSheet('start')}>+ Start a league</button>
-      <button type="button" className="cf-chip ghost" data-action="join" onClick={() => setSheet('join')}>Join with code</button>
+      <p className="cf-acts">
+        <button type="button" className="cf-act" data-action="start" onClick={() => setSheet('start')}>+ Start a league</button>
+        <span aria-hidden="true"> · </span>
+        <button type="button" className="cf-act" data-action="join" onClick={() => setSheet('join')}>Join with code</button>
+      </p>
       {sheet === 'start' ? <StartSheet sport={sport} onClose={close} /> : null}
       {sheet === 'join' ? <JoinSheet sport={sport} onClose={close} /> : null}
     </>

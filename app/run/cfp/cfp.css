@@ -74,6 +74,18 @@
 
 /* ---- chips ---- */
 .cf-chips { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; padding: 2px 0 8px; scrollbar-width: none; }
+/* The chip bar (3 Dec): chips + the always-visible action line under them. Phone: the chips scroll
+   sideways with a fade at the right edge; wide: the chips wrap (the page column is 560px, too narrow
+   to put the actions beside them). */
+.cf-chipbar { margin: 0 0 6px; }
+.cf-chips-wrap { position: relative; }
+.cf-chips-wrap::after { content: ''; position: absolute; top: 0; right: 0; bottom: 8px; width: 28px; pointer-events: none; background: linear-gradient(to right, transparent, var(--arcade-page)); }
+.cf-acts { margin: 2px 0 8px; font: 700 13px var(--font-rubik), sans-serif; color: var(--arcade-muted); white-space: nowrap; }
+.cf-act { font: inherit; color: var(--arcade-primary); background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 720px) {
+  .cf-chips-wrap::after { display: none; }
+  .cf-chips { flex-wrap: wrap; overflow-x: visible; }
+}
 .cf-chips::-webkit-scrollbar { display: none; }
 .cf-chip { flex: 0 0 auto; font: 700 13px var(--font-rubik), sans-serif; padding: 7px 12px; border-radius: 99px; border: 1.5px solid var(--arcade-primary); background: var(--arcade-page); color: var(--arcade-primary); text-decoration: none; cursor: pointer; white-space: nowrap; }
 .cf-chip { scroll-snap-align: start; }
@@ -110,7 +122,7 @@
 .cf-rk:first-child { border-top: 0; }
 .cf-rk.hd { font: 400 8px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-muted); background: var(--arcade-surface); }
 .cf-rk.hd .c, .cf-rk.hd .t { font: inherit; color: inherit; overflow: hidden; }
-.cf-rk.hd .c { white-space: normal; line-height: 1.2; }
+.cf-rk.hd .c { white-space: nowrap; line-height: 1.2; }
 .cf-rk.you { background: color-mix(in srgb, var(--arcade-volt) 45%, var(--arcade-page)); }
 .cf-rk .n { font: 400 13px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); }
 .cf-rk .h, .cf-lv-row .h b { min-width: 0; display: flex; align-items: baseline; font-weight: 700; }
