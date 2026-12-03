@@ -2,9 +2,9 @@
 // + each private league + "Start a league"; you / total / rounds-left tiles;
 // the ranked rows with a column per round. PURE.
 //
-// THE HOUSE IS TAGGED, as on The Run's MLB board: a persona fills a small
-// league up to six (lib/house/run.js housesNeeded), is openly marked, and
-// never counts for a prize.
+// THE HOUSE IS ON THE PUBLIC BOARD ONLY (Derik's ruling, 3 Dec): house personas play the
+// Sportsvyn board, openly tagged, and never count for a prize. A private league is its
+// members only - no house filler.
 
 import Link from 'next/link';
 import CfpLeagueActions from './CfpLeagueActions.js';
@@ -68,7 +68,7 @@ export default function CfpBoard({ rows = [], columns = [], leagues = [], picked
       </div>
       <p className="cf-note">
         Every entry is on the Sportsvyn board automatically, and the same six scores in every league you are in.
-        House entries are marked and never count for prizes.{preview ? ' Preview rounds never count toward The Run totals.' : ''}
+        Private leagues are members only. House entries play only on the Sportsvyn board, are marked, and never count for prizes.{preview ? ' Preview rounds never count toward The Run totals.' : ''}
       </p>
     </>
   );
