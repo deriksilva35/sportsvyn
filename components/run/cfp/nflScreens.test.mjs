@@ -19,6 +19,7 @@ const MAP = { 'next/link': 'link', 'next/navigation': 'nav' };
 registerHooks({ resolve(spec, ctx, next) {
   if (MAP[spec]) return { url: pathToFileURL(F(MAP[spec])).href, shortCircuit: true };
   if (spec.endsWith('app/actions/runCfp')) return { url: pathToFileURL(F('action')).href, shortCircuit: true };
+  if (spec.endsWith('app/actions/runLeague')) return { url: pathToFileURL(F('action')).href, shortCircuit: true };
   return next(spec, ctx);
 } });
 
@@ -31,6 +32,7 @@ before(async () => {
     'export const calls = [];', 'export let reply = { ok: true };',
     'export async function saveCfpPickAction(c,s,p){calls.push({c,s,p});return reply;}',
     'export async function clearCfpPickAction(c,s){calls.push({c,s,clear:true});return reply;}',
+    'export async function createRunLeagueAction(){return reply;}', 'export async function joinRunLeagueAction(){return reply;}',
   ].join('\n') + '\n');
   const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: 'https://sportsvyn.test/run/nfl' });
   global.window = dom.window; global.document = dom.window.document; global.self = dom.window;

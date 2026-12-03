@@ -73,9 +73,10 @@
 .cf-tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--arcade-muted); border: 1.5px solid var(--arcade-line); border-radius: 99px; padding: 2px 8px; margin-top: 4px; }
 
 /* ---- chips ---- */
-.cf-chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+.cf-chips { display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; padding: 2px 0 8px; scrollbar-width: none; }
 .cf-chips::-webkit-scrollbar { display: none; }
 .cf-chip { flex: 0 0 auto; font: 700 13px var(--font-rubik), sans-serif; padding: 7px 12px; border-radius: 99px; border: 1.5px solid var(--arcade-primary); background: var(--arcade-page); color: var(--arcade-primary); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.cf-chip { scroll-snap-align: start; }
 .cf-chip.on { background: var(--arcade-volt); }
 .cf-chip.ghost { border-style: dashed; }
 .cf-toggle { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; margin: 2px 0 10px; color: var(--arcade-primary); }
@@ -105,10 +106,11 @@
 .cf-tile.you { background: var(--arcade-volt); border-color: var(--arcade-primary); }
 
 /* ---- ranked rows ---- */
-.cf-rk { display: grid; grid-template-columns: 26px minmax(0, 1fr) repeat(4, 38px) 52px; gap: 4px; align-items: center; padding: 10px 12px; border-top: 1.5px solid var(--arcade-line); font-size: 13px; }
+.cf-rk { display: grid; grid-template-columns: 26px minmax(0, 1fr) repeat(var(--cols, 4), var(--cw, 38px)) 52px; gap: 4px; align-items: center; padding: 10px 12px; border-top: 1.5px solid var(--arcade-line); font-size: 13px; }
 .cf-rk:first-child { border-top: 0; }
 .cf-rk.hd { font: 400 8px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-muted); background: var(--arcade-surface); }
 .cf-rk.hd .c, .cf-rk.hd .t { font: inherit; color: inherit; overflow: hidden; }
+.cf-rk.hd .c { white-space: normal; line-height: 1.2; }
 .cf-rk.you { background: color-mix(in srgb, var(--arcade-volt) 45%, var(--arcade-page)); }
 .cf-rk .n { font: 400 13px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); }
 .cf-rk .h, .cf-lv-row .h b { min-width: 0; display: flex; align-items: baseline; font-weight: 700; }
@@ -162,3 +164,15 @@
 .cf-tile small { display: block; font-size: 10px; color: var(--arcade-muted); margin-top: 2px; }
 .cf-snote { margin: 2px 0 0; }
 .cf-sum { margin: 0 2px 8px; }
+
+/* ---- league sheets (board: start a league / join with code) ---- */
+.cf-scrim { position: fixed; inset: 0; z-index: 60; background: color-mix(in srgb, var(--arcade-primary) 55%, transparent); display: flex; align-items: flex-end; justify-content: center; }
+.cf-sheet { width: 100%; max-width: 560px; background: var(--arcade-page); border: 2px solid var(--arcade-primary); border-bottom: 0; border-radius: var(--arcade-radius-lg) var(--arcade-radius-lg) 0 0; padding: 16px 16px 28px; }
+.cf-sheet-hd { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.cf-sheet-hd h2 { margin: 0; font-weight: 900; font-size: 18px; color: var(--arcade-primary); min-width: 0; overflow-wrap: anywhere; }
+.cf-sheet-hd .cf-x { margin-left: auto; }
+.cf-lbl { display: block; font-weight: 700; font-size: 12px; color: var(--arcade-muted); margin: 4px 0; text-transform: uppercase; letter-spacing: .05em; }
+.cf-input { width: 100%; font: 700 16px var(--font-rubik), sans-serif; padding: 12px; border: 2px solid var(--arcade-primary); border-radius: 12px; background: var(--arcade-page); color: var(--arcade-ink); margin-bottom: 10px; }
+.cf-codein { font: 400 20px var(--font-rubik-mono), ui-monospace, monospace; letter-spacing: .2em; text-transform: uppercase; }
+.cf-linkbox { font-size: 13px; padding: 10px 12px; border: 1.5px dashed var(--arcade-primary); border-radius: 10px; overflow-wrap: anywhere; margin: 8px 0; }
+.cf-code { font: 400 28px/1 var(--font-rubik-mono), ui-monospace, monospace; letter-spacing: .25em; text-align: center; color: var(--arcade-primary); background: var(--arcade-volt); border-radius: 12px; padding: 14px 0; margin: 0 0 12px; }

@@ -14,8 +14,10 @@ import SiteFooter from '@/components/SiteFooter';
 import LiveRefresh from '@/components/scores/LiveRefresh';
 import { runLive } from '@/lib/boards/mlb';
 import { roundColumnsFor } from '@/lib/run/board';
+import { previewColumns } from '@/lib/run/leagueView';
+import { sql } from '@/lib/db';
 import { settledRounds } from '@/lib/run/create';
-import { myLeagues, leagueMemberIds } from '@/lib/leagues/core';
+import { myLeagues, leagueMemberIds, leagueMemberJoins } from '@/lib/leagues/core';
 import { cfpShort, CFP_SPORT } from '@/lib/run/cfpView';
 import { runSport, seasonNowFor } from '@/lib/run/sports';
 import { screenOf } from '@/lib/run/footballScreens';
@@ -27,6 +29,15 @@ import '../cfp.css';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Board · The Run · CFP - Sportsvyn' };
 
+async function previewContestsOf(season, sport) {
+  return sql`
+    SELECT c.meta->>'label' AS label, (c.meta->>'roundIndex')::int AS "roundIndex"
+      FROM contests c
+     WHERE c.game_type = 'run' AND c.sport = ${sport} AND c.season_year = ${season}
+       AND COALESCE((c.meta->>'preview')::boolean, false)
+     ORDER BY 2 ASC NULLS LAST, c.id ASC`.catch((e) => { console.error("[run board] preview contests", e?.message); return []; });
+}
+
 export default async function CfpBoardPage({ searchParams, sport = CFP_SPORT }) {
   const q = (await searchParams) ?? {};
   const sc = screenOf(sport);
@@ -36,12 +47,17 @@ export default async function CfpBoardPage({ searchParams, sport = CFP_SPORT }) 
   const leagues = g.uid == null ? [] : await myLeagues(g.uid).catch(() => []);
   const picked = leagues.find((l) => String(l.id) === String(q.league ?? '')) ?? null;
   const memberIds = picked ? await leagueMemberIds(picked.id).catch(() => []) : null;
-  const [live, done] = await Promise.all([
-    runLive(season, { sport, preview: g.preview, memberIds, now })
+  const joinedAt = picked ? await leagueMemberJoins(picked.id).catch((e) => { console.error("[run board] member joins", e?.message); return null; }) : null;
+  const [live, done, tests] = await Promise.all([
+    runLive(season, { sport, preview: g.preview, memberIds, joinedAt, now })
       .catch(() => ({ rows: [], liveContestId: null, liveRound: null })),
     settledRounds(season, { sport }).catch(() => []),
+    g.preview ? previewContestsOf(season, sport) : Promise.resolve([]),
   ]);
-  const columns = roundColumnsFor(sport).map((c) => ({ ...c, short: cfpShort(c.round, sport) }));
+  // A TEST run's columns are its own contests' labels (TEST RD 1, TEST RD 2), keyed the
+  // way runBoard keys a preview round (meta.roundIndex), not WC/DIV/CONF/SB.
+  const columns = (g.preview ? previewColumns(sport, tests) : null)
+    ?? roundColumnsFor(sport).map((c) => ({ ...c, short: cfpShort(c.round, sport) }));
   const roundsLeft = runSport(sport).rounds.length - done.length;
 
   return (
@@ -51,7 +67,8 @@ export default async function CfpBoardPage({ searchParams, sport = CFP_SPORT }) 
         <CfpHead tab="board" title="Board" preview={g.preview} sport={sport} sub="One six a round, on every board you are on." />
         {live.liveContestId != null ? <LiveRefresh everyMs={60_000} /> : null}
         <CfpBoard rows={live.rows} columns={columns} leagues={leagues} picked={picked} viewerId={g.uid}
-          roundsLeft={roundsLeft} preview={g.preview} liveRound={live.liveRound} base={sc.base} />
+          roundsLeft={roundsLeft} preview={g.preview} liveRound={live.liveRound} base={sc.base}
+          sport={sport} signinHref={g.signinHref} />
       </div>
       <SiteFooter />
     </div>

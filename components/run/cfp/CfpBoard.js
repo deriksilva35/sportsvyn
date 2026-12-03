@@ -7,6 +7,7 @@
 // never counts for a prize.
 
 import Link from 'next/link';
+import CfpLeagueActions from './CfpLeagueActions.js';
 
 const ordinal = (n) => {
   const s = ['th', 'st', 'nd', 'rd']; const v = n % 100;
@@ -21,8 +22,10 @@ const cell = (c) => (c == null ? '–' : c.kind === 'set' ? 'set' : c.kind === '
  * @param picked    the league in view, or null for Sportsvyn
  * @param roundsLeft rounds not yet settled
  */
-export default function CfpBoard({ rows = [], columns = [], leagues = [], picked = null, viewerId = null, roundsLeft = 0, preview = false, liveRound = null, base = '/run/cfp' }) {
+export default function CfpBoard({ rows = [], columns = [], leagues = [], picked = null, viewerId = null, roundsLeft = 0, preview = false, liveRound = null, base = '/run/cfp', sport = 'cfb', signinHref = '/signin' }) {
   const me = rows.find((r) => String(r.userId) === String(viewerId)) ?? null;
+  // A TEST run's heads are long ("TEST RD 1"): wider columns, however many there are.
+  const gridVars = { '--cols': columns.length, '--cw': columns.some((c) => String(c.short).length > 4) ? '48px' : '38px' };
   const top = rows.slice(0, 50);
   const shown = me && !top.includes(me) ? [...top, me] : top;
   return (
@@ -33,7 +36,7 @@ export default function CfpBoard({ rows = [], columns = [], leagues = [], picked
           <Link key={l.id} className={`cf-chip${picked && String(picked.id) === String(l.id) ? ' on' : ''}`}
             href={`${base}/board?league=${l.id}`} data-board={`league-${l.id}`}>{l.name}</Link>
         ))}
-        <Link className="cf-chip ghost" href="/leagues/new">+ Start a league</Link>
+        <CfpLeagueActions sport={sport} signedIn={viewerId != null} signinHref={signinHref} />
       </div>
 
       <div className="cf-tiles">
@@ -47,13 +50,13 @@ export default function CfpBoard({ rows = [], columns = [], leagues = [], picked
         <small>{rows.length} playing{preview ? ' · preview, not counted' : ''}</small>
       </div>
       <div className="cf-card" data-board-rows={rows.length}>
-        <div className="cf-rk hd">
+        <div className="cf-rk hd" style={gridVars}>
           <span>#</span><span>PLAYER</span>
           {columns.map((c) => <span key={c.round} className="c">{c.short}</span>)}
           <span className="t">TOTAL</span>
         </div>
         {shown.length ? shown.map((r) => (
-          <div key={r.userId} className={`cf-rk${String(r.userId) === String(viewerId) ? ' you' : ''}`} data-rank={r.rank} data-house={r.house ? '1' : '0'}>
+          <div key={r.userId} className={`cf-rk${String(r.userId) === String(viewerId) ? ' you' : ''}`} style={gridVars} data-rank={r.rank} data-house={r.house ? '1' : '0'}>
             <span className="n">{r.rank}</span>
             <span className="h"><em>{String(r.userId) === String(viewerId) ? 'you' : r.handle}</em>{r.house ? <small> · house</small> : null}</span>
             {columns.map((c) => (
