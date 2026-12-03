@@ -22,10 +22,12 @@ const MAP = { 'next/link': 'link', 'next/navigation': 'nav' };
 registerHooks({ resolve(spec, ctx, next) {
   if (MAP[spec]) return { url: pathToFileURL(F(MAP[spec])).href, shortCircuit: true };
   if (spec.endsWith('app/actions/runCfp')) return { url: pathToFileURL(F('action')).href, shortCircuit: true };
+  if (spec.endsWith('app/actions/runLeague')) return { url: pathToFileURL(F('leagueAction')).href, shortCircuit: true };
   return next(spec, ctx);
 } });
 
-let React, act, createRoot, html, M = {}, view, action, nav;
+let leagueView;
+let React, act, createRoot, html, M = {}, view, action, nav, leagueAction;
 const roots = new Set();
 before(async () => {
   writeFileSync(F('link'), "import React from 'react'; export default function Link({href,children,...r}){return React.createElement('a',{...r,href:String(href)},children);}\n");
@@ -35,6 +37,11 @@ before(async () => {
     'export async function saveCfpPickAction(c,s,p){calls.push({c,s,p});return reply;}',
     'export async function clearCfpPickAction(c,s){calls.push({c,s,clear:true});return reply;}',
   ].join('\n') + '\n');
+  writeFileSync(F('leagueAction'), [
+    'export const calls = [];', 'export let reply = { ok: true };', 'export function setReply(r){reply=r;}',
+    'export async function createRunLeagueAction(sport,name){calls.push({create:[sport,name]});return reply;}',
+    'export async function joinRunLeagueAction(sport,code){calls.push({join:[sport,code]});return reply;}',
+  ].join('\n') + '\n');
   const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: 'https://sportsvyn.test/run/cfp' });
   global.window = dom.window; global.document = dom.window.document; global.self = dom.window;
   Object.defineProperty(global, 'navigator', { value: dom.window.navigator, configurable: true, writable: true });
@@ -43,13 +50,15 @@ before(async () => {
   ({ createRoot } = await import('react-dom/client'));
   const { renderToStaticMarkup } = await import('react-dom/server');
   html = (C, props) => renderToStaticMarkup(React.createElement(C, props));
-  for (const n of ['CfpFive', 'CfpPicker', 'CfpPlayerCard', 'CfpBoard', 'CfpLive', 'CfpHow', 'CfpHead']) M[n] = (await import(`./${n}.js`)).default;
+  for (const n of ['CfpLeagueActions', 'CfpFive', 'CfpPicker', 'CfpPlayerCard', 'CfpBoard', 'CfpLive', 'CfpHow', 'CfpHead']) M[n] = (await import(`./${n}.js`)).default;
   view = await import('../../../lib/run/cfpView.js');
+  leagueView = await import('../../../lib/run/leagueView.js');
   action = await import(pathToFileURL(F('action')).href);
   nav = await import(pathToFileURL(F('nav')).href);
+  leagueAction = await import(pathToFileURL(F('leagueAction')).href);
 });
 afterEach(() => { for (const r of roots) { try { act(() => r.unmount()); } catch { /* gone */ } } roots.clear(); });
-after(() => { for (const n of ['link', 'nav', 'action']) { try { unlinkSync(F(n)); } catch { /* gone */ } } });
+after(() => { for (const n of ['link', 'nav', 'action', 'leagueAction']) { try { unlinkSync(F(n)); } catch { /* gone */ } } });
 
 const NOW = new Date();
 const H = 3_600_000;
@@ -325,4 +334,74 @@ test('PLAYER CARD ADD: same action as the row, pending/ADDED label, push back to
   assert.deepEqual(action.calls.at(-1), { c: 9, s: 'wr2', p: { playerId: '101', teamId: 10, kind: 'WR', position: 'WR', name: 'P. 101', team: 'OSU' } });
   assert.equal(nav.pushes.at(-1), '/run/nfl');
   assert.equal(btn().textContent, 'ADDED');
+});
+
+// ---------------------------------------------------------------------------
+// THE BOARD'S LEAGUE ACTIONS (run-board-leagues)
+// ---------------------------------------------------------------------------
+const COLS = [{ round: 'wild_card', short: 'WC' }, { round: 'divisional', short: 'DIV' }, { round: 'conference', short: 'CONF' }, { round: 'super_bowl', short: 'SB' }];
+
+test('BOARD CHIPS: the two actions come LAST, after Sportsvyn and every league; signed out they link to sign-in', () => {
+  const h = html(M.CfpBoard, { rows: [], columns: COLS, leagues: [{ id: 4, name: 'Silva Family' }, { id: 5, name: 'Work' }], viewerId: 7, base: '/run/nfl', sport: 'nfl' });
+  const chips = [...new JSDOM(h).window.document.querySelectorAll('.cf-chips > .cf-chip')].map((c) => c.textContent);
+  assert.deepEqual(chips, ['Sportsvyn', 'Silva Family', 'Work', '+ Start a league', 'Join with code']);
+  const out = new JSDOM(html(M.CfpBoard, { rows: [], columns: COLS, viewerId: null, base: '/run/nfl', sport: 'nfl', signinHref: '/signin?next=x' })).window.document;
+  assert.equal(out.querySelector('[data-action="start"]').getAttribute('href'), '/signin?next=x');
+  assert.equal(out.querySelector('[data-action="join"]').getAttribute('href'), '/signin?next=x');
+  assert.equal(out.querySelector('button[data-action]'), null, 'no sheet to open when signed out');
+});
+
+test('BOARD CHIPS: the row scrolls sideways and never wraps (css)', () => {
+  const css = readFileSync(path.join(__dirname, '../../../app/run/cfp/cfp.css'), 'utf8');
+  const rule = css.match(/\.cf-chips \{[^}]*\}/)[0];
+  assert.match(rule, /flex-wrap: nowrap/);
+  assert.match(rule, /overflow-x: auto/);
+  assert.match(css.match(/\.cf-chip \{[^}]*\}/)[0], /flex: 0 0 auto/);
+});
+
+test('START SHEET: Create files the league on THIS sport, then shows the code and the invite link with Share', async () => {
+  leagueAction.setReply({ ok: true, leagueId: 31, joinCode: 'ABC234', inviteToken: 'TOKENTOKEN12' });
+  const root = createRoot(document.getElementById('root')); roots.add(root);
+  await act(async () => root.render(React.createElement(M.CfpLeagueActions, { sport: 'nfl', signedIn: true })));
+  await act(async () => document.querySelector('[data-action="start"]').click());
+  const input = document.getElementById('cf-league-name');
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(input, 'Silva Family');
+    input.dispatchEvent(new window.Event('input', { bubbles: true }));
+  });
+  await act(async () => document.querySelector('.cf-sheet form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })));
+  assert.deepEqual(leagueAction.calls.at(-1), { create: ['nfl', 'Silva Family'] });
+  assert.equal(document.querySelector('[data-invite-code]').getAttribute('data-invite-code'), 'ABC234');
+  assert.match(document.querySelector('[data-invite-link]').getAttribute('data-invite-link'), /\/j\/TOKENTOKEN12$/);
+  assert.ok(document.querySelector('[data-share]'));
+});
+
+test('JOIN SHEET: a code lands on that league\'s board URL; a short code is refused without a round trip', async () => {
+  leagueAction.setReply({ ok: true, leagueId: 31, href: '/run/nfl/board?league=31' });
+  const root = createRoot(document.getElementById('root')); roots.add(root);
+  await act(async () => root.render(React.createElement(M.CfpLeagueActions, { sport: 'nfl', signedIn: true })));
+  await act(async () => document.querySelector('[data-action="join"]').click());
+  const input = document.getElementById('cf-league-code');
+  const type = async (v) => act(async () => {
+    Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(input, v);
+    input.dispatchEvent(new window.Event('input', { bubbles: true }));
+  });
+  const submit = async () => act(async () => document.querySelector('.cf-sheet form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })));
+  const before = leagueAction.calls.length;
+  await type('abc'); await submit();
+  assert.equal(leagueAction.calls.length, before, 'no server call for a short code');
+  assert.match(document.querySelector('.cf-err').textContent, /six characters/);
+  await type('abc-234'); await submit();
+  assert.deepEqual(leagueAction.calls.at(-1), { join: ['nfl', 'ABC234'] });
+  assert.equal(nav.pushes.at(-1), '/run/nfl/board?league=31');
+});
+
+test('TEST RUN COLUMNS: the heads read the test labels, and the row cells key into them', () => {
+  const columns = leagueView.previewColumns('nfl', [{ label: 'TEST RD 2', roundIndex: 2 }, { label: 'TEST RD 1', roundIndex: 1 }]);
+  assert.deepEqual(columns.map((c) => c.short), ['TEST RD 1', 'TEST RD 2']);
+  const rows = [{ userId: 7, handle: 'me', rank: 1, points: 30, rounds: { wild_card: { kind: 'points', points: 10 }, divisional: { kind: 'points', points: 20 } } }];
+  const doc = new JSDOM(html(M.CfpBoard, { rows, columns, viewerId: 7, preview: true, base: '/run/nfl', sport: 'nfl' })).window.document;
+  assert.deepEqual([...doc.querySelectorAll('.cf-rk.hd .c')].map((c) => c.textContent), ['TEST RD 1', 'TEST RD 2']);
+  assert.deepEqual([...doc.querySelectorAll('.cf-rk.you .c')].map((c) => c.textContent), ['10', '20']);
+  assert.doesNotMatch(doc.body.textContent, /\bWC\b|\bDIV\b|CONF|SB LXI/);
 });
