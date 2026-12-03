@@ -1,5 +1,5 @@
 /**
- * /run/cfp/pick?slot=<qb|rb|wr1|wr2|flex> - screen 2, pick a player.
+ * /run/cfp/pick?slot=<a slot of the sport's six: cfb wr2, nfl te> - screen 2, pick a player.
  *
  * The rows are decided HERE, on the server, by lib/run/cfpView.js pickRows
  * (the engine's refuseReason + status canAdd); the client picker only filters
