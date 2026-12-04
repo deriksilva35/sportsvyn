@@ -54,6 +54,6 @@ writes only inside `if (apply)`).
   - apply: `DATABASE_URL="$PROD_DATABASE_URL" node scripts/team-colours-fill.mjs --apply`
   - parser: team-colours-fill
   - sample: `^\s+(FILL|UNFILLED)\s`
-  - notes: fills only teams whose BOTH colour columns are NULL (CFB from one CFBD call, EPL from the reviewed table). The CFB half calls CFBD, so the crew host needs cfbd.token in its secrets dir; without it the script exits non-zero and the run reports status=error. Re-run when a new FCS opponent or promoted club appears.
+  - notes: fills only teams whose BOTH colour columns are NULL (CFB from one CFBD call, EPL from the reviewed table). The CFB half calls CFBD, so a FULL check needs cfbd.token in the crew host's secrets dir. Without it CFBD is not called, every colourless CFB team is listed UNFILLED "not checked - CFBD_API_KEY is not set", and the dry run exits 4 (SKIPPED: the keeper files no card and the job stays unticked) (dk-team-colours, Dec 4; before that it died with a stack trace and stopped the night). A real problem exits 1 with one `team-colours-fill: ERROR` line. Re-run when a new FCS opponent or promoted club appears.
 
 Note: colour-source disagreement detection (comparing team colours across sources) is out of scope for month one.

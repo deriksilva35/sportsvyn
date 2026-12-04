@@ -24,6 +24,16 @@
 //   DATABASE_URL="$PROD_DATABASE_URL" node scripts/team-colours-fill.mjs [--apply]   # PROD
 //   --year=2026   CFBD season for /teams (default: the current year)
 //   --only=cfb|epl
+//
+// EXIT CODES (dk-team-colours, 4 Dec 2026 - the Data Keeper runs the dry run nightly as crew_reader):
+//   0  the run finished; the SUMMARY says what would change (or changed).
+//   1  a real problem, as ONE plain line on stderr: `team-colours-fill: ERROR <what>` - no stack trace.
+//   4  SKIPPED: the run finished but something was NOT CHECKED (the last line says what). The Data Keeper
+//      treats 4 as skipped - no card, never ticked, not a failure (CrewOS review of #146/#147).
+// A DRY RUN WITH NO CFBD_API_KEY IS NOT AN ERROR: the CFB half reads the database, does not call CFBD,
+// lists every colourless CFB team as UNFILLED "not checked - CFBD_API_KEY is not set", and exits 4. --apply
+// with no key is an error, before anything is read or written. (Receipt: the crew host has no
+// cfbd.token, so the keeper's nightly dry run died with a stack trace and the run stopped, exit 2.)
 import crypto from 'node:crypto';
 import { neon } from '@neondatabase/serverless';
 import { cfbdGet, withCfbdLedger } from '../lib/cfbd/client.js';
@@ -31,13 +41,22 @@ import { EPL_COLORS } from '../lib/soccer/teamColors.js';
 import { CFB_STATIC_COLORS } from '../lib/cfb/teamColors.js';
 import { cfbdColourMap, staticColourMap, planColourFill } from '../lib/teams/colourFill.js';
 
+function fail(msg) {
+  console.error(`team-colours-fill: ERROR ${String(msg).split('\n')[0]}`);
+  process.exit(1);
+}
+process.on('uncaughtException', (e) => fail(e?.message ?? e));
+process.on('unhandledRejection', (e) => fail(e?.message ?? e));
+
 const args = process.argv.slice(2);
 const apply = args.includes('--apply');
 const year = Number(args.find((a) => a.startsWith('--year='))?.split('=')[1] ?? new Date().getUTCFullYear());
 const only = args.find((a) => a.startsWith('--only='))?.split('=')[1] ?? null;
-if (only && !['cfb', 'epl'].includes(only)) { console.error(`--only must be cfb or epl, got ${only}`); process.exit(1); }
-if (!Number.isInteger(year) || year < 2000) { console.error(`bad --year ${year}`); process.exit(1); }
-if (!process.env.DATABASE_URL) { console.error('DATABASE_URL is not set.'); process.exit(1); }
+const cfbdKey = !!process.env.CFBD_API_KEY;
+if (only && !['cfb', 'epl'].includes(only)) fail(`--only must be cfb or epl, got ${only}`);
+if (!Number.isInteger(year) || year < 2000) fail(`bad --year ${year}`);
+if (!process.env.DATABASE_URL) fail('DATABASE_URL is not set');
+if (apply && !cfbdKey && only !== 'epl') fail('CFBD_API_KEY is not set: --apply needs it for the CFB half (or pass --only=epl)');
 
 const sql = neon(process.env.DATABASE_URL);
 const fingerprint = crypto.createHash('sha256').update(String(process.env.DATABASE_URL)).digest('hex').slice(0, 12);
@@ -80,9 +99,9 @@ async function writeFills(fills) {
   return { updated, skipped };
 }
 
-async function runLeague(slug, label, teams, colours, extra = () => {}, fallback = null) {
+async function runLeague(slug, label, teams, colours, extra = () => {}, fallback = null, sourceMissing = null) {
   const before = await counts(slug);
-  const plan = planColourFill(teams, colours, { fallback });
+  const plan = planColourFill(teams, colours, { fallback, sourceMissing });
   console.log(`\n--- ${label} (league '${slug}') ---`);
   console.log(`before   ${fmt(before)}`);
   extra(before, teams);
@@ -104,8 +123,11 @@ const results = [];
 if (!only || only === 'cfb') {
   const teams = await leagueTeams('cfb', (r) => r.cfbd_id);
   const needed = teams.some((t) => t.color_primary == null && t.color_secondary == null && t.cfbd_id);
-  let colours = new Map(); let calls = 0;
-  if (needed) {
+  let colours = new Map(); let calls = 0; let sourceMissing = null;
+  if (needed && !cfbdKey) {
+    sourceMissing = 'CFBD_API_KEY is not set';
+    console.log('\nCFBD not called: CFBD_API_KEY is not set (dry run) - colourless CFB teams are listed as not checked');
+  } else if (needed) {
     const { value, ledger } = await withCfbdLedger(() => cfbdGet(`/teams?year=${year}`));
     calls = ledger.calls;
     colours = cfbdColourMap(value);
@@ -116,7 +138,7 @@ if (!only || only === 'cfb') {
   results.push(await runLeague('cfb', 'CFB', teams, colours, (_b, ts) => {
     const fcs = ts.filter((t) => t.metadata?.classification === 'fcs');
     console.log(`abbr     ${ts.filter((t) => t.abbreviation == null).length} CFB teams have NULL abbreviation (${fcs.filter((t) => t.abbreviation == null).length} of ${fcs.length} FCS) - not touched here`);
-  }, staticColourMap(CFB_STATIC_COLORS, 'lib/cfb/teamColors.js')));
+  }, staticColourMap(CFB_STATIC_COLORS, 'lib/cfb/teamColors.js'), sourceMissing));
 }
 
 if (!only || only === 'epl') {
@@ -131,4 +153,9 @@ if (!only || only === 'epl') {
 console.log(`\n${'='.repeat(74)}\nSUMMARY (${apply ? 'applied' : 'dry run'}, fingerprint ${fingerprint})`);
 for (const r of results) {
   console.log(`  ${r.slug.padEnd(4)} none ${r.before.none} -> ${r.after.none}   primary-only/half ${r.before.half} -> ${r.after.half}   fill ${r.fills}   unfilled ${r.unfilled.length}${r.unfilled.length ? `: ${r.unfilled.map((u) => `${u.name} (${u.reason})`).join('; ')}` : ''}`);
+}
+const notChecked = results.reduce((n, r) => n + r.unfilled.filter((u) => /^not checked - /.test(u.reason)).length, 0);
+if (notChecked) {
+  console.log(`SKIPPED: not checked - CFBD_API_KEY is not set (${notChecked} colourless CFB team(s) not checked)`);
+  process.exit(4);
 }
