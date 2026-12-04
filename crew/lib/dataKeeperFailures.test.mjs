@@ -13,6 +13,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { runCli } from './common.mjs';
 import * as keeper from './dataKeeper.mjs';
 
@@ -51,8 +52,19 @@ function repo(queue, scripts) {
   }
   const secrets = tmp('sec'); const data = tmp('data');
   writeFileSync(path.join(secrets, 'crew-reader.env'), 'CREW_READER_URL=postgres://crew_reader:FAKEPW_dkf123@127.0.0.1:1/db\n');
-  return { root, secrets, data, ran: (n) => existsSync(path.join(root, 'scripts', `ran-${n}.txt`)), reset: (n) => rmSync(path.join(root, 'scripts', `ran-${n}.txt`), { force: true }),
-    env: (today = '2026-12-04') => ({ CREW_REPO: root, CREW_SECRETS_DIR: secrets, CREW_DATA_DIR: data, CREW_TODAY: today, PATH: process.env.PATH, HOME: process.env.HOME }) };
+  const pin = pinCheckout(root);
+  return { root, secrets, data, pin, ran: (n) => existsSync(path.join(root, 'scripts', `ran-${n}.txt`)), reset: (n) => rmSync(path.join(root, 'scripts', `ran-${n}.txt`), { force: true }),
+    env: (today = '2026-12-04') => ({ CREW_REPO: root, ...pin, CREW_SECRETS_DIR: secrets, CREW_DATA_DIR: data, CREW_TODAY: today, PATH: process.env.PATH, HOME: process.env.HOME }) };
+}
+/** The pinned keeper checkout (dk-keeper-pin): commit the fixture repo and pin its HEAD. */
+function pinCheckout(root) {
+  const git = (...a) => spawnSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...a], { encoding: 'utf8' });
+  git('init', '-q'); git('add', '-A'); git('commit', '-q', '--no-verify', '-m', 'pin');
+  const sha = git('rev-parse', 'HEAD').stdout.trim();
+  assert.match(sha, /^[0-9a-f]{40}$/, 'fixture commit');
+  const pin = path.join(mkdtempSync(path.join(tmpdir(), 'crew-pin-')), 'keeper.pin');
+  writeFileSync(pin, `${sha}\n`);
+  return { CREW_KEEPER_REPO: root, CREW_KEEPER_PIN: pin };
 }
 async function keep(env) {
   const out = []; let code;
@@ -94,12 +106,6 @@ test('2. setup failures still stop the run with exit 2', async () => {
   assert.equal(r.code, 2);
   assert.equal(r.last, 'SUMMARY data-keeper status=error reason=auth:crew-reader.env');
   assert.ok(!f.ran('colours.mjs'));
-
-  const g = repo([job('missing script', 'gone.mjs'), job('next job', 'next.mjs')], { 'next.mjs': OK });
-  const r2 = await keep(g.env());
-  assert.equal(r2.code, 2, 'a script missing from the checkout is a worktree problem, not a job failure');
-  assert.equal(r2.last, 'SUMMARY data-keeper status=error reason=not_found:data-queue');
-  assert.ok(!g.ran('next.mjs'));
 
   const h = repo([job('no totals', 'odd.mjs')], { 'odd.mjs': { out: 'nothing a parser knows', exit: 0 } });
   const r3 = await keep(h.env());
@@ -161,11 +167,11 @@ test('4. the same job failing 3 nights running: BLOCK; night 4 held (not run); w
   assert.match(r6.last, /failed=1 blocked=0$/, r6.text);
 });
 
-test('Data Keeper SOUL v1.5.4 carries the skip-and-carry-on rules', () => {
+test('Data Keeper SOUL v1.5.5 carries the skip-and-carry-on and pinned-checkout rules', () => {
   const soul = readFileSync(new URL('../agents/data-keeper/SOUL.md', import.meta.url), 'utf8');
-  assert.match(soul.split('\n')[0], /^# Data Keeper \(SPORTSVŶN\) · v1\.5\.4 · /);
-  assert.doesNotMatch(soul, /v1\.5\.3/);
-  for (const must of ['3e. SKIPPED IS NOT DONE', '3b. A FAILED JOB IS NOT A SETUP ERROR', '3c. BLOCKED', 'exit 3', '`failed:', '`BLOCK:', 'failed=', 'blocked=', 'PLAINLY']) assert.ok(soul.includes(must), must);
+  assert.match(soul.split('\n')[0], /^# Data Keeper \(SPORTSVŶN\) · v1\.5\.5 · /);
+  assert.doesNotMatch(soul, /v1\.5\.[34]\b/);
+  for (const must of ['3f. PINNED CHECKOUT', 'not_found:keeper-pin', 'not_found:keeper-checkout', 'not in pinned sha', '3e. SKIPPED IS NOT DONE', '3b. A FAILED JOB IS NOT A SETUP ERROR', '3c. BLOCKED', 'exit 3', '`failed:', '`BLOCK:', 'failed=', 'blocked=', 'PLAINLY']) assert.ok(soul.includes(must), must);
   assert.doesNotMatch(soul, /only if the script exits 1 .* or 2/);
 });
 
@@ -204,4 +210,61 @@ test('5. NOT CHECKED is skipped: no card, unticked, counts toward neither the 2-
   assert.deepEqual(keeper.failStreak(b.data, 'team-colours-recheck', '2026-12-04'), ['2026-12-04']);
   assert.equal(keeper.skipReasonOf(0, OK_OUT), null);
   assert.equal(keeper.skipReasonOf(1, 'x not checked'), null, 'a failure stays a failure');
+});
+
+// ---- dk-keeper-pin (Derik's ruling 4 Dec 2026): scripts run ONLY from the pinned keeper checkout ----------
+// The queue is read from CREW_REPO (sportsvyn-main, tracks main); scripts from CREW_KEEPER_REPO, which must
+// be at the sha in CREW_KEEPER_PIN. Mismatch / no pin = SETUP failure (exit 2), never warn-and-run.
+
+test('6a. pin matches: the job runs from the KEEPER checkout, not from the queue checkout', async () => {
+  const keeperRepo = repo([], { 'colours.mjs': OK });
+  const queue = repo([job('team-colours recheck', 'colours.mjs')], {});   // the queue checkout has no scripts at all
+  const r = await keep({ ...queue.env(), ...keeperRepo.pin });
+  assert.equal(r.code, 0, r.text);
+  assert.match(r.last, /^SUMMARY data-keeper status=ok job=team-colours-recheck .* skipped=0 failed=0 blocked=0$/);
+  assert.ok(keeperRepo.ran('colours.mjs'), 'ran from the pinned checkout');
+});
+
+test('6b. HEAD != pin: exit 2 reason=not_found:keeper-pin, no job runs, the line names both shas', async () => {
+  const f = repo([job('team-colours recheck', 'colours.mjs')], { 'colours.mjs': OK });
+  writeFileSync(f.pin.CREW_KEEPER_PIN, `${'a'.repeat(40)}\n`);
+  const r = await keep(f.env());
+  assert.equal(r.code, 2, r.text);
+  assert.equal(r.last, 'SUMMARY data-keeper status=error reason=not_found:keeper-pin');
+  assert.match(r.text, /^data-keeper: error: keeper checkout is at [0-9a-f]{12}, pinned aaaaaaaaaaaa: pin mismatch, nothing runs$/m);
+  assert.ok(!f.ran('colours.mjs'), 'nothing unreviewed runs');
+  assert.equal(existsSync(path.join(f.data, '2026-12-04-team-colours-recheck.txt')), false);
+});
+
+test('6c. pin missing, unreadable or not a sha, or no keeper checkout: exit 2, no job runs', async () => {
+  const f = repo([job('team-colours recheck', 'colours.mjs')], { 'colours.mjs': OK });
+  for (const [why, env, reason] of [
+    ['missing pin', { ...f.env(), CREW_KEEPER_PIN: path.join(f.data, 'no-such.pin') }, 'not_found:keeper-pin'],
+    ['pin is a directory', { ...f.env(), CREW_KEEPER_PIN: f.data }, 'not_found:keeper-pin'],
+    ['pin is not a sha', (() => { writeFileSync(path.join(f.data, 'bad.pin'), 'main\n'); return { ...f.env(), CREW_KEEPER_PIN: path.join(f.data, 'bad.pin') }; })(), 'not_found:keeper-pin'],
+    ['no keeper checkout', { ...f.env(), CREW_KEEPER_REPO: path.join(f.data, 'no-such-checkout') }, 'not_found:keeper-checkout'],
+  ]) {
+    const r = await keep(env);
+    assert.equal(r.code, 2, `${why}: ${r.text}`);
+    assert.equal(r.last, `SUMMARY data-keeper status=error reason=${reason}`, why);
+    assert.ok(!f.ran('colours.mjs'), why);
+  }
+});
+
+test('6d. a script not in the pinned sha is SKIPPED (not failed, not counted); the next job is proposed', async () => {
+  const f = repo([job('new job', 'new.mjs'), job('next job', 'next.mjs')], { 'next.mjs': OK });
+  const r = await keep(f.env());
+  assert.equal(r.code, 0, r.text);
+  assert.ok(r.out.includes('skipped: new job (not in pinned sha: scripts/new.mjs)'), r.text);
+  assert.match(r.last, /^SUMMARY data-keeper status=ok job=next-job .* skipped=1 failed=0 blocked=0$/);
+  assert.match(readFileSync(path.join(f.data, '2026-12-04-new-job.txt'), 'utf8'), /\n# exit: 4\n# skipped: not in pinned sha: scripts\/new\.mjs\n/);
+
+  // between two failures it does not make "two in a row": FAIL, not-in-pin, OK -> the OK job is proposed
+  const g = repo([job('first', 'a.mjs'), job('new job', 'new.mjs'), job('third', 'c.mjs')], { 'a.mjs': FAIL, 'c.mjs': OK });
+  const r2 = await keep(g.env());
+  assert.equal(r2.code, 0, r2.text);
+  assert.match(r2.last, /^SUMMARY data-keeper status=ok job=third .* skipped=1 failed=1 blocked=0$/);
+
+  // and a not-in-pin night breaks a failure streak, like any skip: no BLOCK after fail, fail, not-in-pin
+  assert.equal(keeper.failStreak(g.data, 'new-job', '2026-12-04').length, 0);
 });

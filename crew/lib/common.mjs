@@ -5,6 +5,7 @@
 // network call has a timeout; READ ONLY. This file holds the parts every script shares so
 // that none of them can drift from the contract on its own.
 import { readFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -241,10 +242,43 @@ export async function runCli(name, fn, opts = {}) {
 /** Minutes between two instants, whole, never negative. */
 export const minutesBetween = (a, b) => Math.max(0, Math.floor((new Date(b).getTime() - new Date(a).getTime()) / 60_000));
 
-/** Where the repo lives on the crew host (data-queue.md, docs). CREW_REPO overrides. */
+/** Where the QUEUE lives on the crew host: docs/crew/data-queue.md, read from ~/crew/worktrees/sportsvyn-main,
+ *  which tracks main (sportsvyn-suite resets it), so a merged `rejected:` / `blocked:` line applies without an
+ *  install. Only the queue is read from here; no script ever runs from it (keeperCheckout). CREW_REPO overrides. */
 export function repoRoot(env = process.env, here = import.meta.dirname) {
   const cands = [env.CREW_REPO, join(here, '..', '..'), join(homedir(), 'crew', 'worktrees', 'sportsvyn-main')].filter(Boolean);
   const hit = cands.find((c) => existsSync(join(c, 'docs', 'crew', 'data-queue.md')));
   if (!hit) throw new SetupError('repo checkout with docs/crew/data-queue.md not found (set CREW_REPO)', 'not_found', 'repo');
   return hit;
+}
+
+/**
+ * The REVIEWED checkout the keeper runs job scripts from (dk-keeper-pin, Derik's ruling 4 Dec 2026): a
+ * detached worktree, ~/crew/worktrees/sportsvyn-keeper, that ONLY the ops install box moves, and the sha
+ * that box wrote to ~/crew/keeper.pin. Run e444c33d's checkout had been moved under the keeper by
+ * sportsvyn-suite's `git reset --hard origin/main` on the shared sportsvyn-main; a separate checkout plus
+ * this check means nothing unreviewed runs.
+ * Pin missing / unreadable / not 40 hex, checkout missing, or HEAD != pin -> SetupError (exit 2): a
+ * SETUP failure, never warn-and-run. CREW_KEEPER_REPO / CREW_KEEPER_PIN override (tests).
+ * @returns {{ root: string, pin: string }}
+ */
+export function keeperCheckout(env = process.env) {
+  const root = env.CREW_KEEPER_REPO || join(homedir(), 'crew', 'worktrees', 'sportsvyn-keeper');
+  const pinFile = env.CREW_KEEPER_PIN || join(homedir(), 'crew', 'keeper.pin');
+  let pin;
+  try { pin = readFileSync(pinFile, 'utf8').trim(); } catch {
+    throw new SetupError(`keeper pin ${pinFile} is missing or unreadable: nothing runs until the ops install box writes it`, 'not_found', 'keeper-pin');
+  }
+  if (!/^[0-9a-f]{40}$/.test(pin)) throw new SetupError(`keeper pin ${pinFile} does not hold a 40-hex sha: nothing runs`, 'not_found', 'keeper-pin');
+  let head = '';
+  try {
+    head = execFileSync('git', ['-C', root, 'rev-parse', 'HEAD'], {
+      encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'],
+      env: { PATH: env.PATH ?? '/usr/bin:/bin', HOME: env.HOME ?? homedir() },
+    }).trim();
+  } catch {
+    throw new SetupError(`keeper checkout ${root} is missing or not a git checkout: nothing runs`, 'not_found', 'keeper-checkout');
+  }
+  if (head !== pin) throw new SetupError(`keeper checkout is at ${head.slice(0, 12)}, pinned ${pin.slice(0, 12)}: pin mismatch, nothing runs`, 'not_found', 'keeper-pin');
+  return { root, pin };
 }

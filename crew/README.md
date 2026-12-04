@@ -42,7 +42,7 @@ Install / update (on the droplet, as crew-sportsvyn):
   | `timeout` | an HTTP/DB call's AbortSignal fired, before headers OR while the body was read; or the 9.5 s script deadline (`timeout:deadline`) | the API/DB host |
   | `unreachable` | DNS, TLS, connection refused; any HTTP status other than 401/403/404 (5xx, 429, ...); non-JSON or empty DB reply; an unexpected internal error (`unreachable:internal`) | the API/DB host |
   | `auth` | HTTP 401/403; a missing or malformed secret | the API host the token would have called (`api.vercel.com`), or `crew-reader.env` for the DB URL |
-  | `not_found` | HTTP 404; bad or extra arguments (`not_found:args`); unknown script (`not_found:script`); repo checkout missing (`not_found:repo`); data-keeper queue/job refused or unparsable (`not_found:data-queue`, `not_found:dry-run-totals`) | the API host, or a local label |
+  | `not_found` | HTTP 404; bad or extra arguments (`not_found:args`); unknown script (`not_found:script`); repo checkout missing (`not_found:repo`); data-keeper's pinned checkout off its pin or its pin missing (`not_found:keeper-pin`) or absent (`not_found:keeper-checkout`); data-keeper queue/job refused or unparsable (`not_found:data-queue`, `not_found:dry-run-totals`) | the API host, or a local label |
 - At most 10 s (a 9.5 s deadline is enforced, every HTTP/DB call has a timeout); `data-keeper` is the
   one exception.
 - Read-only. The DB is reached as `crew_reader` (SELECT on the `crew_stats` views; each call is a
@@ -61,9 +61,21 @@ Install / update (on the droplet, as crew-sportsvyn):
 | `cfbd.token` (optional) | the CFBD key; one line, chmod 600, owner crew-sportsvyn; installed by hand (below), never in argv or printed | data-keeper: loaded into `CFBD_API_KEY` for the job dry runs only (read-only use: the team-colours CFB half makes one CFBD GET); without it that job exits 4 = skipped |
 | `probe.token` | a long-lived Auth.js session token of the crew probe account (`users.is_probe`); created by `scripts/crew-probe-account.mjs --mint-token` piped into this file (chmod 600), revoked with `--revoke`; never printed | lobby-probe |
 
-Other environment: `CREW_REPO` (the repo checkout holding `docs/crew/data-queue.md`; default the
-checkout the scripts sit in, else `~/crew/worktrees/sportsvyn-main`), `CREW_DATA_DIR` (data-keeper
-output, default `~/crew/data`), `CREW_JOB_TIMEOUT_MS`.
+Other environment: `CREW_REPO` (the checkout data-keeper reads `docs/crew/data-queue.md` from; default
+the checkout the scripts sit in, else `~/crew/worktrees/sportsvyn-main`, which tracks main), `CREW_KEEPER_REPO`
+(the pinned checkout data-keeper runs job scripts from; default `~/crew/worktrees/sportsvyn-keeper`),
+`CREW_KEEPER_PIN` (default `~/crew/keeper.pin`), `CREW_DATA_DIR` (data-keeper output, default `~/crew/data`),
+`CREW_JOB_TIMEOUT_MS`.
+
+**data-keeper's two checkouts (dk-keeper-pin, 4 Dec 2026).** The queue is read from
+`~/crew/worktrees/sportsvyn-main`, which tracks main (CrewOS's `sportsvyn-suite` resets it to origin/main), so a
+merged `rejected:` / `blocked:` line applies without an install. Job scripts run ONLY from
+`~/crew/worktrees/sportsvyn-keeper`, a detached worktree that only a CrewOS install card moves, and only when its
+HEAD equals the sha in `~/crew/keeper.pin` (one line, the 40-hex sha + newline, 0644, owner crew-sportsvyn).
+Pin missing, unreadable or not a sha -> exit 2 `reason=not_found:keeper-pin`; HEAD != pin -> exit 2
+`reason=not_found:keeper-pin`; no checkout -> exit 2 `reason=not_found:keeper-checkout`. Nothing runs in any of
+those. A queued job whose script is not in the pinned checkout is `skipped: <job> (not in pinned sha: scripts/x.mjs)`
+(not a failure, not counted toward the stop or the BLOCK) until an install moves the pin.
 
 ## Scripts
 
