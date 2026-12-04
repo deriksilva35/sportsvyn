@@ -165,6 +165,43 @@ test('Data Keeper SOUL v1.5.4 carries the skip-and-carry-on rules', () => {
   const soul = readFileSync(new URL('../agents/data-keeper/SOUL.md', import.meta.url), 'utf8');
   assert.match(soul.split('\n')[0], /^# Data Keeper \(SPORTSVŶN\) · v1\.5\.4 · /);
   assert.doesNotMatch(soul, /v1\.5\.3/);
-  for (const must of ['3b. A FAILED JOB IS NOT A SETUP ERROR', '3c. BLOCKED', 'exit 3', '`failed:', '`BLOCK:', 'failed=', 'blocked=', 'PLAINLY']) assert.ok(soul.includes(must), must);
+  for (const must of ['3e. SKIPPED IS NOT DONE', '3b. A FAILED JOB IS NOT A SETUP ERROR', '3c. BLOCKED', 'exit 3', '`failed:', '`BLOCK:', 'failed=', 'blocked=', 'PLAINLY']) assert.ok(soul.includes(must), must);
   assert.doesNotMatch(soul, /only if the script exits 1 .* or 2/);
+});
+
+test('5. NOT CHECKED is skipped: no card, unticked, counts toward neither the 2-in-a-row stop nor the 3-night BLOCK', async () => {
+  const SKIP4 = { out: `${OK_OUT}\n  UNFILLED  cfb  Campbell  id=1 key=2097  not checked - CFBD_API_KEY is not set\nSKIPPED: not checked - CFBD_API_KEY is not set (1 colourless CFB team(s) not checked)`, exit: 4 };
+  const SKIP0 = { out: `${OK_OUT}\n  UNFILLED  cfb  Campbell  id=1 key=2097  not checked - CFBD_API_KEY is not set`, exit: 0 };
+  // fail, skip(4), fail: NOT two in a row - the skip neither counts nor is a clean run; then the 4th job is the card
+  const f = repo([job('first', 'a.mjs'), job('team-colours recheck', 'colours.mjs'), job('third', 'c.mjs'), job('fourth', 'd.mjs')],
+    { 'a.mjs': FAIL, 'colours.mjs': SKIP4, 'c.mjs': OK, 'd.mjs': OK });
+  const r = await keep(f.env());
+  assert.equal(r.code, 0, r.text);
+  assert.match(r.last, /status=ok job=third .* skipped=1 failed=1 blocked=0$/);
+  assert.ok(r.out.includes('skipped: team-colours recheck (not checked - CFBD_API_KEY is not set (1 colourless CFB team(s) not checked))'), r.text);
+  assert.ok(!r.out.some((l) => l.startsWith('failed: team-colours')), 'a skip is not a failure');
+  assert.equal(r.out.at(-2), 'APPLY: node scripts/c.mjs --apply', 'never the skipped job\'s apply');
+  assert.match(readFileSync(path.join(f.data, '2026-12-04-team-colours-recheck.txt'), 'utf8'), /^# exit: 4\n# skipped: not checked/m);
+
+  const g = repo([job('first', 'a.mjs'), job('team-colours recheck', 'colours.mjs'), job('third', 'c.mjs')], { 'a.mjs': FAIL, 'colours.mjs': SKIP0, 'c.mjs': FAIL });
+  const r2 = await keep(g.env());
+  assert.equal(r2.code, 3, 'fail, skip, fail = still two failures in a row: the skip does not reset the count');
+  assert.ok(r2.out.includes('skipped: team-colours recheck (not checked - CFBD_API_KEY is not set)'), r2.text);
+
+  // only job, exit 0 with a "not checked" line: no card at all
+  const h = repo([job('team-colours recheck', 'colours.mjs')], { 'colours.mjs': SKIP0 });
+  const r3 = await keep(h.env());
+  assert.equal(r3.code, 0);
+  assert.match(r3.last, /^SUMMARY data-keeper status=ok job=- .* skipped=1 failed=0 blocked=0$/);
+  assert.ok(!r3.out.some((l) => l.startsWith('APPLY: ')));
+
+  // BLOCK: fail, fail, SKIPPED, fail - the skipped night breaks the streak, so no BLOCK on night 4
+  const b = repo([job('team-colours recheck', 'colours.mjs')], { 'colours.mjs': FAIL });
+  const night = async (d, s) => { writeFileSync(path.join(b.root, 'scripts', 'colours.mjs'), `console.log(${JSON.stringify(s.out)});\nprocess.exit(${s.exit});\n`); return keep(b.env(d)); };
+  await night('2026-12-01', FAIL); await night('2026-12-02', FAIL);
+  assert.match((await night('2026-12-03', SKIP4)).last, /skipped=1 failed=0 blocked=0$/);
+  assert.match((await night('2026-12-04', FAIL)).last, /failed=1 blocked=0$/, 'streak restarted after the skipped night');
+  assert.deepEqual(keeper.failStreak(b.data, 'team-colours-recheck', '2026-12-04'), ['2026-12-04']);
+  assert.equal(keeper.skipReasonOf(0, OK_OUT), null);
+  assert.equal(keeper.skipReasonOf(1, 'x not checked'), null, 'a failure stays a failure');
 });

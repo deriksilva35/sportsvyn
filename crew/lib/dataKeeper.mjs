@@ -34,6 +34,10 @@
 //     the job in data-queue.md (as with `rejected:`); a job with a `blocked:` line is skipped without
 //     running until someone removes it. Until the line lands, the job is HELD (not run; the day's file says
 //     `# exit: held`, so the streak holds). SUMMARY `blocked=<jobs that need the line>`.
+//   - SKIPPED IS NOT DONE AND NOT FAILED (CrewOS review of #146/#147): a dry run that exits 4, or exits 0
+//     but reports anything "not checked", is a `skipped: <job> (<reason>)` line - no card (so nothing is
+//     ever approved or ticked on a partial check), the job stays unticked, and it counts toward neither
+//     the two-in-a-row stop nor the 3-night BLOCK (a skipped night breaks a failure streak).
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
@@ -121,6 +125,17 @@ export function rejectionOf(job) {
 }
 
 export const BLOCK_AFTER_NIGHTS = 3;
+export const EXIT_SKIPPED = 4;
+
+/** PURE. Why a finished dry run is SKIPPED (exit 4, or any "not checked" line), or null. */
+export function skipReasonOf(code, out) {
+  const text = String(out);
+  const said = text.match(/^SKIPPED:\s*(.+?)\s*$/m)?.[1];
+  const notChecked = text.match(/not checked\b[\s:-]*([^\n;()]*)/i);
+  if (code !== EXIT_SKIPPED && !(code === 0 && notChecked)) return null;
+  const why = said ?? (notChecked ? `not checked - ${notChecked[1].trim() || 'see the log'}`.replace(/ - $/, '') : `exit ${EXIT_SKIPPED}`);
+  return why.slice(0, 160);
+}
 export const ERROR_LINES = 3;
 
 /** PURE. The queue's `blocked:` field -> { date, note }, or null. */
@@ -160,7 +175,7 @@ export function failStreak(dir, jobId, day, max = 60) {
   const out = [];
   for (let d = day; out.length < max; d = dayBefore(d)) {
     const e = exitOf(join(dir, `${d}-${jobId}.txt`));
-    if (e === null || e === '0') break;
+    if (e === null || e === '0' || e === String(EXIT_SKIPPED)) break;   // a clean or SKIPPED night ends a streak
     out.push(d);
   }
   return out;
@@ -266,8 +281,10 @@ export async function main({ argv, env }) {
     const { code, out } = await runScript(root, argvJob, childEnv, env.CREW_JOB_TIMEOUT_MS ? Number(env.CREW_JOB_TIMEOUT_MS) : JOB_TIMEOUT_MS);
     const clean = redact(out);
     const exit = code === null ? 'timeout' : code;
-    writeFileSync(file, `# ${job.title}\n# dry run: ${job.fields['dry-run']}\n# exit: ${exit}\n\n${clean}`);
+    const skip = skipReasonOf(code, clean);
+    writeFileSync(file, `# ${job.title}\n# dry run: ${job.fields['dry-run']}\n# exit: ${skip ? EXIT_SKIPPED : exit}\n${skip ? `# skipped: ${skip}\n` : ''}\n${clean}`);
 
+    if (skip) { skipped.push(`skipped: ${job.title} (${skip})`); continue; }   // neither a failure nor a reset
     if (code !== 0) {
       failed.push({ job, code: exit, file, errors: errorLines(clean) });
       const nights = failStreak(dir, job.id, today);

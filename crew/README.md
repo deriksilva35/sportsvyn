@@ -58,7 +58,7 @@ Install / update (on the droplet, as crew-sportsvyn):
 | `vercel.token` | a Vercel token (account-wide; the scripts are pinned to project `sportsvyn`, `prj_dnWLrT1wn34YScbMwQgtGT3WYVoE`, team `deriksilva35s-projects`) | vercel-errors, latest-deploy, cost-watch |
 | `resend.token` (optional) | a Resend API key | cost-watch (`resend_sent_mtd`; `-` without it) |
 | `bdl.token` (optional) | the BDL key | provider-health, for the live endpoint probe (without it the probe is skipped, `probe=skipped`) |
-| `cfbd.token` (optional) | the CFBD key | data-keeper, only for the team-colours job (its CFB half makes one CFBD call) |
+| `cfbd.token` (optional) | the CFBD key; one line, chmod 600, owner crew-sportsvyn; installed by hand (below), never in argv or printed | data-keeper: loaded into `CFBD_API_KEY` for the job dry runs only (read-only use: the team-colours CFB half makes one CFBD GET); without it that job exits 4 = skipped |
 | `probe.token` | a long-lived Auth.js session token of the crew probe account (`users.is_probe`); created by `scripts/crew-probe-account.mjs --mint-token` piped into this file (chmod 600), revoked with `--revoke`; never printed | lobby-probe |
 
 Other environment: `CREW_REPO` (the repo checkout holding `docs/crew/data-queue.md`; default the
@@ -97,6 +97,15 @@ Notes:
   one is refused), writes the full output to `~/crew/data/<YYYY-MM-DD>-<job>.txt`, and prints the counts,
   10 sample rows, the file path, then `APPLY: <exact command for Derik to run by hand>`, then the SUMMARY.
   The checkout needs `npm ci` done (the job scripts import repo modules).
+- **cfbd.token, the hand step** (same pattern as probe.token; Derik types the key at a prompt, so it is never in
+  argv, shell history or the terminal):
+
+      sudo -u crew-sportsvyn bash -c 'umask 077; d=/home/crew-sportsvyn/crew/secrets; mkdir -p "$d"; read -rsp "CFBD key: " k; echo; [ -n "$k" ] || { echo "empty - nothing written"; exit 1; }; printf "%s\n" "$k" > "$d/cfbd.token.new"; unset k; chmod 600 "$d/cfbd.token.new"; mv -f "$d/cfbd.token.new" "$d/cfbd.token"; stat -c "%U %a %s bytes" "$d/cfbd.token"'
+
+  data-keeper reads it with readToken() (crew/lib/common.mjs: remembered for redaction) and passes it to the job
+  as `CFBD_API_KEY`, nothing else. Remove the file to turn it off (the job then exits 4, skipped).
+- **data-keeper SKIPPED (exit 4)**: a job dry run that exits 4, or reports anything "not checked", is a
+  `skipped: <job> (<reason>)` line - no card, never ticked, not a failure.
 - **lobby-probe**: one GET of `/` as the crew probe account, `redirect: 'manual'`, 6 s call timeout inside the 9.5 s
   deadline. It sends the Auth.js session cookie for the URL's scheme (`__Secure-authjs.session-token` on https,
   `authjs.session-token` on http) and the per-session age marker `sv_age` (computed from the token, as
