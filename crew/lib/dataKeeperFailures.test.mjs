@@ -1,0 +1,170 @@
+// crew/lib/dataKeeperFailures.test.mjs - a failing job is skipped, not a setup error (dk-skip-failed-job,
+// Derik's ruling 4 Dec 2026, after run e444c33d stopped the night with exit 2 on the team-colours job).
+//
+// The four paths, each through runCli exactly as crew/bin/data-keeper runs it, on a throwaway repo:
+//   1. a job's dry run exits non-zero: `failed:` + `  error:` lines, the job stays unticked, the NEXT job
+//      is proposed (exit 0, failed=1);
+//   2. setup failures still stop the run with exit 2 (no reader URL; a job script missing from the checkout);
+//   3. two job failures in a row: exit 3, status=stopped, both named, the third job never runs;
+//   4. the same job failing 3 nights running: BLOCK line; the 4th night it is held (not run) until the
+//      queue's `blocked:` line lands; with the line it is skipped without running.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { runCli } from './common.mjs';
+import * as keeper from './dataKeeper.mjs';
+
+const tmp = (p) => mkdtempSync(path.join(tmpdir(), `crew-dkf-${p}-`));
+const OK_OUT = [
+  '  FILL  cfb  Team A',
+  'SUMMARY (dry run, fingerprint abc)',
+  '  cfb  none 1 -> 0   primary-only/half 0 -> 0   fill 1   unfilled 0',
+  '  epl  none 0 -> 0   primary-only/half 0 -> 0   fill 0   unfilled 0',
+].join('\n');
+const FAIL_OUT = [
+  '(node:4242) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///x/lib/cfbd/client.js is not specified',
+  'file:///x/lib/cfbd/client.js:116',
+  "  if (!key) throw new Error('CFBD_API_KEY missing in env');",
+  'Error: CFBD_API_KEY missing in env',
+  '    at cfbdFetch (file:///x/lib/cfbd/client.js:116:19)',
+  'Node.js v22.23.1',
+].join('\n');
+
+const job = (title, script, extra = '') => `- [ ] **${title}**
+  - dry-run: \`node scripts/${script}\`
+  - apply: \`node scripts/${script} --apply\`
+  - parser: team-colours-fill
+  - sample: \`^\\s+(FILL|UNFILLED)\\s\`
+${extra}`;
+
+/** scripts: name -> { out, exit }. Each writes ran-<name>.txt when it runs. */
+function repo(queue, scripts) {
+  const root = tmp('repo');
+  mkdirSync(path.join(root, 'docs', 'crew'), { recursive: true });
+  mkdirSync(path.join(root, 'scripts'), { recursive: true });
+  writeFileSync(path.join(root, 'docs', 'crew', 'data-queue.md'), `# queue\n\n${queue.join('\n')}`);
+  for (const [name, { out, exit }] of Object.entries(scripts)) {
+    writeFileSync(path.join(root, 'scripts', name),
+      `import { writeFileSync } from 'node:fs';\nwriteFileSync(new URL('./ran-${name}.txt', import.meta.url), '1');\nconsole.log(${JSON.stringify(out)});\nprocess.exit(${exit});\n`);
+  }
+  const secrets = tmp('sec'); const data = tmp('data');
+  writeFileSync(path.join(secrets, 'crew-reader.env'), 'CREW_READER_URL=postgres://crew_reader:FAKEPW_dkf123@127.0.0.1:1/db\n');
+  return { root, secrets, data, ran: (n) => existsSync(path.join(root, 'scripts', `ran-${n}.txt`)), reset: (n) => rmSync(path.join(root, 'scripts', `ran-${n}.txt`), { force: true }),
+    env: (today = '2026-12-04') => ({ CREW_REPO: root, CREW_SECRETS_DIR: secrets, CREW_DATA_DIR: data, CREW_TODAY: today, PATH: process.env.PATH, HOME: process.env.HOME }) };
+}
+async function keep(env) {
+  const out = []; let code;
+  await runCli('data-keeper', keeper.main, { argv: [], env, out: (s) => out.push(s), exit: (n) => { code = n; }, deadlineMs: null });
+  return { out, code, text: out.join('\n'), last: out.at(-1) };
+}
+const FAIL = { out: FAIL_OUT, exit: 1 };
+const OK = { out: OK_OUT, exit: 0 };
+
+test('1. a failing job is recorded and skipped; the next job is proposed (exit 0, failed=1)', async () => {
+  const f = repo([job('team-colours recheck', 'colours.mjs'), job('next job', 'next.mjs')], { 'colours.mjs': FAIL, 'next.mjs': OK });
+  const r = await keep(f.env());
+  assert.equal(r.code, 0, r.text);
+  assert.match(r.last, /^SUMMARY data-keeper status=ok job=next-job .* skipped=0 failed=1 blocked=0$/);
+  const i = r.out.findIndex((l) => l.startsWith('failed: team-colours recheck exit=1 log='));
+  assert.ok(i >= 0, r.text);
+  assert.equal(r.out[i + 1], '  error: Error: CFBD_API_KEY missing in env', 'the first error line, node noise and the stack dropped');
+  assert.ok(!r.out.some((l) => /^\s+error: .*(at cfbdFetch|MODULE_TYPELESS|Node\.js v)/.test(l)), r.text);
+  const log = r.out[i].split('log=')[1];
+  assert.equal(log, path.join(f.data, '2026-12-04-team-colours-recheck.txt'));
+  assert.match(readFileSync(log, 'utf8'), /^# team-colours recheck\n# dry run: node scripts\/colours\.mjs\n# exit: 1\n/);
+  assert.equal(r.out.at(-2), 'APPLY: node scripts/next.mjs --apply');
+  assert.ok(!r.text.includes('FAKEPW_dkf123'));
+  assert.deepEqual(keeper.errorLines('a\nb\nc\nd'), ['b', 'c', 'd'], 'no error word: the last lines');
+});
+
+test('1b. the only job fails: no card, status=failed, exit 0 (the SOUL files the job ticket)', async () => {
+  const f = repo([job('team-colours recheck', 'colours.mjs')], { 'colours.mjs': FAIL });
+  const r = await keep(f.env());
+  assert.equal(r.code, 0, r.text);
+  assert.match(r.last, /^SUMMARY data-keeper status=failed job=- rows_before=- rows_after=- would_change=- dry_run=- fp=- skipped=0 failed=1 blocked=0$/);
+  assert.ok(!r.out.some((l) => l.startsWith('APPLY: ')));
+});
+
+test('2. setup failures still stop the run with exit 2', async () => {
+  const f = repo([job('team-colours recheck', 'colours.mjs')], { 'colours.mjs': OK });
+  rmSync(path.join(f.secrets, 'crew-reader.env'));
+  const r = await keep(f.env());
+  assert.equal(r.code, 2);
+  assert.equal(r.last, 'SUMMARY data-keeper status=error reason=auth:crew-reader.env');
+  assert.ok(!f.ran('colours.mjs'));
+
+  const g = repo([job('missing script', 'gone.mjs'), job('next job', 'next.mjs')], { 'next.mjs': OK });
+  const r2 = await keep(g.env());
+  assert.equal(r2.code, 2, 'a script missing from the checkout is a worktree problem, not a job failure');
+  assert.equal(r2.last, 'SUMMARY data-keeper status=error reason=not_found:data-queue');
+  assert.ok(!g.ran('next.mjs'));
+
+  const h = repo([job('no totals', 'odd.mjs')], { 'odd.mjs': { out: 'nothing a parser knows', exit: 0 } });
+  const r3 = await keep(h.env());
+  assert.equal(r3.code, 2);
+  assert.equal(r3.last, 'SUMMARY data-keeper status=error reason=not_found:dry-run-totals');
+});
+
+test('3. two job failures in a row: exit 3, status=stopped, both named, the third job never runs', async () => {
+  const f = repo([job('first', 'a.mjs'), job('second', 'b.mjs'), job('third', 'c.mjs')], { 'a.mjs': FAIL, 'b.mjs': { out: 'Error: boom', exit: 2 }, 'c.mjs': OK });
+  const r = await keep(f.env());
+  assert.equal(r.code, 3, r.text);
+  assert.match(r.last, /^SUMMARY data-keeper status=stopped job=- .* failed=2 blocked=0$/);
+  assert.ok(r.out.includes('stopped: two jobs failed in a row (first; second)'), r.text);
+  assert.ok(r.out.some((l) => l.startsWith('failed: first exit=1 ')));
+  assert.ok(r.out.some((l) => l.startsWith('failed: second exit=2 ')));
+  assert.ok(!f.ran('c.mjs'));
+
+  // not in a row: a job that runs cleanly in between resets the count
+  const g = repo([job('first', 'a.mjs'), job('second', 'b.mjs', `  - rejected: 2026-12-01 fp=${keeper.fingerprint({ fields: { parser: 'team-colours-fill', 'dry-run': 'node scripts/b.mjs' } }, OK_OUT)}\n`), job('third', 'c.mjs'), job('fourth', 'd.mjs')],
+    { 'a.mjs': FAIL, 'b.mjs': OK, 'c.mjs': FAIL, 'd.mjs': OK });
+  const r2 = await keep(g.env());
+  assert.equal(r2.code, 0, r2.text);
+  assert.match(r2.last, /status=ok job=fourth .* skipped=1 failed=2 blocked=0$/);
+});
+
+test('4. the same job failing 3 nights running: BLOCK; night 4 held (not run); with the blocked: line, skipped unrun', async () => {
+  const q = (extra = '') => [job('team-colours recheck', 'colours.mjs', extra), job('next job', 'next.mjs')];
+  const f = repo(q(), { 'colours.mjs': FAIL, 'next.mjs': OK });
+  for (const d of ['2026-12-02', '2026-12-03']) {
+    const r = await keep(f.env(d));
+    assert.match(r.last, /failed=1 blocked=0$/, `${d}: not yet\n${r.text}`);
+  }
+  const r3 = await keep(f.env('2026-12-04'));
+  assert.equal(r3.code, 0, r3.text);
+  assert.match(r3.last, /status=ok job=next-job .* failed=1 blocked=1$/);
+  assert.ok(r3.out.includes('BLOCK: team-colours recheck failed 3 nights running (2026-12-02, 2026-12-03, 2026-12-04): Derik\'s session writes "  - blocked: 2026-12-04 failed 3 nights (exit 1)" under it in docs/crew/data-queue.md'), r3.text);
+
+  f.reset('colours.mjs');
+  const r4 = await keep(f.env('2026-12-05'));
+  assert.equal(r4.code, 0, r4.text);
+  assert.ok(!f.ran('colours.mjs'), 'held: not retried');
+  assert.match(r4.last, /status=ok job=next-job .* skipped=1 failed=0 blocked=1$/);
+  assert.ok(r4.out.includes('skipped: team-colours recheck (held: failed 3 nights running, not run)'), r4.text);
+  assert.match(readFileSync(path.join(f.data, '2026-12-05-team-colours-recheck.txt'), 'utf8'), /# exit: held/);
+
+  // Derik's session writes the line: skipped without running, no new file, no BLOCK
+  writeFileSync(path.join(f.root, 'docs', 'crew', 'data-queue.md'), `# queue\n\n${q('  - blocked: 2026-12-04 failed 3 nights (exit 1)\n').join('\n')}`);
+  const r5 = await keep(f.env('2026-12-06'));
+  assert.ok(!f.ran('colours.mjs'));
+  assert.ok(!existsSync(path.join(f.data, '2026-12-06-team-colours-recheck.txt')));
+  assert.match(r5.last, /status=ok job=next-job .* skipped=1 failed=0 blocked=0$/);
+  assert.ok(r5.out.includes('skipped: team-colours recheck (blocked 2026-12-04)'), r5.text);
+  assert.deepEqual(keeper.blockedOf({ fields: { blocked: '2026-12-04 failed 3 nights (exit 1)' } }), { date: '2026-12-04', note: 'failed 3 nights (exit 1)' });
+
+  // the line is removed (cleared) a day later: the streak is broken by the blocked day, so it runs again
+  writeFileSync(path.join(f.root, 'docs', 'crew', 'data-queue.md'), `# queue\n\n${q().join('\n')}`);
+  const r6 = await keep(f.env('2026-12-08'));
+  assert.ok(f.ran('colours.mjs'), 'cleared: retried');
+  assert.match(r6.last, /failed=1 blocked=0$/, r6.text);
+});
+
+test('Data Keeper SOUL v1.5.4 carries the skip-and-carry-on rules', () => {
+  const soul = readFileSync(new URL('../agents/data-keeper/SOUL.md', import.meta.url), 'utf8');
+  assert.match(soul.split('\n')[0], /^# Data Keeper \(SPORTSVŶN\) · v1\.5\.4 · /);
+  assert.doesNotMatch(soul, /v1\.5\.3/);
+  for (const must of ['3b. A FAILED JOB IS NOT A SETUP ERROR', '3c. BLOCKED', 'exit 3', '`failed:', '`BLOCK:', 'failed=', 'blocked=', 'PLAINLY']) assert.ok(soul.includes(must), must);
+  assert.doesNotMatch(soul, /only if the script exits 1 .* or 2/);
+});

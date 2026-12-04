@@ -428,6 +428,11 @@ queue and takes no arguments, so without this line it re-files the same job ever
 2000-2001, Nov 8 - Dec 2, #133). A job that turns out to be already applied is ticked instead, with a
 `done:` line.
 
+SAME FOR `blocked:` (dk-skip-failed-job, Dec 4). When the Data Keeper prints `BLOCK: <job> failed 3 nights
+running ...` (its ticket quotes it), THIS session writes the quoted `  - blocked: <date> failed <n> nights (exit <code>)`
+line under that job in docs/crew/data-queue.md, in a small PR, merge commit. The script skips a blocked job
+without running it until the line is removed; remove it (small PR) once the job's script is fixed.
+
 ## Processes on the shared droplet
 
 Never kill processes by name or pattern (pkill -f, killall). Stop only processes this session started, by their PID. All projects share this droplet.

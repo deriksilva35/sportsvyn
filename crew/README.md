@@ -29,6 +29,7 @@ Install / update (on the droplet, as crew-sportsvyn):
 - No argument except the ones listed below; anything else is exit 2.
 - Never prints a secret (token, URL with a password): every output line and error is scrubbed.
 - Exit 0 ok / 1 regression found / 2 setup error (missing secret, unreachable DB or API, bad argument).
+  `data-keeper` alone also has exit 3: two job dry runs failed in a row in one run (`status=stopped`).
 - The LAST stdout line is exactly one `SUMMARY <script> key=value ...` (space-separated, no spaces in
   values, `-` for empty or unknown). On exit 2 it is exactly
   `SUMMARY <script> status=error reason=<kind>:<host>` with kind one of `unreachable | auth | not_found | timeout`
@@ -39,7 +40,7 @@ Install / update (on the droplet, as crew-sportsvyn):
   | kind | when | host |
   |---|---|---|
   | `timeout` | an HTTP/DB call's AbortSignal fired, before headers OR while the body was read; or the 9.5 s script deadline (`timeout:deadline`) | the API/DB host |
-  | `unreachable` | DNS, TLS, connection refused; any HTTP status other than 401/403/404 (5xx, 429, ...); non-JSON or empty DB reply; an unexpected internal error (`unreachable:internal`); a data-keeper job script that exited non-zero (`unreachable:dry-run`) | the API/DB host |
+  | `unreachable` | DNS, TLS, connection refused; any HTTP status other than 401/403/404 (5xx, 429, ...); non-JSON or empty DB reply; an unexpected internal error (`unreachable:internal`) | the API/DB host |
   | `auth` | HTTP 401/403; a missing or malformed secret | the API host the token would have called (`api.vercel.com`), or `crew-reader.env` for the DB URL |
   | `not_found` | HTTP 404; bad or extra arguments (`not_found:args`); unknown script (`not_found:script`); repo checkout missing (`not_found:repo`); data-keeper queue/job refused or unparsable (`not_found:data-queue`, `not_found:dry-run-totals`) | the API host, or a local label |
 - At most 10 s (a 9.5 s deadline is enforced, every HTTP/DB call has a timeout); `data-keeper` is the
@@ -75,7 +76,7 @@ output, default `~/crew/data`), `CREW_JOB_TIMEOUT_MS`.
 | `cost-watch` | none | `SUMMARY cost-watch status=ok\|regression vercel_usd_mtd=X neon_usd_mtd=X resend_sent_mtd=N pace=ok\|over\|unknown` | `pace=over`, only when the Vercel monthly figure (BUDGET line in watch-rules.md) is a known number and month-to-date projects past it; while it is `unknown`, `pace=unknown`; unknown values print `-` and never count as over |
 | `latest-deploy` | none | `SUMMARY latest-deploy status=ok\|regression deploy_id=<dpl_x> state=READY\|ERROR\|BUILDING commit=<sha7> created=<ISO8601>` | `state=ERROR` (production target) |
 | `board-state` | none | prints one line: `locks_in:<m>`, `open` or `closed` | never; exit 2 prints nothing |
-| `data-keeper` | none | `SUMMARY data-keeper status=ok\|regression job=<id> rows_before=N rows_after=N would_change=N dry_run=<path> fp=<12 hex> skipped=N` (job=- when every unchecked job is rejected on unchanged data) | the dry run's data contradicts itself |
+| `data-keeper` | none | `failed:` / `  error:` / `BLOCK:` / `skipped:` lines, then `SUMMARY data-keeper status=ok\|regression\|failed\|stopped job=<id> rows_before=N rows_after=N would_change=N dry_run=<path> fp=<12 hex> skipped=N failed=N blocked=N` (job=- when no job is proposed; status=failed = no card and at least one job failed, exit 0; status=stopped = two job failures in a row, exit 3) | the dry run's data contradicts itself |
 | `game-watch` | none (any argument is exit 2; dispatch refuses one too) | one line per firing row `G<n> <page\|warn\|live> <key> <detail>`, then `SUMMARY game-watch g1=N g2=N g3=N g4=N g5=N g6=N g7=N status=ok\|regression` | any rule fired: G1 unstarted game past lock, G2 card with no pickable game, G3 midnight-ET kickoff without TBD, G4 board unsettled 6 h after its last final, G5 retention job not ok, G6 frozen live game, G7 scheduled game 15+ min past kickoff (rules, severities and dedupe keys: watch-rules.md "game-watch") |
 | `lobby-probe` | none (any argument is exit 2; dispatch refuses one too) | zero or more `lobby: module hidden by error: <name>` lines, then `SUMMARY lobby-probe status=ok\|regression modules=N hidden=N reason=<-\|error_page\|hidden:<a,b>\|no_marker\|http_<5xx>>` then ` token_expires=<YYYY-MM-DD\|-> days_left=<n\|->`; status=warn for an expiring/unknown token (see below) (exit 2: `auth:probe.token` for a missing, expired or revoked token or a signed-out page, `timeout:` / `unreachable:<host>`) | GET `/` as the probe account shows the whole-lobby error state, any module hidden by an error, no health marker, or a 5xx (rule P9 in watch-rules.md; `CREW_PROBE_URL` overrides the URL for tests) |
 | `cfp-locks` | none (any argument is exit 2; dispatch refuses one too) | ONE line of JSON `[{match_id, teams, lock_at_utc}]` for the open and next CFP Run round (not the preview; `lock_at_utc` null = kickoff TBD or postponed), then `SUMMARY cfp-locks status=ok rounds=N matches=N next_lock=<iso\|->` | never exits 1: it is a schedule reader (CrewOS starts the one-shot cfp-status runs 3 h before each lock); the lock rule is the game's (crew/lib/cfpRound.mjs, pinned to lib/run/rules.js) |
@@ -91,7 +92,7 @@ Notes:
 - **board-state**: a PUBLIC board is a `contests` row that is opened (`opens_at <= now`), not settled
   and not locked (`locks_at` null or in the future). Leagues' private drafts, Survivor, the Daily and
   per-user entries are other tables and are not read. `locks_in:<m>` when the soonest lock is within 120 min.
-- **data-keeper**: takes the top UNCHECKED job in `docs/crew/data-queue.md` that is not REJECTED on unchanged data (a `rejected: <date> fp=<fp>` entry is still dry-run and fingerprinted; same fp = skipped, the night moves down the list; see the queue's header), runs only its dry-run
+- **data-keeper** (a failing job is skipped, not a setup error: see crew/lib/dataKeeper.mjs's header, dk-skip-failed-job): takes the top UNCHECKED job in `docs/crew/data-queue.md` that is not REJECTED on unchanged data (a `rejected: <date> fp=<fp>` entry is still dry-run and fingerprinted; same fp = skipped, the night moves down the list; see the queue's header), runs only its dry-run
   command (`DATABASE_URL` = the read-only reader URL; never an apply flag, and a queue entry that carries
   one is refused), writes the full output to `~/crew/data/<YYYY-MM-DD>-<job>.txt`, and prints the counts,
   10 sample rows, the file path, then `APPLY: <exact command for Derik to run by hand>`, then the SUMMARY.
