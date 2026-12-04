@@ -25,9 +25,9 @@
 //   - a job whose dry-run exits non-zero (or is killed at the timeout) is recorded - `failed:` line with
 //     the job, exit code, log path, then up to 3 `  error:` lines - left unticked, and the night moves on
 //     to the next unchecked job. SUMMARY `failed=<n>`.
-//   - SETUP failures still stop the run with exit 2: no reader URL, no repo checkout, a queue entry that is
-//     refused or has no apply command, a job script missing from the checkout (worktree/sha mismatch), a
-//     dry run whose output has no totals line its parser knows.
+//   - SETUP failures still stop the run with exit 2: no reader URL, no queue checkout, the keeper checkout
+//     not at its pin (below), a queue entry that is refused or has no apply command, a dry run whose output
+//     has no totals line its parser knows.
 //   - TWO job failures in a row in one run: stop, exit 3, status=stopped, both named.
 //   - THE SAME JOB FAILING 3 NIGHTS RUNNING (its own dry-run files, ~/crew/data/<date>-<job>.txt, `# exit:`
 //     not 0, on consecutive days): a `BLOCK:` line. Derik's session then writes `blocked: <date> ...` under
@@ -38,12 +38,19 @@
 //     but reports anything "not checked", is a `skipped: <job> (<reason>)` line - no card (so nothing is
 //     ever approved or ticked on a partial check), the job stays unticked, and it counts toward neither
 //     the two-in-a-row stop nor the 3-night BLOCK (a skipped night breaks a failure streak).
+//
+// TWO CHECKOUTS (dk-keeper-pin, Derik's ruling 4 Dec 2026). The QUEUE is read from sportsvyn-main, which
+// tracks main, so `rejected:` / `blocked:` lines apply without an install. Job SCRIPTS run ONLY from the
+// pinned keeper checkout (~/crew/worktrees/sportsvyn-keeper at ~/crew/keeper.pin; common.mjs keeperCheckout),
+// which only the ops install box moves. HEAD != pin, or no readable pin: exit 2 before any job. A job whose
+// script is not in the pinned checkout is `skipped: <job> (not in pinned sha: scripts/x.mjs)` - neither a
+// failure nor counted toward the stop or the BLOCK; it runs once an install moves the pin past it.
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { parseArgs, requireReaderUrl, readToken, redact, repoRoot, SetupError } from './common.mjs';
+import { parseArgs, requireReaderUrl, readToken, redact, repoRoot, keeperCheckout, SetupError } from './common.mjs';
 import { query, num } from './db.mjs';
 
 export const JOB_TIMEOUT_MS = 20 * 60_000;
@@ -237,8 +244,9 @@ async function footballdbRowsBefore(url, cmdArgs) {
 export async function main({ argv, env }) {
   parseArgs(argv, []);
   const url = requireReaderUrl(env);
-  const root = repoRoot(env);
-  const jobs = parseQueue(readFileSync(join(root, 'docs', 'crew', 'data-queue.md'), 'utf8')).filter((j) => !j.checked);
+  const { root } = keeperCheckout(env);   // scripts run ONLY from here; HEAD != pin -> exit 2, nothing runs
+  const queueRoot = repoRoot(env);         // the queue tracks main
+  const jobs = parseQueue(readFileSync(join(queueRoot, 'docs', 'crew', 'data-queue.md'), 'utf8')).filter((j) => !j.checked);
   const dir = env.CREW_DATA_DIR || join(homedir(), 'crew', 'data');
   const today = /^\d{4}-\d{2}-\d{2}$/.test(env.CREW_TODAY ?? '') ? env.CREW_TODAY : new Date().toISOString().slice(0, 10);
   const skipped = [];
@@ -265,9 +273,14 @@ export async function main({ argv, env }) {
     if (blocked) { skipped.push(`skipped: ${job.title} (blocked ${blocked.date})`); continue; }
     const argvJob = dryRunArgv(job.fields['dry-run']);
     if (!job.fields.apply) throw new SetupError(`job ${job.id} has no apply command to hand to Derik`, 'not_found', 'data-queue');
-    if (!existsSync(join(root, argvJob[0]))) throw new SetupError(`script ${argvJob[0]} not found in the checkout`, 'not_found', 'data-queue');
     mkdirSync(dir, { recursive: true });
     const file = join(dir, `${today}-${job.id}.txt`);
+    if (!existsSync(join(root, argvJob[0]))) {   // queued on main, not yet installed: skipped, not failed
+      const why = `not in pinned sha: ${argvJob[0]}`;
+      writeFileSync(file, `# ${job.title}\n# dry run: ${job.fields['dry-run']}\n# exit: ${EXIT_SKIPPED}\n# skipped: ${why}\n\nnot run\n`);
+      skipped.push(`skipped: ${job.title} (${why})`);
+      continue;
+    }
 
     // Failed the last BLOCK_AFTER_NIGHTS nights and no `blocked:` line yet: held, not run again.
     const prior = failStreak(dir, job.id, dayBefore(today));

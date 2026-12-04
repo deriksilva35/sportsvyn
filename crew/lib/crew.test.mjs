@@ -353,7 +353,18 @@ function fixtureRepo({ queue = QUEUE(), body = FAKE_OUT, exit = 0 } = {}) {
   writeFileSync(path.join(repo, 'scripts', 'should-not-run.mjs'), 'throw new Error("checked job must not run");\n');
   const secrets = tmp('sec'); const data = tmp('data');
   writeFileSync(path.join(secrets, 'crew-reader.env'), 'CREW_READER_URL=postgres://crew_reader:FAKEPW_kd77abc@127.0.0.1:1/db\n');
-  return { repo, secrets, data, env: { CREW_REPO: repo, CREW_SECRETS_DIR: secrets, CREW_DATA_DIR: data, PATH: process.env.PATH, HOME: process.env.HOME } };
+  return { repo, secrets, data, env: { CREW_REPO: repo, ...pinCheckout(repo), CREW_SECRETS_DIR: secrets, CREW_DATA_DIR: data, PATH: process.env.PATH, HOME: process.env.HOME } };
+}
+
+/** The pinned keeper checkout (dk-keeper-pin): commit the fixture repo and pin its HEAD. */
+function pinCheckout(root) {
+  const git = (...a) => spawnSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...a], { encoding: 'utf8' });
+  git('init', '-q'); git('add', '-A'); git('commit', '-q', '--no-verify', '-m', 'pin');
+  const sha = git('rev-parse', 'HEAD').stdout.trim();
+  assert.match(sha, /^[0-9a-f]{40}$/, 'fixture commit');
+  const pin = path.join(mkdtempSync(path.join(tmpdir(), 'crew-pin-')), 'keeper.pin');
+  writeFileSync(pin, `${sha}\n`);
+  return { CREW_KEEPER_REPO: root, CREW_KEEPER_PIN: pin };
 }
 
 test('data-keeper queue: parses checkboxes, takes the TOP UNCHECKED job, ids are slugs', () => {
