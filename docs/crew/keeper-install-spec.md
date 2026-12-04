@@ -66,9 +66,9 @@ host: sportsvyn-droplet (considered-cc)  user: crew-sportsvyn  home: /home/crew-
 D1 keeper-pin    compare: git -C ~/crew/worktrees/sportsvyn-keeper rev-parse HEAD  vs  ~/crew/keeper.pin (trimmed)
                  OK:    keeper-pin OK <pin12>
                  DRIFT: keeper-pin DRIFT head=<head12|missing> pin=<pin12|missing|invalid>
-D2 keeper-files  compare: sha256 of each file in the step-5 list (33 files) vs the listed sha256
-                 OK:    keeper-files OK 33/33 @<pin12>
-                 DRIFT: keeper-files DRIFT <n>/33 first=<path> want=<sha12> have=<sha12|missing>
+D2 keeper-files  compare: sha256 of each file in the step-5 list (32 files: 13 crew/bin + 19 crew/lib) vs the listed sha256
+                 OK:    keeper-files OK 32/32 @<pin12>
+                 DRIFT: keeper-files DRIFT <n>/32 first=<path> want=<sha12> have=<sha12|missing>
                  (the list is the pin's: regenerate it from the keeper checkout at each install -
                   sha256sum of crew/bin/* and crew/lib/*.mjs minus *.test.mjs at the pin)
 D3 keeper-soul   compare: sha256 /home/crew/crew/agents/sportsvyn-data-keeper/SOUL.md vs
