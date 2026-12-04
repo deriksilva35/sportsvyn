@@ -15,6 +15,7 @@ Entry format (the script parses exactly this):
       - sample: a regex; the first 10 matching output lines are the sample rows
       - notes: free text
       - rejected: <YYYY-MM-DD> fp=<12 hex>   (only on a job Derik REJECTED; written by Derik's session)
+      - blocked: <YYYY-MM-DD> failed <n> nights (exit <code>)   (only after a BLOCK: line; written by Derik's session)
 
 A REJECTED JOB IS NOT PROPOSED AGAIN ON THE SAME DATA. The script still dry-runs it each night (seconds)
 and fingerprints the totals lines (crew/lib/dataKeeper.mjs fingerprint()); the same fp = skipped, and
@@ -22,6 +23,12 @@ the night moves down the list. A different fp = the data changed: it is proposed
 rejected. `rejected: <date>` without an fp skips the job without running it, until the line is removed.
 The fp of a rejected card is the `fp=` on that night's SUMMARY line. The fp is the script's totals, so a
 change to the job's script that changes its totals also counts as new data (proposed once more).
+
+A FAILING JOB IS SKIPPED, NOT A SETUP ERROR (dk-skip-failed-job, Dec 4). A job whose dry run exits non-zero is
+recorded (`failed:` line: job, exit, log path, first error lines), stays unchecked, and the night moves on to the
+next job. Two failures in a row in one run stop it (exit 3). The same job failing 3 nights running prints `BLOCK:`;
+Derik's session then writes the `blocked:` line above under the job, in a small PR, and the script skips it without
+running until someone removes the line. Until the line lands the job is held (not run).
 
 The dry run runs with `DATABASE_URL` = the read-only `CREW_READER_URL`, so a script that tried to
 write would be refused by the database as well. Both scripts below only READ in a dry run

@@ -18,9 +18,29 @@
 // the queue. A different fingerprint = the data changed, so it is proposed again, saying it was rejected.
 // `rejected: <date>` with no fp = skipped without running until the line is removed.
 // SUMMARY carries fp=<the proposed job's fingerprint> skipped=<rejected jobs passed over>.
+//
+// A FAILING JOB IS NOT A SETUP ERROR (dk-skip-failed-job, Derik's ruling 4 Dec 2026: skip and carry on).
+// Run e444c33d stopped the whole night with exit 2 because the team-colours dry run exited 1 (no CFBD key
+// on the crew host). Now:
+//   - a job whose dry-run exits non-zero (or is killed at the timeout) is recorded - `failed:` line with
+//     the job, exit code, log path, then up to 3 `  error:` lines - left unticked, and the night moves on
+//     to the next unchecked job. SUMMARY `failed=<n>`.
+//   - SETUP failures still stop the run with exit 2: no reader URL, no repo checkout, a queue entry that is
+//     refused or has no apply command, a job script missing from the checkout (worktree/sha mismatch), a
+//     dry run whose output has no totals line its parser knows.
+//   - TWO job failures in a row in one run: stop, exit 3, status=stopped, both named.
+//   - THE SAME JOB FAILING 3 NIGHTS RUNNING (its own dry-run files, ~/crew/data/<date>-<job>.txt, `# exit:`
+//     not 0, on consecutive days): a `BLOCK:` line. Derik's session then writes `blocked: <date> ...` under
+//     the job in data-queue.md (as with `rejected:`); a job with a `blocked:` line is skipped without
+//     running until someone removes it. Until the line lands, the job is HELD (not run; the day's file says
+//     `# exit: held`, so the streak holds). SUMMARY `blocked=<jobs that need the line>`.
+//   - SKIPPED IS NOT DONE AND NOT FAILED (CrewOS review of #146/#147): a dry run that exits 4, or exits 0
+//     but reports anything "not checked", is a `skipped: <job> (<reason>)` line - no card (so nothing is
+//     ever approved or ticked on a partial check), the job stays unticked, and it counts toward neither
+//     the two-in-a-row stop nor the 3-night BLOCK (a skipped night breaks a failure streak).
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs, requireReaderUrl, readToken, redact, repoRoot, SetupError } from './common.mjs';
@@ -104,6 +124,67 @@ export function rejectionOf(job) {
   return { date: m?.[1] ?? String(v).slice(0, 10), fp: m?.[2] ?? null };
 }
 
+export const BLOCK_AFTER_NIGHTS = 3;
+export const EXIT_SKIPPED = 4;
+
+/** PURE. Why a finished dry run is SKIPPED (exit 4, or any "not checked" line), or null. */
+export function skipReasonOf(code, out) {
+  const text = String(out);
+  const said = text.match(/^SKIPPED:\s*(.+?)\s*$/m)?.[1];
+  const notChecked = text.match(/not checked\b[\s:-]*([^\n;()]*)/i);
+  if (code !== EXIT_SKIPPED && !(code === 0 && notChecked)) return null;
+  const why = said ?? (notChecked ? `not checked - ${notChecked[1].trim() || 'see the log'}`.replace(/ - $/, '') : `exit ${EXIT_SKIPPED}`);
+  return why.slice(0, 160);
+}
+export const ERROR_LINES = 3;
+
+/** PURE. The queue's `blocked:` field -> { date, note }, or null. */
+export function blockedOf(job) {
+  const v = job?.fields?.blocked;
+  if (!v) return null;
+  const m = String(v).match(/^(\d{4}-\d{2}-\d{2})\s*(.*)$/);
+  return { date: m?.[1] ?? String(v).slice(0, 10), note: m?.[2] ?? '' };
+}
+
+/** PURE. The first error lines of a failed dry run: lines that say error/fail, else the last lines. Node's noise dropped. */
+export function errorLines(out, n = ERROR_LINES) {
+  const ls = String(out).split('\n').map((l) => l.trim()).filter(Boolean)
+    .filter((l) => !/^\(node:\d+\)|^Reparsing as ES module|^To eliminate this warning|--trace-warnings|^at\s|^Node\.js v\d/.test(l));
+  // A thrown error's own line (`Error: ...`, `TypeError: ...`, `x: ERROR ...`) first, then any line that says so.
+  const thrown = ls.filter((l) => /^[A-Za-z]*(Error|Exception)\b:|\bERROR\b/.test(l));
+  const hits = thrown.length ? thrown : ls.filter((l) => /\b(error|exception|refused|failed|fatal|cannot)\b/i.test(l));
+  return (hits.length ? hits.slice(0, n) : ls.slice(-n)).map((l) => l.slice(0, 200));
+}
+
+const DAY_MS = 86_400_000;
+const dayBefore = (d) => new Date(Date.parse(`${d}T00:00:00Z`) - DAY_MS).toISOString().slice(0, 10);
+
+/** The `# exit:` value at the top of a dry-run file (first 512 bytes only), or null. */
+function exitOf(file) {
+  if (!existsSync(file)) return null;
+  const fd = openSync(file, 'r');
+  try {
+    const buf = Buffer.alloc(512);
+    const n = readSync(fd, buf, 0, 512, 0);
+    return buf.subarray(0, n).toString('utf8').match(/^# exit: (\S+)/m)?.[1] ?? null;
+  } finally { closeSync(fd); }
+}
+
+/** Consecutive days ending at `day` on which this job's dry run failed (or was held). Newest first. */
+export function failStreak(dir, jobId, day, max = 60) {
+  const out = [];
+  for (let d = day; out.length < max; d = dayBefore(d)) {
+    const e = exitOf(join(dir, `${d}-${jobId}.txt`));
+    if (e === null || e === '0' || e === String(EXIT_SKIPPED)) break;   // a clean or SKIPPED night ends a streak
+    out.push(d);
+  }
+  return out;
+}
+
+/** PURE. The BLOCK line for a job that failed `nights` running. */
+export const blockLine = (job, nights, code) =>
+  `BLOCK: ${job.title} failed ${nights.length} nights running (${[...nights].reverse().join(', ')}): Derik's session writes "  - blocked: ${nights[0]} failed ${nights.length} nights (exit ${code})" under it in docs/crew/data-queue.md`;
+
 /** PURE. Lines that say the data disagrees with itself. */
 export function contradictions(out, parsed) {
   const found = [...String(out).matchAll(/^\s*(CONTRADICTION|CONFLICT)\b.*$/gim)].map((m) => m[0].trim());
@@ -158,28 +239,64 @@ export async function main({ argv, env }) {
   const url = requireReaderUrl(env);
   const root = repoRoot(env);
   const jobs = parseQueue(readFileSync(join(root, 'docs', 'crew', 'data-queue.md'), 'utf8')).filter((j) => !j.checked);
-  const empty = (lines, skipped) => ({ lines, summary: { status: 'ok', job: '-', rows_before: '-', rows_after: '-', would_change: '-', dry_run: '-', fp: '-', skipped }, code: 0 });
-  if (!jobs.length) return empty(['data queue is empty: nothing to do'], 0);
+  const dir = env.CREW_DATA_DIR || join(homedir(), 'crew', 'data');
+  const today = /^\d{4}-\d{2}-\d{2}$/.test(env.CREW_TODAY ?? '') ? env.CREW_TODAY : new Date().toISOString().slice(0, 10);
+  const skipped = [];
+  const failed = [];   // { job, code, file, errors }
+  const blocks = [];   // BLOCK lines: jobs that need the `blocked:` line
+  const failLines = () => failed.flatMap((f) => [`failed: ${f.job.title} exit=${f.code} log=${f.file}`, ...f.errors.map((e) => `  error: ${e}`)]);
+  const head = () => [...skipped, ...failLines(), ...blocks];
+  const noCard = (status, code, extra = []) => ({
+    lines: [...head(), ...extra],
+    summary: { status, job: '-', rows_before: '-', rows_after: '-', would_change: '-', dry_run: '-', fp: '-', skipped: skipped.length, failed: failed.length, blocked: blocks.length },
+    code,
+  });
+  if (!jobs.length) return noCard('ok', 0, ['data queue is empty: nothing to do']);
 
   const childEnv = { PATH: env.PATH ?? '/usr/bin:/bin', HOME: env.HOME ?? homedir(), DATABASE_URL: url };
   const cfbd = readToken('cfbd.token', env);
   if (cfbd) childEnv.CFBD_API_KEY = cfbd;
-  const dir = env.CREW_DATA_DIR || join(homedir(), 'crew', 'data');
-  const skipped = [];
+  let inARow = 0;
 
   for (const job of jobs) {
     const rejected = rejectionOf(job);
     if (rejected && !rejected.fp) { skipped.push(`skipped: ${job.title} (rejected ${rejected.date})`); continue; }
+    const blocked = blockedOf(job);
+    if (blocked) { skipped.push(`skipped: ${job.title} (blocked ${blocked.date})`); continue; }
     const argvJob = dryRunArgv(job.fields['dry-run']);
     if (!job.fields.apply) throw new SetupError(`job ${job.id} has no apply command to hand to Derik`, 'not_found', 'data-queue');
     if (!existsSync(join(root, argvJob[0]))) throw new SetupError(`script ${argvJob[0]} not found in the checkout`, 'not_found', 'data-queue');
+    mkdirSync(dir, { recursive: true });
+    const file = join(dir, `${today}-${job.id}.txt`);
+
+    // Failed the last BLOCK_AFTER_NIGHTS nights and no `blocked:` line yet: held, not run again.
+    const prior = failStreak(dir, job.id, dayBefore(today));
+    if (prior.length >= BLOCK_AFTER_NIGHTS) {
+      writeFileSync(file, `# ${job.title}\n# dry run: ${job.fields['dry-run']}\n# exit: held\n\nnot run: failed ${prior.length} nights running; waiting for the blocked: line\n`);
+      skipped.push(`skipped: ${job.title} (held: failed ${prior.length} nights running, not run)`);
+      blocks.push(blockLine(job, [today, ...prior], exitOf(join(dir, `${prior[0]}-${job.id}.txt`))));
+      continue;
+    }
 
     const { code, out } = await runScript(root, argvJob, childEnv, env.CREW_JOB_TIMEOUT_MS ? Number(env.CREW_JOB_TIMEOUT_MS) : JOB_TIMEOUT_MS);
     const clean = redact(out);
-    mkdirSync(dir, { recursive: true });
-    const file = join(dir, `${new Date().toISOString().slice(0, 10)}-${job.id}.txt`);
-    writeFileSync(file, `# ${job.title}\n# dry run: ${job.fields['dry-run']}\n# exit: ${code}\n\n${clean}`);
-    if (code !== 0) throw new SetupError(`job script exited ${code}; full output in ${file}`, 'unreachable', 'dry-run');
+    const exit = code === null ? 'timeout' : code;
+    const skip = skipReasonOf(code, clean);
+    writeFileSync(file, `# ${job.title}\n# dry run: ${job.fields['dry-run']}\n# exit: ${skip ? EXIT_SKIPPED : exit}\n${skip ? `# skipped: ${skip}\n` : ''}\n${clean}`);
+
+    if (skip) { skipped.push(`skipped: ${job.title} (${skip})`); continue; }   // neither a failure nor a reset
+    if (code !== 0) {
+      failed.push({ job, code: exit, file, errors: errorLines(clean) });
+      const nights = failStreak(dir, job.id, today);
+      if (nights.length >= BLOCK_AFTER_NIGHTS) blocks.push(blockLine(job, nights, exit));
+      inARow += 1;
+      if (inARow >= 2) {
+        const [a, b] = failed.slice(-2);
+        return noCard('stopped', 3, [`stopped: two jobs failed in a row (${a.job.title}; ${b.job.title})`]);
+      }
+      continue;
+    }
+    inARow = 0;
 
     const fp = fingerprint(job, clean);
     if (rejected && rejected.fp === fp) { skipped.push(`skipped: ${job.title} (rejected ${rejected.date}, data unchanged, fp=${fp})`); continue; }
@@ -189,7 +306,7 @@ export async function main({ argv, env }) {
     const a = assess(job, clean, before);
     const bad = a.contradictions.length > 0;
     const lines = [
-      ...skipped,
+      ...head(),
       `job: ${job.title}`,
       ...(rejected ? [`previously rejected ${rejected.date} (fp=${rejected.fp}); the data has changed since (fp=${fp})`] : []),
       `counts: before=${a.rowsBefore ?? '-'} after=${a.rowsAfter ?? '-'} would_change=${a.wouldChange}`,
@@ -201,9 +318,9 @@ export async function main({ argv, env }) {
     ];
     return {
       lines,
-      summary: { status: bad ? 'regression' : 'ok', job: job.id, rows_before: a.rowsBefore ?? '-', rows_after: a.rowsAfter ?? '-', would_change: a.wouldChange, dry_run: file, fp, skipped: skipped.length },
+      summary: { status: bad ? 'regression' : 'ok', job: job.id, rows_before: a.rowsBefore ?? '-', rows_after: a.rowsAfter ?? '-', would_change: a.wouldChange, dry_run: file, fp, skipped: skipped.length, failed: failed.length, blocked: blocks.length },
       code: bad ? 1 : 0,
     };
   }
-  return empty([...skipped, 'every unchecked job is rejected on unchanged data: nothing to propose'], skipped.length);
+  return noCard(failed.length ? 'failed' : 'ok', 0, failed.length ? ['no job to propose: every job left failed, is held, blocked or rejected on unchanged data'] : ['every unchecked job is rejected on unchanged data: nothing to propose']);
 }
