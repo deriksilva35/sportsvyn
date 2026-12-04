@@ -28,8 +28,10 @@
 // EXIT CODES (dk-team-colours, 4 Dec 2026 - the Data Keeper runs the dry run nightly as crew_reader):
 //   0  the run finished; the SUMMARY says what would change (or changed).
 //   1  a real problem, as ONE plain line on stderr: `team-colours-fill: ERROR <what>` - no stack trace.
+//   4  SKIPPED: the run finished but something was NOT CHECKED (the last line says what). The Data Keeper
+//      treats 4 as skipped - no card, never ticked, not a failure (CrewOS review of #146/#147).
 // A DRY RUN WITH NO CFBD_API_KEY IS NOT AN ERROR: the CFB half reads the database, does not call CFBD,
-// and lists every colourless CFB team as UNFILLED "not checked - CFBD_API_KEY is not set". --apply
+// lists every colourless CFB team as UNFILLED "not checked - CFBD_API_KEY is not set", and exits 4. --apply
 // with no key is an error, before anything is read or written. (Receipt: the crew host has no
 // cfbd.token, so the keeper's nightly dry run died with a stack trace and the run stopped, exit 2.)
 import crypto from 'node:crypto';
@@ -151,4 +153,9 @@ if (!only || only === 'epl') {
 console.log(`\n${'='.repeat(74)}\nSUMMARY (${apply ? 'applied' : 'dry run'}, fingerprint ${fingerprint})`);
 for (const r of results) {
   console.log(`  ${r.slug.padEnd(4)} none ${r.before.none} -> ${r.after.none}   primary-only/half ${r.before.half} -> ${r.after.half}   fill ${r.fills}   unfilled ${r.unfilled.length}${r.unfilled.length ? `: ${r.unfilled.map((u) => `${u.name} (${u.reason})`).join('; ')}` : ''}`);
+}
+const notChecked = results.reduce((n, r) => n + r.unfilled.filter((u) => /^not checked - /.test(u.reason)).length, 0);
+if (notChecked) {
+  console.log(`SKIPPED: not checked - CFBD_API_KEY is not set (${notChecked} colourless CFB team(s) not checked)`);
+  process.exit(4);
 }

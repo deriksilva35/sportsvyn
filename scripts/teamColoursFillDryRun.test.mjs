@@ -5,8 +5,9 @@
 // DATABASE_URL (read-only crew_reader) and CFBD_API_KEY when the crew host has a cfbd.token. The crew
 // host has none, and the script used to die in lib/cfbd/client.js with a stack trace (exit 1), which
 // stopped the whole nightly run. Pinned here:
-//   - the queue's exact dry-run command with NO CFBD_API_KEY exits 0, never calls CFBD, prints the
-//     SUMMARY lines the keeper's parser reads, and marks colourless CFB teams "not checked";
+//   - the queue's exact dry-run command with NO CFBD_API_KEY never calls CFBD, prints the SUMMARY lines
+//     the keeper's parser reads, marks colourless CFB teams "not checked" and, if it marked any, exits 4
+//     (SKIPPED) with a last `SKIPPED: not checked - ...` line - never 0, so a keeper never files a card on it;
 //   - a real problem exits 1 with ONE plain line `team-colours-fill: ERROR ...` and no stack trace;
 //   - --apply with no key is refused before anything is read.
 import test from 'node:test';
@@ -32,9 +33,11 @@ test('the queue has the team-colours job and its dry-run command is the bare scr
   assert.deepEqual(dryRunArgv(job.fields['dry-run']), ['scripts/team-colours-fill.mjs']);
 });
 
-test('the keeper\'s dry run with NO CFBD_API_KEY exits 0, calls no CFBD, and the keeper can parse it', { skip: !process.env.DATABASE_URL && 'no DATABASE_URL' }, () => {
+test('the keeper\'s dry run with NO CFBD_API_KEY calls no CFBD, exits 4 when anything is not checked (else 0), and the keeper can parse it', { skip: !process.env.DATABASE_URL && 'no DATABASE_URL' }, () => {
   const r = run(dryRunArgv(job.fields['dry-run']), { DATABASE_URL: process.env.DATABASE_URL });
-  assert.equal(r.status, 0, `exit 0\nstdout:\n${r.stdout}\nstderr:\n${r.stderr}`);
+  const unchecked = r.stdout.split('\n').filter((l) => /^\s+UNFILLED\s+cfb\s.*not checked - CFBD_API_KEY is not set/.test(l));
+  assert.equal(r.status, unchecked.length ? 4 : 0, `exit 4 iff something is not checked\nstdout:\n${r.stdout}\nstderr:\n${r.stderr}`);
+  if (unchecked.length) assert.match(r.stdout.trim().split('\n').at(-1), new RegExp(`^SKIPPED: not checked - CFBD_API_KEY is not set \\(${unchecked.length} colourless`));
   assert.equal(r.stderr.trim(), '', 'nothing on stderr');
   assert.match(r.stdout, /WRITES\s+NO - dry run/);
   assert.doesNotMatch(r.stdout, /CFBD \/teams\?year=/, 'CFBD was not called');
