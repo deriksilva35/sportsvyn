@@ -37,6 +37,13 @@ import { loadDraftHome } from '@/lib/leagues/draftLink';
 import { leagueTable } from '@/lib/leagues/table';
 import { latestEvents } from '@/lib/leagues/events';
 import LeagueBoard from '@/components/leagues/LeagueBoard';
+import CrewPage from '@/components/leagues/CrewPage';
+import RunItBackCard from '@/components/leagues/RunItBackCard';
+import LeagueInviteCards from '@/components/leagues/LeagueInviteCards';
+import { leagueScope } from '@/lib/leagues/scope';
+import { crewGames, crewTab, pickCrewGame } from '@/lib/leagues/crewBoard';
+import { invitesFor, runBackOffer } from '@/lib/leagues/leagueInvites';
+import { gameName, gameShort, lockLabel } from '@/lib/leagues/leagueType';
 import '../../games/games.css';
 import '../leagues.css';
 import '../leaguesV1.css';
@@ -93,18 +100,67 @@ export default async function LeaguePage({ params, searchParams }) {
   const rail = leagueTabs({ hasDraft: league.draft_config_id != null, hasGames: (league.games?.length ?? 0) > 0 });
   const tab = landingTab(asked, rail);
 
+  const isOwner = league.owner_id != null && Number(league.owner_id) === uid;
+  const scope = leagueScope(league);
+
+  // ---- A CREW (league types, part 2): the crew page - the game switcher, one game's entrants ranked. ----
+  // An explicit ?tab= (Standings, Members, Chat...) is the league's own page, so every existing link
+  // still lands where it did; the crew page is the crew's front door.
+  if (scope === 'crew' && league.kind === 'games' && sp.tab == null) {
+    const members = league.members.map((m) => ({ userId: Number(m.user_id), handle: m.handle }));
+    const games = await crewGames(members.map((m) => m.userId)).catch(pageCatch('/leagues/[id]:crewGames', { service: 'page', route: '/leagues/[id]' })) ?? [];
+    const wanted = typeof sp.game === 'string' && /^[a-z0-9_-]{1,40}$/.test(sp.game) ? sp.game : null;
+    const current = pickCrewGame(games, wanted);
+    const tab = current ? await crewTab(league, members, current).catch(pageCatch('/leagues/[id]:crewTab', { service: 'page', route: '/leagues/[id]' })) : null;
+    return (
+      <>
+        <GlobalHeaderServer activeNav="leagues" />
+        <main data-surface="ink">
+          <div className="lv" style={{ paddingBottom: 0 }}>
+            <Link className="lv-crumb" href="/leagues">&larr; Leagues</Link>
+          </div>
+          <CrewPage league={league} uid={uid} isOwner={isOwner} games={games} current={current} tab={tab} />
+        </main>
+        <SiteFooter />
+      </>
+    );
+  }
+
   // ---- MEMBER: the board ----------------------------------------------------
   const view = parseLeagueView(sp);
   const table = await leagueTable(league, view).catch(pageCatch('/leagues/[id]:leagueTable', { service: 'page', route: '/leagues/[id]' }));
   // "Latest in the league" (lib/leagues/events.js): the three newest lines.
   const events = table ? await latestEvents(league.id, { limit: 3, unit: table.unit }).catch(() => []) : [];
   const draft = league.draft_config_id != null ? await loadDraftHome(league.draft_config_id, uid).catch(() => null) : null;
+  // RUN IT BACK (owner) and the run-back invites of THIS league (members): both read tables that may not
+  // exist before migration 158 - they answer "nothing" then, never an error.
+  const offer = isOwner ? await runBackOffer(uid, league, { scope }).catch(pageCatch('/leagues/[id]:runBackOffer', { service: 'page', route: '/leagues/[id]' })) : null;
+  const cards = await invitesFor(uid, { oldLeagueId: league.id }).catch(pageCatch('/leagues/[id]:invitesFor', { service: 'page', route: '/leagues/[id]' }, []));
+  const top3 = offer?.final ? (table?.standings?.rows ?? []).slice(0, 3).map((r) => ({
+    rank: r.place, name: r.userId === uid ? 'You' : r.handle ? `@${r.handle}` : 'A member', total: Number(r.total ?? 0).toFixed(1),
+  })) : [];
   return (
     <>
       <GlobalHeaderServer activeNav="leagues" />
       <main data-surface="ink">
         <div className="lv" style={{ paddingBottom: 0 }}>
           <Link className="lv-crumb" href="/leagues">&larr; Leagues</Link>
+        </div>
+        {isOwner ? (
+          <div className="lv" style={{ paddingBottom: 0 }}>
+            <Link className="lv-crumb" href={`/leagues/${league.id}/settings`}>Settings</Link>
+          </div>
+        ) : null}
+        <div className="lv" style={{ paddingBottom: 0 }}>
+          <LeagueInviteCards cards={cards} />
+          {offer ? (
+            <RunItBackCard
+              leagueId={league.id} leagueName={league.name} targetKey={offer.target.key} targetName={offer.target.name}
+              targetShort={gameShort(offer.target.game, offer.target.sport)} targetVersion={offer.target.version}
+              lockLabel={lockLabel(offer.target.lockAt)} others={offer.others} memberCount={offer.memberCount}
+              gameName={offer.fromGame ? gameName(offer.fromGame.game_type, offer.fromGame.sport) : league.name}
+              final={offer.final} rows={top3} champion={top3[0]?.name && top3[0].name !== 'You' ? top3[0].name : top3[0]?.name ?? null} />
+          ) : null}
         </div>
         {table ? (
           <LeagueBoard league={league} table={table} uid={uid} tab={tab} rail={rail} draft={draft} openInvite={sp.invite === '1'} events={events} />

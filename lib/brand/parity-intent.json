@@ -1,134 +1,259 @@
 {
   "changes": [
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-act { background }",
-      "after": "none"
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv { background }",
+      "after": "#0a0a0a"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-act { border }",
-      "after": "0"
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv { border }",
+      "after": "1.5px solid #f5f5f2"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-act { color }",
-      "after": "#1a1650"
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv { border-radius }",
+      "after": "16px"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-act { cursor }",
-      "after": "pointer"
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv { color }",
+      "after": "#f5f5f2"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-act { font }",
-      "after": "inherit"
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv { display }",
+      "after": "flex"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-act { padding }",
-      "after": "4px 0"
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv { flex-direction }",
+      "after": "column"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-act { text-decoration }",
-      "after": "underline"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-act { text-underline-offset }",
-      "after": "3px"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-acts { color }",
-      "after": "#666666"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-acts { font }",
-      "after": "700 13px ?--font-rubik,sans-serif"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-acts { margin }",
-      "after": "2px 0 8px"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-acts { white-space }",
-      "after": "nowrap"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-chipbar { margin }",
-      "after": "0 0 6px"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-chips-wrap { position }",
-      "after": "relative"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-chips-wrap::after { background }",
-      "after": "linear-gradient(to right,transparent,#ffffff)"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-chips-wrap::after { bottom }",
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv { gap }",
       "after": "8px"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-chips-wrap::after { content }",
-      "after": "''"
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv { padding }",
+      "after": "14px"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-chips-wrap::after { pointer-events }",
-      "after": "none"
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-act { display }",
+      "after": "flex"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-chips-wrap::after { position }",
-      "after": "absolute"
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-act { gap }",
+      "after": "10px"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-chips-wrap::after { right }",
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-b { color }",
+      "after": "#888888"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-b { font-size }",
+      "after": "13px"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-b { line-height }",
+      "after": "1.4"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-b { margin }",
       "after": "0"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-chips-wrap::after { top }",
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn { align-items }",
+      "after": "center"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn { background }",
+      "after": "#0a0a0a"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn { border }",
+      "after": "1.5px solid #2e2e2e"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn { border-radius }",
+      "after": "14px"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn { color }",
+      "after": "#f5f5f2"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn { cursor }",
+      "after": "pointer"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn { display }",
+      "after": "inline-flex"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn { flex }",
+      "after": "1"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn { font-family }",
+      "after": "?--font-jetbrains-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn { font-size }",
+      "after": "11px"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn { justify-content }",
+      "after": "center"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn { min-height }",
+      "after": "48px"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn { padding }",
+      "after": "0 12px"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn { text-decoration }",
+      "after": "none"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn { text-transform }",
+      "after": "uppercase"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn--primary { background }",
+      "after": "#d4ff00"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn--primary { border-color }",
+      "after": "#d4ff00"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn--primary { color }",
+      "after": "#0a0a0a"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn:disabled { cursor }",
+      "after": "default"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-btn:disabled { opacity }",
+      "after": ".5"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-err { color }",
+      "after": "#b8410f"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-err { font-size }",
+      "after": "13px"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-err { margin }",
       "after": "0"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-chips-wrap::after { width }",
-      "after": "28px"
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-k { color }",
+      "after": "#888888"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-rk.hd .c { white-space }",
-      "after": "nowrap"
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-k { font-family }",
+      "after": "?--font-jetbrains-mono,ui-monospace,monospace"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (min-width: 720px) .cf-chips { flex-wrap }",
-      "after": "wrap"
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-k { font-size }",
+      "after": "10px"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (min-width: 720px) .cf-chips { overflow-x }",
-      "after": "visible"
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-k { letter-spacing }",
+      "after": ".06em"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (min-width: 720px) .cf-chips-wrap::after { display }",
-      "after": "none"
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-k { margin }",
+      "after": "0"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-k { text-transform }",
+      "after": "uppercase"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-list { display }",
+      "after": "flex"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-list { flex-direction }",
+      "after": "column"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-list { gap }",
+      "after": "12px"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-list { padding }",
+      "after": "8px 0"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-t { font-family }",
+      "after": "?--font-jetbrains-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-t { font-size }",
+      "after": "15px"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-t { line-height }",
+      "after": "1.2"
+    },
+    {
+      "file": "app/games/lobbyV3.css",
+      "key": ".lg-inv-t { text-transform }",
+      "after": "uppercase"
     }
   ]
 }
