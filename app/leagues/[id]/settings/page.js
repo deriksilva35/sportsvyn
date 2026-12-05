@@ -29,7 +29,8 @@ import '../../leagueBoard.css';
 import '../../leagueHome.css';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'League settings - Sportsvyn', robots: { index: false, follow: false } };
+const ROBOTS = Object.freeze({ index: false, follow: false });   // a league is private either way
+export const metadata = { title: 'League settings - Sportsvyn', robots: ROBOTS };
 
 export async function generateViewport() {
   return simViewport(await resolveShellMode());
