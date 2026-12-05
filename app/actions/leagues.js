@@ -47,7 +47,9 @@ export async function createLeagueAction(formData) {
         pickFormat: formData.get('pickFormat'),
       };
   try {
-    return await createLeague(userId, formData.get('name'), settings);
+    // SCOPE (league types, part 2): 'league' (default) or 'crew'; createLeague refuses anything else.
+    const scope = formData.get('scope');
+    return await createLeague(userId, formData.get('name'), settings, scope ? { scope: String(scope) } : {});
   } catch {
     return { ok: false, reason: 'Could not create the league' };
   }
