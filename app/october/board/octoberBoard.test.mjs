@@ -16,6 +16,7 @@ const STUBS = ['link', 'auth', 'hdr', 'foot', 'create', 'board', 'pool', 'series
   'leagues', 'lgactions', 'nav', 'shell', 'mlb'];
 
 registerHooks({ resolve(spec, ctx, next) {
+  if (spec === './core.js' && String(ctx.parentURL).endsWith('/lib/leagues/boardScope.js')) return { url: pathToFileURL(F('leagues')).href, shortCircuit: true };
   const m = {
     'next/link': 'link',
     '@/auth': 'auth',
@@ -84,7 +85,7 @@ before(async () => {
     'export async function leagueDetail() { return detail; }',
   ].join('\n') + '\n');
   writeFileSync(F('lgactions'), 'export async function joinLeagueAction() { return { ok: true, leagueId: 1 }; }\nexport async function createLeagueAction() { return { ok: true, leagueId: 2, joinCode: "ABC234" }; }\n');
-  writeFileSync(F('nav'), 'export function useRouter() { return { push() {}, refresh() {} }; }\nexport function useSearchParams() { return new URLSearchParams(); }\n');
+  writeFileSync(F('nav'), 'export function useRouter() { return { push() {}, refresh() {} }; }\nexport function useSearchParams() { return new URLSearchParams(); }\nexport function notFound() { throw new Error("NEXT_NOT_FOUND"); }\n');
   writeFileSync(F('shell'), 'export async function resolveShellMode() { return { isShell: false }; }\n');
   writeFileSync(F('series'), 'export let series = [];\nexport function setSeries(v) { series = v; }\nexport async function seriesFor() { return series; }\n');
   writeFileSync(F('css'), 'export default {};\n');
@@ -143,7 +144,7 @@ test('OPENLY THE HOUSE, and a DNF says DNF rather than +0', async () => {
 test('LEAGUE CHIPS: myLeagues, the ?league= filter, and the board scoped to members', async () => {
   authStub.setUid(9);
   boardStub.setRows(ROWS);
-  leaguesStub.setMine([{ id: 1, name: 'Silva Family' }, { id: 2, name: 'CSM Office' }]);
+  leaguesStub.setMine([{ id: 1, name: 'Silva Family', games: ['october'], gameRows: [{ game_type: 'october', sport: 'mlb' }] }, { id: 2, name: 'CSM Office', games: ['october'], gameRows: [{ game_type: 'october', sport: 'mlb' }] }]);
   seriesStub.setSeries([]);
 
   // EVERYONE: no filter, and the board's own line is untouched.
@@ -172,12 +173,20 @@ test('LEAGUE CHIPS: myLeagues, the ?league= filter, and the board scoped to memb
   assert.doesNotMatch(picked, /leagues\/join\/HTR4MK/);
   assert.doesNotMatch(picked, /sportsvyn\.com/);
 
-  // A LEAGUE ID THE READER IS NOT IN IS NOT A BOARD. The filter is built from
-  // their own memberships, so a guessed id falls back to Everyone rather than
-  // showing somebody else's league.
-  const guessed = await render({ league: '9999' });
-  assert.match(guessed, /class="oc-lg on" href="\/october\/board">Everyone<\/a>/);
-  assert.doesNotMatch(guessed, /Invite/);
+  // A LEAGUE ID THE READER IS NOT IN IS NOT A BOARD: 404 (notFound), not the
+  // national board with a 200. The same for a league of ANOTHER GAME, and a crew
+  // is on every board.
+  await assert.rejects(() => render({ league: '9999' }), /NEXT_NOT_FOUND/);
+  leaguesStub.setMine([
+    { id: 1, name: 'Silva Family', games: ['october'], gameRows: [{ game_type: 'october', sport: 'mlb' }] },
+    { id: 3, name: 'NFL Run', games: ['run'], gameRows: [{ game_type: 'run', sport: 'nfl' }] },
+    { id: 4, name: 'Office', scope: 'crew', games: ['daily'], gameRows: [{ game_type: 'daily', sport: 'all' }] },
+  ]);
+  const withOthers = await render({});
+  assert.doesNotMatch(withOthers, /NFL Run/, 'a league of another game has no chip here');
+  assert.match(withOthers, /Office · Crew<\/a>/, 'a crew shows on every board, tagged');
+  await assert.rejects(() => render({ league: '3' }), /NEXT_NOT_FOUND/);
+  assert.match(await render({ league: '4' }), /Office · Crew/);
 });
 
 test("THE PAGE TELLS THE READER WHICH TOURNAMENT IT IS ASKING ABOUT", async () => {
@@ -202,11 +211,11 @@ test("THE PAGE TELLS THE READER WHICH TOURNAMENT IT IS ASKING ABOUT", async () =
 
   // AND THE MEMBER SCOPE RIDES THE SAME CALL: null for Everyone.
   assert.equal(boardStub.calls.at(-1).memberIds, null);
-  leaguesStub.setMine([{ id: 1, name: 'Silva Family' }]);
+  leaguesStub.setMine([{ id: 1, name: 'Silva Family', games: ['october'], gameRows: [{ game_type: 'october', sport: 'mlb' }] }]);
   leaguesStub.setMembers([9, 5]);
   boardStub.calls.length = 0;
   await render({ league: '1' });
-  assert.deepEqual(boardStub.calls.at(-1).memberIds, [9, 5], 'a league scopes by its members');
+  assert.deepEqual(boardStub.calls.at(-1).memberIds, [5, 9], 'a league scopes by its members (sorted, boardScope)');
 });
 
 test('ONE ENTRY, ANY NUMBER OF LEAGUES: the reader keeps one card and one number', async () => {
@@ -215,7 +224,7 @@ test('ONE ENTRY, ANY NUMBER OF LEAGUES: the reader keeps one card and one number
   // with the same total, because there is only one entry to read.
   authStub.setUid(9);
   boardStub.setRows(ROWS);
-  leaguesStub.setMine([{ id: 1, name: 'Silva Family' }, { id: 2, name: 'CSM Office' }]);
+  leaguesStub.setMine([{ id: 1, name: 'Silva Family', games: ['october'], gameRows: [{ game_type: 'october', sport: 'mlb' }] }, { id: 2, name: 'CSM Office', games: ['october'], gameRows: [{ game_type: 'october', sport: 'mlb' }] }]);
   leaguesStub.setMembers([9, 5]);
   leaguesStub.setDetail(null);
   const one = await render({ league: '1' });

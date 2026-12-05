@@ -9,6 +9,7 @@
 // A LIVE BOARD REFRESHES ITSELF: LiveRefresh (the scoreboard's 30 s
 // router.refresh, paused while the tab is hidden) is mounted only while live.
 
+import { notFound } from 'next/navigation';
 import { unstable_cache } from 'next/cache';
 import { auth } from '@/auth';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
@@ -18,7 +19,8 @@ import LiveBoard from '@/components/boards/LiveBoard';
 import { gameBoard, boardView, BOARD_GAMES, MOVEMENT_MIN } from '@/lib/boards/live';
 import { resolveShellMode } from '@/lib/shell/shell';
 import { shellSigninHref } from '@/lib/shell/signinHref';
-import { myLeagues, leagueMemberIds } from '@/lib/leagues/core';
+import { boardScope } from '@/lib/leagues/boardScope';
+import { chipLabel } from '@/lib/leagues/scope';
 
 export const BOARD_REVALIDATE_SEC = 30;
 
@@ -49,12 +51,11 @@ export default async function BoardPage({ game, searchParams = null }) {
   // National. The filter is built from their memberships, never from the URL,
   // so a guessed id shows National rather than somebody else's league.
   const q = (await searchParams) ?? {};
-  const leagues = uid == null ? [] : await myLeagues(Number(uid)).catch(() => []);
-  const picked = leagues.find((l) => String(l.id) === String(q.league ?? '')) ?? null;
-  const memberIds = picked ? (await leagueMemberIds(picked.id).catch(() => [])).map(Number).sort((a, b) => a - b) : null;
+  const { leagues, picked, memberIds, missing } = await boardScope(uid, q.league ?? null, { game: g.gameType, sport: 'nfl' });
+  if (missing) notFound();
   const b = await cachedBoard(game, memberIds).catch(() => null) ?? { state: 'none', rows: [], contest: null };
   const chips = [{ label: 'National', href: g.path, on: picked == null },
-    ...leagues.map((l) => ({ label: l.name, href: `${g.path}?league=${l.id}`, on: picked?.id === l.id }))];
+    ...leagues.map((l) => ({ label: chipLabel(l), href: `${g.path}?league=${l.id}`, on: picked?.id === l.id }))];
   const view = boardView(b.rows ?? [], uid, { top: 10 });
   return (
     <div className="lbpage">

@@ -10,7 +10,8 @@
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
 import { runView } from '@/lib/run/entry';
-import { myLeagues } from '@/lib/leagues/core';
+import { leaguesForBoard } from '@/lib/leagues/boardScope';
+import { chipLabel } from '@/lib/leagues/scope';
 import { cfpStripFor, burnedList } from '@/lib/run/cfp';
 import { fiveSlots, cfpShort, roundTitle, CFP_SPORT } from '@/lib/run/cfpView';
 import { runSport, seasonNowFor } from '@/lib/run/sports';
@@ -34,7 +35,7 @@ export default async function CfpFivePage({ sport = CFP_SPORT } = {}) {
     contest ? runView(g.uid, contest, { now }).catch(() => null) : null,
     cfpStripFor(contest, { season: g.season ?? seasonNowFor(sport, now), tz: g.tz ?? undefined, sport }).catch(() => []),
     burnedList(g.uid, contest, { now }).catch(() => []),
-    g.uid == null ? [] : myLeagues(g.uid).catch(() => []),
+    leaguesForBoard(g.uid, 'run', sport),
   ]);
   const spec = runSport(sport);
   const slots = fiveSlots(view);
@@ -42,7 +43,7 @@ export default async function CfpFivePage({ sport = CFP_SPORT } = {}) {
   const canEnter = g.access.enter && view?.phase === 'open';
   const boards = [
     { key: 'sportsvyn', name: 'Sportsvyn', href: `${sc.base}/board` },
-    ...leagues.map((l) => ({ key: `league-${l.id}`, name: l.name, href: `${sc.base}/board?league=${l.id}` })),
+    ...leagues.map((l) => ({ key: `league-${l.id}`, name: chipLabel(l), href: `${sc.base}/board?league=${l.id}` })),
   ];
 
   return (

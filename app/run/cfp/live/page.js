@@ -7,12 +7,14 @@
  * the MLB Run board's) while a game is live.
  */
 
+import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
 import LiveRefresh from '@/components/scores/LiveRefresh';
 import { cfpLive } from '@/lib/run/cfp';
-import { myLeagues, leagueMemberIds } from '@/lib/leagues/core';
+import { boardScope } from '@/lib/leagues/boardScope';
+import { chipLabel } from '@/lib/leagues/scope';
 import { CFP_SPORT, roundTitle } from '@/lib/run/cfpView';
 import { screenOf } from '@/lib/run/footballScreens';
 import CfpHead from '@/components/run/cfp/CfpHead';
@@ -27,9 +29,8 @@ export default async function CfpLivePage({ searchParams, sport = CFP_SPORT }) {
   const q = (await searchParams) ?? {};
   const sc = screenOf(sport);
   const g = await cfpGate(`${sc.base}/live`, { sport });
-  const leagues = g.uid == null ? [] : await myLeagues(g.uid).catch(() => []);
-  const picked = leagues.find((l) => String(l.id) === String(q.league ?? '')) ?? null;
-  const memberIds = picked ? await leagueMemberIds(picked.id).catch(() => []) : null;
+  const { leagues, picked, memberIds, missing } = await boardScope(g.uid, q.league ?? null, { game: 'run', sport });
+  if (missing) notFound();
   const live = g.contest
     ? await cfpLive(g.contest, { viewerId: g.uid, memberIds, now: new Date() }).catch(() => ({ rows: [], anyLive: false }))
     : { rows: [], anyLive: false };
@@ -45,7 +46,7 @@ export default async function CfpLivePage({ searchParams, sport = CFP_SPORT }) {
           <Link className={`cf-chip${picked ? '' : ' on'}`} href={`${sc.base}/live`}>Sportsvyn</Link>
           {leagues.map((l) => (
             <Link key={l.id} className={`cf-chip${picked && picked.id === l.id ? ' on' : ''}`}
-              href={`${sc.base}/live?league=${l.id}`}>{l.name}</Link>
+              href={`${sc.base}/live?league=${l.id}`}>{chipLabel(l)}</Link>
           ))}
         </div>
         <CfpLive rows={live.rows} roundLabel={roundLabel} />
