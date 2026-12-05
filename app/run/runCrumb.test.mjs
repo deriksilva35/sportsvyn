@@ -24,6 +24,7 @@ const MAP = {
 };
 const NAMES = [...new Set([...Object.values(MAP), 'css'])];
 registerHooks({ resolve(spec, ctx, next) {
+  if (spec === './core.js' && String(ctx.parentURL).endsWith('/lib/leagues/boardScope.js')) return { url: pathToFileURL(F('leagues')).href, shortCircuit: true };
   if (MAP[spec]) return { url: pathToFileURL(F(MAP[spec])).href, shortCircuit: true };
   if (spec.endsWith('.css')) return { url: pathToFileURL(F('css')).href, shortCircuit: true };
   return next(spec, ctx);
@@ -45,7 +46,7 @@ before(async () => {
     'export async function currentRunRound() { return round; }',
   ].join('\n') + '\n');
   writeFileSync(F('entry'), 'export async function runView(uid, c) { return c ? { phase: "open", contest: c } : null; }\n');
-  writeFileSync(F('leagues'), 'export async function myLeagues() { return []; }\n');
+  writeFileSync(F('leagues'), 'export async function myLeagues() { return []; }\nexport async function leagueMemberIds() { return []; }\n');
   ({ renderToStaticMarkup } = await import('react-dom/server'));
   createStub = await import(pathToFileURL(F('create')).href);
   Page = (await import('./page.js')).default;

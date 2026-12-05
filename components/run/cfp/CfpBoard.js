@@ -8,6 +8,7 @@
 
 import Link from 'next/link';
 import CfpLeagueActions from './CfpLeagueActions.js';
+import { chipLabel } from '../../../lib/leagues/scope.js';
 
 const ordinal = (n) => {
   const s = ['th', 'st', 'nd', 'rd']; const v = n % 100;
@@ -39,7 +40,7 @@ export default function CfpBoard({ rows = [], columns = [], leagues = [], picked
             <Link className={`cf-chip${picked ? '' : ' on'}`} href={`${base}/board`} data-board="sportsvyn">Sportsvyn</Link>
             {leagues.map((l) => (
               <Link key={l.id} className={`cf-chip${picked && String(picked.id) === String(l.id) ? ' on' : ''}`}
-                href={`${base}/board?league=${l.id}`} data-board={`league-${l.id}`}>{l.name}</Link>
+                href={`${base}/board?league=${l.id}`} data-board={`league-${l.id}`}>{chipLabel(l)}</Link>
             ))}
           </div>
         </div>

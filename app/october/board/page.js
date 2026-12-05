@@ -3,6 +3,7 @@
  * and the pool bar that shows where the reader's tournament went.
  */
 
+import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { auth } from '@/auth';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
@@ -12,7 +13,9 @@ import { octoberLive, withMlbMovement } from '@/lib/boards/mlb';
 import { boardView } from '@/lib/boards/view';
 import YouCard from '@/components/boards/YouCard';
 import LiveRefresh from '@/components/scores/LiveRefresh';
-import { myLeagues, leagueMemberIds, leagueDetail } from '@/lib/leagues/core';
+import { leagueDetail } from '@/lib/leagues/core';
+import { boardScope } from '@/lib/leagues/boardScope';
+import { chipLabel } from '@/lib/leagues/scope';
 import { joinHref } from '@/lib/leagues/code';
 import { resolveShellMode } from '@/lib/shell/shell';
 import { shellSigninHref } from '@/lib/shell/signinHref';
@@ -37,11 +40,9 @@ export default async function OctoberBoardPage({ searchParams }) {
   // the same rule /run/board follows. A league id the reader is not in simply
   // does not match, so a guessed id shows Everyone rather than somebody else's
   // board: the filter is built from THEIR memberships, never from the URL.
-  const leagues = uid == null ? [] : await myLeagues(Number(uid)).catch(() => []);
   const wanted = q?.league ? String(q.league) : null;
-  const picked = leagues.find((l) => String(l.id) === wanted) ?? null;
-
-  const memberIds = picked ? await leagueMemberIds(picked.id).catch(() => []) : null;
+  const { leagues, picked, memberIds, missing } = await boardScope(uid, wanted, { game: 'october', sport: 'mlb' });
+  if (missing) notFound();
   // WHICH TOURNAMENT THIS BOARD IS ABOUT. octoberBoard scopes by meta.preview the
   // way runBoard does, and the CALLER says which - a preview day and a real day
   // are the same season_year, so summing them would report a total nobody played
@@ -112,7 +113,7 @@ export default async function OctoberBoardPage({ searchParams }) {
         <div className="oc-lgs">
           {leagues.map((l) => (
             <Link key={l.id} className={`oc-lg${picked && picked.id === l.id ? ' on' : ''}`}
-              href={`/october/board?league=${l.id}`}>{l.name}</Link>
+              href={`/october/board?league=${l.id}`}>{chipLabel(l)}</Link>
           ))}
           <Link className={`oc-lg${picked ? '' : ' on'}`} href="/october/board">Everyone</Link>
           {/* A new league is made on /leagues/new (Derik, fri-2) - no quick-create here. */}

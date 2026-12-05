@@ -9,6 +9,7 @@
  * never adds to the real totals.
  */
 
+import { notFound } from 'next/navigation';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
 import LiveRefresh from '@/components/scores/LiveRefresh';
@@ -17,7 +18,8 @@ import { roundColumnsFor } from '@/lib/run/board';
 import { previewColumns, previewRoundsLeft } from '@/lib/run/leagueView';
 import { sql } from '@/lib/db';
 import { settledRounds } from '@/lib/run/create';
-import { myLeagues, leagueMemberIds, leagueMemberJoins } from '@/lib/leagues/core';
+import { leagueMemberJoins } from '@/lib/leagues/core';
+import { boardScope } from '@/lib/leagues/boardScope';
 import { cfpShort, CFP_SPORT } from '@/lib/run/cfpView';
 import { runSport, seasonNowFor } from '@/lib/run/sports';
 import { screenOf } from '@/lib/run/footballScreens';
@@ -44,9 +46,10 @@ export default async function CfpBoardPage({ searchParams, sport = CFP_SPORT }) 
   const g = await cfpGate(`${sc.base}/board`, { sport });
   const now = new Date();
   const season = g.season ?? seasonNowFor(sport, now);
-  const leagues = g.uid == null ? [] : await myLeagues(g.uid).catch(() => []);
-  const picked = leagues.find((l) => String(l.id) === String(q.league ?? '')) ?? null;
-  const memberIds = picked ? await leagueMemberIds(picked.id).catch(() => []) : null;
+  // THE RUN'S LEAGUES FOR THIS SPORT (game 'run', sport cfb|nfl): a crew, or a league that plays this Run.
+  // A ?league= that is not on that list is no board at all (404).
+  const { leagues, picked, memberIds, missing } = await boardScope(g.uid, q.league ?? null, { game: 'run', sport });
+  if (missing) notFound();
   const joinedAt = picked ? await leagueMemberJoins(picked.id).catch((e) => { console.error("[run board] member joins", e?.message); return null; }) : null;
   const [live, done, tests] = await Promise.all([
     runLive(season, { sport, preview: g.preview, memberIds, joinedAt, now })
