@@ -65,7 +65,7 @@ export default async function GamesPage({ searchParams }) {
 
   // LEAGUE INVITES (league types, part 2): a run-it-back invite or a crew nudge sits at the top of Play until
   // answered or its game locks. In-app only. Before migration 158 this reads nothing and renders nothing.
-  const cards = userId == null ? [] : await invitesFor(Number(userId)).catch(pageCatch('lobby-v3:invitesFor', { route: '/games', uid: userId }, []));
+  const cards = userId == null ? [] : await invitesFor(Number(userId), { tz }).catch(pageCatch('lobby-v3:invitesFor', { route: '/games', uid: userId }, []));
 
   return (
     <>

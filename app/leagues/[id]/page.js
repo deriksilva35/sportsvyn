@@ -44,6 +44,7 @@ import { leagueScope } from '@/lib/leagues/scope';
 import { crewGames, crewTab, pickCrewGame } from '@/lib/leagues/crewBoard';
 import { invitesFor, runBackOffer } from '@/lib/leagues/leagueInvites';
 import { gameName, gameShort, lockLabel } from '@/lib/leagues/leagueType';
+import { readViewerTz } from '@/lib/gridiron/serverTz';
 import '../../games/games.css';
 import '../leagues.css';
 import '../leaguesV1.css';
@@ -135,7 +136,9 @@ export default async function LeaguePage({ params, searchParams }) {
   // RUN IT BACK (owner) and the run-back invites of THIS league (members): both read tables that may not
   // exist before migration 158 - they answer "nothing" then, never an error.
   const offer = isOwner ? await runBackOffer(uid, league, { scope }).catch(pageCatch('/leagues/[id]:runBackOffer', { service: 'page', route: '/leagues/[id]' })) : null;
-  const cards = await invitesFor(uid, { oldLeagueId: league.id }).catch(pageCatch('/leagues/[id]:invitesFor', { service: 'page', route: '/leagues/[id]' }, []));
+  // Lock times in the reader's zone - the zone the Play header names (sv_tz).
+  const tz = await readViewerTz();
+  const cards = await invitesFor(uid, { oldLeagueId: league.id, tz }).catch(pageCatch('/leagues/[id]:invitesFor', { service: 'page', route: '/leagues/[id]' }, []));
   const top3 = offer?.final ? (table?.standings?.rows ?? []).slice(0, 3).map((r) => ({
     rank: r.place, name: r.userId === uid ? 'You' : r.handle ? `@${r.handle}` : 'A member', total: Number(r.total ?? 0).toFixed(1),
   })) : [];
@@ -157,7 +160,7 @@ export default async function LeaguePage({ params, searchParams }) {
             <RunItBackCard
               leagueId={league.id} leagueName={league.name} targetKey={offer.target.key} targetName={offer.target.name}
               targetShort={gameShort(offer.target.game, offer.target.sport)} targetVersion={offer.target.version}
-              lockLabel={lockLabel(offer.target.lockAt)} others={offer.others} memberCount={offer.memberCount}
+              lockLabel={lockLabel(offer.target.lockAt, tz)} others={offer.others} memberCount={offer.memberCount}
               gameName={offer.fromGame ? gameName(offer.fromGame.game_type, offer.fromGame.sport) : league.name}
               final={offer.final} rows={top3} champion={top3[0]?.name && top3[0].name !== 'You' ? top3[0].name : top3[0]?.name ?? null} />
           ) : null}
