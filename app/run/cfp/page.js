@@ -11,7 +11,7 @@ import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
 import { runView } from '@/lib/run/entry';
 import { leaguesForBoard } from '@/lib/leagues/boardScope';
-import { chipLabel } from '@/lib/leagues/scope';
+import { runBoardOptions } from '@/lib/run/boardRanks';
 import { cfpStripFor, burnedList } from '@/lib/run/cfp';
 import { fiveSlots, cfpShort, roundTitle, CFP_SPORT } from '@/lib/run/cfpView';
 import { runSport, seasonNowFor } from '@/lib/run/sports';
@@ -22,6 +22,7 @@ import { joinedLeague } from '@/lib/leagues/gameHeadline';
 import Link from 'next/link';
 import { cfpGate } from './gate';
 import './cfp.css';
+import './boards.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'The Run · CFP - Sportsvyn' };
@@ -44,14 +45,12 @@ export default async function CfpFivePage({ searchParams, sport = CFP_SPORT } = 
   const slots = fiveSlots(view);
   const roundLabel = view?.contest ? roundTitle(view.contest, sport) : null;
   const canEnter = g.access.enter && view?.phase === 'open';
+  // Each board with the reader's rank on it: the Board page's own standings (lib/run/boardRanks.js).
+  const boards = await runBoardOptions(g.uid, leagues, { sport, base: sc.base, season: g.season ?? seasonNowFor(sport, now), preview: g.preview, now });
   // JUST JOINED (join-roundtrip): /j/ lands here with ?joined=<id>. Named only when
   // it is one of the reader's own leagues on this board - never from the id alone.
   // With no round yet the card has no button: the header says when it opens, the strip has the dates.
   const joined = joinedLeague(q.joined, leagues);
-  const boards = [
-    { key: 'sportsvyn', name: 'Sportsvyn', href: `${sc.base}/board` },
-    ...leagues.map((l) => ({ key: `league-${l.id}`, name: chipLabel(l), href: `${sc.base}/board?league=${l.id}` })),
-  ];
 
   return (
     <div className="cfp" data-mode={g.access.mode} data-sport={sport}>
@@ -71,11 +70,11 @@ export default async function CfpFivePage({ searchParams, sport = CFP_SPORT } = 
         )}
         {view ? (
           <CfpFive contestId={view.contest.id} roundLabel={roundLabel} slots={slots} strip={strip} base={sc.base}
-            burned={burned.map((b) => ({ ...b, short: cfpShort(b.round, sport) }))} boards={boards}
+            burned={burned.map((b) => ({ ...b, short: cfpShort(b.round, sport) }))} boards={boards} sport={sport}
             canEnter={canEnter} signedIn={g.uid != null} signinHref={g.signinHref}
             phase={view.phase} total={view.total} preview={g.preview} />
         ) : (
-          <CfpFive strip={strip} slots={slots} boards={boards} canEnter={false} base={sc.base}
+          <CfpFive strip={strip} slots={slots} boards={boards} canEnter={false} base={sc.base} sport={sport}
             signedIn={g.uid != null} signinHref={g.signinHref} />
         )}
       </div>

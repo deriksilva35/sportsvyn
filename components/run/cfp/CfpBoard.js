@@ -1,14 +1,12 @@
 // components/run/cfp/CfpBoard.js - screen 4, the board: Sportsvyn (everyone)
-// + each private league + "Start a league"; you / total / rounds-left tiles;
+// + each league and crew, + Start / Join, in one control; you / total / rounds-left tiles;
 // the ranked rows with a column per round. PURE.
 //
 // THE HOUSE IS ON THE PUBLIC BOARD ONLY (Derik's ruling, 3 Dec): house personas play the
 // Sportsvyn board, openly tagged, and never count for a prize. A private league is its
 // members only - no house filler.
 
-import Link from 'next/link';
-import CfpLeagueActions from './CfpLeagueActions.js';
-import { chipLabel } from '../../../lib/leagues/scope.js';
+import BoardsControl from '../../boards/BoardsControl.js';
 
 const ordinal = (n) => {
   const s = ['th', 'st', 'nd', 'rd']; const v = n % 100;
@@ -19,11 +17,11 @@ const cell = (c) => (c == null ? '–' : c.kind === 'set' ? 'set' : c.kind === '
 /**
  * @param rows      runLive()'s ranked rows ({ userId, handle, house, rank, points, rounds })
  * @param columns   [{ round, short }]
- * @param leagues   [{ id, name }]
+ * @param boards    buildBoardOptions() - the control's boards, each with the reader's rank
  * @param picked    the league in view, or null for Sportsvyn
  * @param roundsLeft rounds not yet settled
  */
-export default function CfpBoard({ rows = [], columns = [], leagues = [], picked = null, viewerId = null, roundsLeft = 0, preview = false, liveRound = null, base = '/run/cfp', sport = 'cfb', signinHref = '/signin' }) {
+export default function CfpBoard({ rows = [], columns = [], boards = [], picked = null, viewerId = null, roundsLeft = 0, preview = false, liveRound = null, base = '/run/cfp', sport = 'cfb', signinHref = '/signin' }) {
   const me = rows.find((r) => String(r.userId) === String(viewerId)) ?? null;
   // A TEST run's heads are long ("TEST RD 1"): wider columns, however many there are.
   const gridVars = { '--cols': columns.length, '--cw': columns.some((c) => String(c.short).length > 4) ? '48px' : '38px' };
@@ -31,21 +29,8 @@ export default function CfpBoard({ rows = [], columns = [], leagues = [], picked
   const shown = me && !top.includes(me) ? [...top, me] : top;
   return (
     <>
-      {/* THE ACTIONS ARE OUT OF THE SCROLLING ROW (Derik, 3 Dec: desktop Safari clipped them after the
-          5th league, with no cue): chips wrap on a wide screen and scroll with an edge fade on a phone;
-          the action line under them (right-aligned beside them on a wide screen) is always visible. */}
-      <div className="cf-chipbar">
-        <div className="cf-chips-wrap">
-          <div className="cf-chips" aria-label="Boards">
-            <Link className={`cf-chip${picked ? '' : ' on'}`} href={`${base}/board`} data-board="sportsvyn">Sportsvyn</Link>
-            {leagues.map((l) => (
-              <Link key={l.id} className={`cf-chip${picked && String(picked.id) === String(l.id) ? ' on' : ''}`}
-                href={`${base}/board?league=${l.id}`} data-board={`league-${l.id}`}>{chipLabel(l)}</Link>
-            ))}
-          </div>
-        </div>
-        <CfpLeagueActions sport={sport} signedIn={viewerId != null} signinHref={signinHref} />
-      </div>
+      <BoardsControl boards={boards} currentKey={picked ? `league-${picked.id}` : 'sportsvyn'} sport={sport}
+        signedIn={viewerId != null} signinHref={signinHref} />
 
       <div className="cf-tiles">
         <div className="cf-tile you"><b>{me ? ordinal(me.rank) : '–'}</b><span>You</span></div>

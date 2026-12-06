@@ -6,23 +6,25 @@
 import Link from 'next/link';
 import { RoundStrip, StatusBadge } from './CfpHead.js';
 import { CfpClearButton } from './CfpButtons.js';
+import BoardsControl from '../../boards/BoardsControl.js';
 
 /**
  * @param slots    [{ slot, label, add, playerId, name, team, position, badge, warning, locked, points, gameLine }]
  * @param strip    roundStrip()
  * @param burned   [{ playerId, name, team, round, short }]
- * @param boards   [{ key, name, href }] - Sportsvyn first, then each private league
+ * @param boards   buildBoardOptions(): [{ key, name, crew, href, standing }] - Sportsvyn, leagues, crews
  * @param canEnter the reader may change this five (signed in, let in, round open)
  */
 export default function CfpFive({
   contestId = null, roundLabel = null, slots = [], strip = [], burned = [], boards = [],
   canEnter = false, signedIn = false, signinHref = '/signin', phase = 'open', total = null,
-  base = '/run/cfp', preview = false,
+  base = '/run/cfp', preview = false, sport = 'cfb',
 }) {
   const filled = slots.filter((s) => s.playerId != null).length;
   return (
     <>
       <RoundStrip strip={strip} />
+      <BoardsControl boards={boards} currentKey="sportsvyn" sport={sport} signedIn={signedIn} signinHref={signinHref} />
       <div className="cf-sec">
         <h2>{roundLabel ?? 'Your six'}</h2>
         <small>{phase === 'open' ? `${filled} of ${slots.length} set` : total != null ? `${total} pts` : null}</small>
@@ -67,12 +69,6 @@ export default function CfpFive({
         {burned.length ? `${burned.map((b) => `${b.name} (${b.short})`).join(', ')}.` : 'nobody yet.'}
         {' '}A player is burned once his team kicks off - you cannot use him again this playoff.
       </p>
-
-      <div className="cf-sec"><h2>Boards</h2><small>One entry counts on every board</small></div>
-      <div className="cf-chips">
-        {boards.map((b) => <Link key={b.key} className="cf-chip" href={b.href} data-board={b.key}>{b.name}</Link>)}
-        <Link className="cf-chip ghost" href="/leagues/new">+ Start a league</Link>
-      </div>
     </>
   );
 }

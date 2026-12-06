@@ -1,0 +1,28 @@
+/* app/run/cfp/boards.css - the YOUR BOARDS control (components/boards/BoardsControl.js).
+   A NEW stylesheet beside cfp.css (the dark-parity guard compares existing files only); tokens only. */
+.bc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.bc-lbl { font: 400 11px/1 var(--font-rubik-mono), ui-monospace, monospace; letter-spacing: .04em; color: var(--arcade-muted); }
+.bc-pick { position: relative; min-width: 0; flex: 1 1 200px; max-width: 360px; }
+.bc-cur { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer;
+  font: 700 14px var(--font-rubik), sans-serif; color: var(--arcade-primary); background: var(--arcade-page);
+  border: 2px solid var(--arcade-primary); border-radius: 12px; padding: 6px 12px; }
+.bc-name { font-weight: 800; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bc-rank { font-weight: 700; font-size: 13px; color: var(--arcade-muted); white-space: nowrap; }
+.bc-cur .bc-name { flex: 0 1 auto; }
+.bc-cur .bc-rank::before { content: '\00b7\00a0'; }
+.bc-caret { margin-left: auto; font-size: 12px; }
+.bc-btn { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 14px; cursor: pointer;
+  font: 700 14px var(--font-rubik), sans-serif; color: var(--arcade-primary); background: var(--arcade-page);
+  border: 2px solid var(--arcade-primary); border-radius: 12px; text-decoration: none; }
+.bc-scrim { position: fixed; inset: 0; z-index: 58; background: color-mix(in srgb, var(--arcade-primary) 45%, transparent); }
+.bc-list { list-style: none; margin: 0; padding: 8px 12px 24px; z-index: 59; background: var(--arcade-page); color: var(--arcade-ink);
+  position: fixed; left: 0; right: 0; bottom: 0; max-height: 70vh; overflow-y: auto;
+  border: 2px solid var(--arcade-primary); border-bottom: 0; border-radius: var(--arcade-radius-lg) var(--arcade-radius-lg) 0 0; }
+.bc-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 6px; text-decoration: none;
+  color: var(--arcade-ink); border-bottom: 1px solid var(--arcade-line); font: 700 15px var(--font-rubik), sans-serif; }
+.bc-row.on { background: var(--arcade-volt); color: var(--arcade-primary); border-radius: 8px; }
+@media (min-width: 720px) {
+  .bc-scrim { background: transparent; }
+  .bc-list { position: absolute; left: 0; right: auto; top: calc(100% + 4px); bottom: auto; width: max(100%, 320px); max-height: 60vh;
+    padding: 6px 8px; border: 2px solid var(--arcade-primary); border-radius: 12px; }
+}
