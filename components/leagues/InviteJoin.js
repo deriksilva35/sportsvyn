@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import { joinInviteAction } from '@/app/actions/leagues';
 import { REFUSALS } from '@/lib/leagues/code';
 
-export default function InviteJoin({ inviteKey, name, landHref = null }) {
+export default function InviteJoin({ inviteKey, name, landHref = null, after = null }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
   const router = useRouter();
@@ -25,6 +25,7 @@ export default function InviteJoin({ inviteKey, name, landHref = null }) {
         }}>
         {busy ? 'Joining…' : `Join ${name}`}
       </button>
+      {after && !err && <p className="lv-note" data-join-after>{after}</p>}
       {err && <p className="lv-err" role="alert">{err}</p>}
     </>
   );

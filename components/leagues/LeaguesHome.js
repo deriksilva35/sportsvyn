@@ -28,7 +28,7 @@ export function LeagueActions() {
     const res = await joinLeagueAction(fd).catch(() => ({ ok: false, reason: REFUSALS.failed }));
     setBusy(false);
     if (!res.ok) { setErr(res.reason); return; }
-    router.push(`/leagues/${res.leagueId}`);
+    router.push(res.landHref ?? `/leagues/${res.leagueId}`);
   }
 
   return (
