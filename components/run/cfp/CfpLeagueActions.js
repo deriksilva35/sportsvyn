@@ -127,8 +127,29 @@ function JoinSheet({ sport, onClose }) {
 }
 
 /** Fragment of two chips, rendered LAST inside .cf-chips. */
-export default function CfpLeagueActions({ sport, signedIn = false, signinHref = '/signin' }) {
+export default function CfpLeagueActions({ sport, signedIn = false, signinHref = '/signin', variant = 'line' }) {
   const [sheet, setSheet] = useState(null);
+  if (variant === 'buttons') {
+    // THE BOARDS CONTROL's two buttons (components/boards/BoardsControl.js): 44px, "+ Start" and "Join".
+    const close = () => setSheet(null);
+    return (
+      <>
+        {signedIn ? (
+          <>
+            <button type="button" className="bc-btn" data-action="start" onClick={() => setSheet('start')}>+ Start</button>
+            <button type="button" className="bc-btn" data-action="join" onClick={() => setSheet('join')}>Join</button>
+          </>
+        ) : (
+          <>
+            <Link className="bc-btn" href={signinHref} data-action="start">+ Start</Link>
+            <Link className="bc-btn" href={signinHref} data-action="join">Join</Link>
+          </>
+        )}
+        {sheet === 'start' ? <StartSheet sport={sport} onClose={close} /> : null}
+        {sheet === 'join' ? <JoinSheet sport={sport} onClose={close} /> : null}
+      </>
+    );
+  }
   if (!signedIn) {
     return (
       <p className="cf-acts">

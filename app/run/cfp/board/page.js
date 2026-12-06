@@ -20,6 +20,7 @@ import { sql } from '@/lib/db';
 import { settledRounds } from '@/lib/run/create';
 import { leagueMemberJoins } from '@/lib/leagues/core';
 import { boardScope } from '@/lib/leagues/boardScope';
+import { runBoardOptions } from '@/lib/run/boardRanks';
 import { cfpShort, CFP_SPORT } from '@/lib/run/cfpView';
 import { runSport, seasonNowFor } from '@/lib/run/sports';
 import { screenOf } from '@/lib/run/footballScreens';
@@ -27,6 +28,7 @@ import CfpHead from '@/components/run/cfp/CfpHead';
 import CfpBoard from '@/components/run/cfp/CfpBoard';
 import { cfpGate } from '../gate';
 import '../cfp.css';
+import '../boards.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Board · The Run · CFP - Sportsvyn' };
@@ -57,6 +59,9 @@ export default async function CfpBoardPage({ searchParams, sport = CFP_SPORT }) 
     settledRounds(season, { sport }).catch(() => []),
     g.preview ? previewContestsOf(season, sport) : Promise.resolve([]),
   ]);
+  // The control's boards, with the reader's rank on each; the board in view reuses the rows read above.
+  const boards = await runBoardOptions(g.uid, leagues, { sport, base: sc.base, season, preview: g.preview, now,
+    known: { [picked ? `league-${picked.id}` : 'sportsvyn']: live.rows } });
   // A TEST run's columns are its own contests' labels (TEST RD 1, TEST RD 2), keyed the
   // way runBoard keys a preview round (meta.roundIndex), not WC/DIV/CONF/SB.
   const columns = (g.preview ? previewColumns(sport, tests) : null)
@@ -70,7 +75,7 @@ export default async function CfpBoardPage({ searchParams, sport = CFP_SPORT }) 
       <div className="cf-wrap">
         <CfpHead tab="board" title="Board" preview={g.preview} sport={sport} sub="One six a round, on every board you are on." />
         {live.liveContestId != null ? <LiveRefresh everyMs={60_000} /> : null}
-        <CfpBoard rows={live.rows} columns={columns} leagues={leagues} picked={picked} viewerId={g.uid}
+        <CfpBoard rows={live.rows} columns={columns} boards={boards} picked={picked} viewerId={g.uid}
           roundsLeft={roundsLeft} preview={g.preview} liveRound={live.liveRound} base={sc.base}
           sport={sport} signinHref={g.signinHref} />
       </div>

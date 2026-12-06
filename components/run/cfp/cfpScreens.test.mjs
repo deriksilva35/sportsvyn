@@ -51,6 +51,7 @@ before(async () => {
   const { renderToStaticMarkup } = await import('react-dom/server');
   html = (C, props) => renderToStaticMarkup(React.createElement(C, props));
   for (const n of ['CfpLeagueActions', 'CfpFive', 'CfpPicker', 'CfpPlayerCard', 'CfpBoard', 'CfpLive', 'CfpHow', 'CfpHead']) M[n] = (await import(`./${n}.js`)).default;
+  M.BoardsControl = (await import('../../boards/BoardsControl.js')).default;
   view = await import('../../../lib/run/cfpView.js');
   leagueView = await import('../../../lib/run/leagueView.js');
   action = await import(pathToFileURL(F('action')).href);
@@ -79,12 +80,18 @@ const POOL = { byClub: {
 } };
 const rowsFor = (slot, extra = {}) => view.pickRows(POOL, { slot, lineup: { wr1: { playerId: '104', teamId: 10 } }, used: { 111: 'first_round' }, clubs: CLUBS, games: GAMES, now: NOW, ...extra });
 
+const BOARDS = [
+  { key: 'sportsvyn', name: 'Sportsvyn', crew: false, href: '/run/cfp/board', standing: { rank: 3, total: 41 } },
+  { key: 'league-4', name: 'Silva Family', crew: false, href: '/run/cfp/board?league=4', standing: { rank: 1, total: 6 } },
+  { key: 'league-9', name: 'Work', crew: true, href: '/run/cfp/board?league=9', standing: null },
+];
+
 test('SCREEN 1 - your six: round strip, six slots, "+ Add a WR", burned note, board chips', () => {
   const strip = view.roundStrip({ current: 'first_round' });
   const slots = view.fiveSlots({ pool: POOL, slots: [{ slot: 'qb', playerId: '101', teamId: 10, name: 'P. 101', team: 'OSU', game: { kickoffAt: '2026-12-20T03:30:00Z', home: false, opponent: 'TEN' } }] });
   const h = html(M.CfpFive, { contestId: 9, slots, strip, canEnter: true, signedIn: true,
     burned: [{ playerId: '9', name: 'Old Pick', short: 'RD1' }],
-    boards: [{ key: 'sportsvyn', name: 'Sportsvyn', href: '/run/cfp/board' }, { key: 'league-4', name: 'Silva Family', href: '/run/cfp/board?league=4' }] });
+    boards: BOARDS });
   assert.deepEqual([...h.matchAll(/data-round="(\w+)"/g)].map((m) => m[1]), ['first_round', 'quarterfinal', 'semifinal', 'final']);
   assert.match(h, /<b>RD1<\/b><span>Dec 18-19<\/span>/);
   assert.match(h, /<b>QF<\/b><span>Dec 30 \+ Jan 1<\/span>/);
@@ -101,9 +108,15 @@ test('SCREEN 1 - your six: round strip, six slots, "+ Add a WR", burned note, bo
   assert.doesNotMatch(h, /cf-lock/, 'no per-slot lock label while open');
   assert.match(h, /Burned so far:/);
   assert.match(h, /Old Pick \(RD1\)/);
-  assert.match(h, /One entry counts on every board/);
-  assert.match(h, /data-board="league-4"[^>]*>Silva Family</);
-  assert.match(h, /\+ Start a league/);
+  // THE OLD BOTTOM "Boards" SECTION IS GONE; the one control sits right under the round strip.
+  assert.doesNotMatch(h, /One entry counts on every board/);
+  assert.doesNotMatch(h, /<h2>Boards<\/h2>/);
+  assert.doesNotMatch(h, /\+ Start a league/);
+  assert.doesNotMatch(h, /class="cf-chips"/);
+  assert.ok(h.indexOf('data-boards-control') > h.indexOf('data-round="final"') && h.indexOf('data-boards-control') < h.indexOf('data-five="1"'),
+    'the control is under the round strip, above the picks');
+  assert.match(h, /YOUR BOARDS/);
+  assert.match(h, /<span class="bc-name">Sportsvyn<\/span><span class="bc-rank">3rd of 41<\/span>/);
   // Signed out: no add links, a sign-in.
   const out = html(M.CfpFive, { slots: view.fiveSlots(null), strip, canEnter: false, signedIn: false, signinHref: '/signin?x' });
   assert.doesNotMatch(out, /\/run\/cfp\/pick/);
@@ -232,17 +245,16 @@ test('PICK ROW: the status note (even Active) and the amber missed line show, an
   assert.equal(row.querySelector('button[data-add]').disabled, false);
 });
 
-test('SCREEN 4 - board: Sportsvyn + leagues + Start a league; you / total / rounds left; ranked rows; house tagged', () => {
+test('SCREEN 4 - board: the boards control; you / total / rounds left; ranked rows; house tagged', () => {
   const columns = [{ round: 'first_round', short: 'RD1' }, { round: 'quarterfinal', short: 'QF' }, { round: 'semifinal', short: 'SEMIS' }, { round: 'final', short: 'FINAL' }];
   const rows = [
     { userId: 1, handle: 'ace', rank: 1, points: 80.2, rounds: { first_round: { kind: 'points', points: 80.2 } } },
     { userId: 7, handle: 'me', rank: 2, points: 60.5, rounds: { first_round: { kind: 'live', points: 60.5 } } },
     { userId: 9, handle: 'the Chalk', house: true, rank: 3, points: 40, rounds: { first_round: { kind: 'set' } } },
   ];
-  const h = html(M.CfpBoard, { rows, columns, leagues: [{ id: 4, name: 'Silva Family' }], viewerId: 7, roundsLeft: 4, liveRound: 'first_round' });
-  assert.match(h, /data-board="sportsvyn"[^>]*>Sportsvyn</);
-  assert.match(h, /data-board="league-4"[^>]*>Silva Family</);
-  assert.match(h, /\+ Start a league/);
+  const h = html(M.CfpBoard, { rows, columns, boards: BOARDS, viewerId: 7, roundsLeft: 4, liveRound: 'first_round' });
+  assert.match(h, /data-boards-control/);
+  assert.match(h, /\+ Start<\/button>/);
   assert.match(h, /<b>2nd<\/b><span>You<\/span>/);
   assert.match(h, /<b>60.5<\/b><span>Total<\/span>/);
   assert.match(h, /<b>4<\/b><span>Rounds left<\/span>/);
@@ -342,29 +354,44 @@ test('PLAYER CARD ADD: same action as the row, pending/ADDED label, push back to
 // ---------------------------------------------------------------------------
 const COLS = [{ round: 'wild_card', short: 'WC' }, { round: 'divisional', short: 'DIV' }, { round: 'conference', short: 'CONF' }, { round: 'super_bowl', short: 'SB' }];
 
-test('BOARD CHIPS: the two actions are their own line OUTSIDE the scrolling row (3 Dec); signed out they link to sign-in', () => {
-  const h = html(M.CfpBoard, { rows: [], columns: COLS, leagues: [{ id: 4, name: 'Silva Family' }, { id: 5, name: 'Work' }], viewerId: 7, base: '/run/nfl', sport: 'nfl' });
+test('BOARDS CONTROL on the board: the old chip row is gone; the control is in its place, Start and Join beside it; signed out they link to sign-in', () => {
+  const h = html(M.CfpBoard, { rows: [], columns: COLS, boards: BOARDS, viewerId: 7, base: '/run/nfl', sport: 'nfl' });
   const doc = new JSDOM(h).window.document;
-  const chips = [...doc.querySelectorAll('.cf-chips > .cf-chip')].map((c) => c.textContent);
-  assert.deepEqual(chips, ['Sportsvyn', 'Silva Family', 'Work']);
-  assert.equal(doc.querySelector('.cf-chips [data-action]'), null, 'no action inside the scrolling row');
-  assert.equal(doc.querySelector('.cf-chipbar > .cf-acts').textContent, '+ Start a league · Join with code');
-  const out = new JSDOM(html(M.CfpBoard, { rows: [], columns: COLS, viewerId: null, base: '/run/nfl', sport: 'nfl', signinHref: '/signin?next=x' })).window.document;
+  assert.equal(doc.querySelector('.cf-chips'), null);
+  assert.equal(doc.querySelector('.cf-chipbar'), null);
+  assert.equal(doc.querySelector('.bc [data-current]').getAttribute('data-current'), 'sportsvyn');
+  assert.equal(doc.querySelector('.bc button[data-action="start"]').textContent, '+ Start');
+  assert.equal(doc.querySelector('.bc button[data-action="join"]').textContent, 'Join');
+  const inLeague = new JSDOM(html(M.CfpBoard, { rows: [], columns: COLS, boards: BOARDS, picked: { id: 4, name: 'Silva Family' }, viewerId: 7 })).window.document;
+  assert.match(inLeague.querySelector('.bc-cur').textContent, /Silva Family.*1st of 6/, 'the current board shows its own rank');
+  const out = new JSDOM(html(M.CfpBoard, { rows: [], columns: COLS, boards: BOARDS.slice(0, 1), viewerId: null, base: '/run/nfl', sport: 'nfl', signinHref: '/signin?next=x' })).window.document;
   assert.equal(out.querySelector('[data-action="start"]').getAttribute('href'), '/signin?next=x');
   assert.equal(out.querySelector('[data-action="join"]').getAttribute('href'), '/signin?next=x');
   assert.equal(out.querySelector('button[data-action]'), null, 'no sheet to open when signed out');
 });
 
-test('BOARD CHIPS: a phone scrolls sideways with an edge fade; a wide screen wraps (css)', () => {
-  const css = readFileSync(path.join(__dirname, '../../../app/run/cfp/cfp.css'), 'utf8');
-  const rule = css.match(/\.cf-chips \{[^}]*\}/)[0];
-  assert.match(rule, /flex-wrap: nowrap/);
-  assert.match(rule, /overflow-x: auto/);
-  assert.match(css.match(/\.cf-chip \{[^}]*\}/)[0], /flex: 0 0 auto/);
-  assert.match(css, /\.cf-chips-wrap::after \{[^}]*linear-gradient/, 'the fade says there is more');
-  const wide = css.slice(css.indexOf('@media (min-width: 720px)'));
-  assert.match(wide, /\.cf-chips \{ flex-wrap: wrap; overflow-x: visible; \}/);
-  assert.match(wide, /\.cf-chips-wrap::after \{ display: none; \}/);
+test('BOARDS CONTROL dropdown: lists exactly the boards given, in order, each with its rank or "no entry yet"; a row navigates by href', async () => {
+  const root = createRoot(document.getElementById('root')); roots.add(root);
+  await act(async () => root.render(React.createElement(M.BoardsControl, { boards: BOARDS, currentKey: 'sportsvyn', sport: 'cfb', signedIn: true })));
+  assert.equal(document.querySelector('.bc-list'), null, 'closed until tapped');
+  await act(async () => document.querySelector('.bc-cur').click());
+  const rows = [...document.querySelectorAll('.bc-row')];
+  assert.deepEqual(rows.map((r) => r.getAttribute('data-board')), ['sportsvyn', 'league-4', 'league-9']);
+  assert.deepEqual(rows.map((r) => r.querySelector('.bc-rank').textContent), ['3rd of 41', '1st of 6', 'no entry yet']);
+  assert.deepEqual(rows.map((r) => r.getAttribute('href')), ['/run/cfp/board', '/run/cfp/board?league=4', '/run/cfp/board?league=9']);
+  await act(async () => document.querySelector('[data-action="join"]').click());
+  assert.ok(document.getElementById('cf-league-code'), 'Join opens the code entry');
+  await act(async () => [...document.querySelectorAll('.cf-sheet-hd .cf-x')].at(-1).click());
+  await act(async () => document.querySelector('[data-action="start"]').click());
+  assert.ok(document.getElementById('cf-league-name'), 'Start opens the create sheet (league / crew choice)');
+  assert.ok(document.querySelector('[data-scope-group]'));
+});
+
+test('BOARDS CONTROL css: a 44px control and buttons, a sheet on a phone and a popover on a wide screen', () => {
+  const css = readFileSync(path.join(__dirname, '../../../app/run/cfp/boards.css'), 'utf8');
+  for (const sel of ['bc-cur', 'bc-btn']) assert.match(css.match(new RegExp('\\.' + sel + ' \\{[^}]*\\}'))[0], /min-height: 44px/, sel);
+  assert.match(css.match(/\.bc-list \{[^}]*\}/)[0], /position: fixed/);
+  assert.match(css.slice(css.indexOf('@media (min-width: 720px)')), /\.bc-list \{ position: absolute/);
 });
 
 test('START SHEET: Create files the league on THIS sport, then shows the code and the invite link with Share', async () => {
