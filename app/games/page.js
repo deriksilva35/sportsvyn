@@ -29,6 +29,8 @@ import { lobbyV3 } from '@/lib/games/lobbyV3';
 import { pageCatch } from '@/lib/games/lobbySection';
 import { readViewerTz } from '@/lib/gridiron/serverTz';
 import LobbyMain from '@/components/games/LobbyMain';
+import LeagueInviteCards from '@/components/leagues/LeagueInviteCards';
+import { invitesFor } from '@/lib/leagues/leagueInvites';
 import { normalizeChip } from '@/lib/games/lobby';
 import './games.css';
 import './lobbyV3.css';
@@ -61,12 +63,16 @@ export default async function GamesPage({ searchParams }) {
   const tz = await readViewerTz();
   const v = await lobbyV3(userId, { chip, boardKey, sport: sp.sport, tz, route: '/games' }).catch(pageCatch('lobby-v3', { route: '/games', uid: userId }));
 
+  // LEAGUE INVITES (league types, part 2): a run-it-back invite or a crew nudge sits at the top of Play until
+  // answered or its game locks. In-app only. Before migration 158 this reads nothing and renders nothing.
+  const cards = userId == null ? [] : await invitesFor(Number(userId), { tz }).catch(pageCatch('lobby-v3:invitesFor', { route: '/games', uid: userId }, []));
+
   return (
     <>
       <GlobalHeaderServer activeNav="games" />
       {/* THE LOBBY'S DRAWING IS SHARED with / under the arcade theme (tue-3,
           components/games/LobbyMain); the guard and the read above stay here. */}
-      <LobbyMain v={v} chip={chip} userId={userId} isShell={isShell} />
+      <LobbyMain v={v} chip={chip} userId={userId} isShell={isShell} top={cards.length ? <LeagueInviteCards cards={cards} skin="lg" /> : null} />
       <SiteFooter />
     </>
   );

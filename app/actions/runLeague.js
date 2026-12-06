@@ -29,13 +29,13 @@ async function seasonOf(sport) {
   return c?.season_year ?? seasonNowFor(sport, now);
 }
 
-export async function createRunLeagueAction(sport, name) {
+export async function createRunLeagueAction(sport, name, scope = 'league') {
   if (!isFootballSport(sport)) return { ok: false, reason: 'Could not create the league' };
   const userId = await uid();
   if (userId == null) return { ok: false, reason: 'Sign in first' };
   const ageRefused = await ageGateRefusal(userId); if (ageRefused) return ageRefused;
   try {
-    const res = await createRunLeague(userId, name, { sport, season: await seasonOf(sport) });
+    const res = await createRunLeague(userId, name, { sport, season: await seasonOf(sport) }, { scope });
     if (res.ok) revalidatePath(`${screenOf(sport).base}/board`);
     return res;
   } catch {

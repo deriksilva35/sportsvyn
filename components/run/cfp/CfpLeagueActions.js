@@ -14,6 +14,7 @@ import { createRunLeagueAction, joinRunLeagueAction } from '@/app/actions/runLea
 import { cleanLeagueInput, normalizeLeagueCode, REFUSALS } from '@/lib/leagues/code';
 import { validateLeagueName } from '@/lib/leagues/name';
 import { inviteUrl, shareInvite } from '@/lib/leagues/shareInvite';
+import { scopeOptions, gameName, gameVersion, CREATE_FOOT } from '@/lib/leagues/leagueType';
 
 function Sheet({ title, onClose, children }) {
   useEffect(() => {
@@ -38,13 +39,16 @@ function StartSheet({ sport, onClose }) {
   const [err, setErr] = useState(null);
   const [made, setMade] = useState(null);
   const [note, setNote] = useState(null);
+  // LEAGUE (just this game, the default) or CREW (every game) - lib/leagues/leagueType.js, the locked mock's words.
+  const [scope, setScope] = useState('league');
+  const options = scopeOptions({ name: gameName('run', sport), board: `the ${gameVersion('run', sport)} board` });
 
   async function create(e) {
     e.preventDefault();
     const v = validateLeagueName(name);
     if (!v.ok) { setErr(v.reason); return; }
     setBusy(true); setErr(null);
-    const res = await createRunLeagueAction(sport, v.name).catch(() => ({ ok: false, reason: 'Could not create the league' }));
+    const res = await createRunLeagueAction(sport, v.name, scope).catch(() => ({ ok: false, reason: 'Could not create the league' }));
     setBusy(false);
     if (!res?.ok) { setErr(res?.reason ?? 'Could not create the league'); return; }
     setMade({ name: v.name, code: res.joinCode, token: res.inviteToken, id: res.leagueId });
@@ -70,8 +74,20 @@ function StartSheet({ sport, onClose }) {
           <label className="cf-lbl" htmlFor="cf-league-name">League name</label>
           <input id="cf-league-name" className="cf-input" value={name} maxLength={40} autoComplete="off"
             onChange={(e) => setName(e.target.value)} placeholder="Silva Family" />
+          <div role="radiogroup" aria-label="Who is it for?" data-scope-group>
+            <span className="cf-lbl">Who is it for?</span>
+            {options.map((o) => (
+              <div key={o.key}>
+                <label className="cf-lbl">
+                  <input type="radio" name="scope" value={o.key} checked={scope === o.key} onChange={() => setScope(o.key)} data-scope={o.key} /> {o.title}
+                </label>
+                <p className="cf-note">{o.body}</p>
+              </div>
+            ))}
+          </div>
           {err ? <p className="cf-err" role="alert">{err}</p> : null}
-          <button type="submit" className="cf-btn wide" disabled={busy}>{busy ? 'Creating' : 'Create'}</button>
+          <button type="submit" className="cf-btn wide" disabled={busy}>{busy ? 'Creating' : 'Create league'}</button>
+          <p className="cf-note">{CREATE_FOOT}</p>
         </form>
       )}
     </Sheet>

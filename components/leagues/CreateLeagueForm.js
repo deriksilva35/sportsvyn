@@ -14,10 +14,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createLeagueAction } from '@/app/actions/leagues';
 import {
-  validateLeagueSettings, summaryLine, spanLine, spanHolds, chooseStart, startLabel, GAME_PERIOD,
+  validateLeagueSettings, gameLabel, summaryLine, spanLine, spanHolds, chooseStart, startLabel, GAME_PERIOD,
   MEMBERS_MIN, MEMBERS_MAX, MEMBERS_DEFAULT, SPANS, SPAN_LABEL, rankPointsCopy,
 } from '@/lib/leagues/settings';
 import { validateLeagueName } from '@/lib/leagues/name';
+import { scopeOptions, CREATE_FOOT } from '@/lib/leagues/leagueType';
 import { eligibleFormats, PICK_FORMAT_LABEL, PICK_FORMAT_COPY, PICK_FORMAT_TAG, PICK_FORMAT_TITLE, PICK_FORMAT_LOCK_NOTE, leaguePlaysPickem } from '@/lib/leagues/pickFormat';
 
 function Step({ n, title, children }) {
@@ -55,6 +56,8 @@ export default function CreateLeagueForm({ choices, anchors, survivor = false })
   const [lateJoins, setLateJoins] = useState(false);
   const [pickFormat, setPickFormat] = useState('regular');
   const [name, setName] = useState('');
+  // LEAGUE (just this game) or CREW (every game); the words are the locked mock's.
+  const [scope, setScope] = useState('league');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
 
@@ -75,6 +78,11 @@ export default function CreateLeagueForm({ choices, anchors, survivor = false })
   const nameOk = validateLeagueName(name);
   const when = startLabel(chooseStart(ordered, anchors));
 
+  const scopeChoices = scopeOptions({
+    name: ordered.length ? ordered.map(gameLabel).join(' + ') : 'The games you pick',
+    board: ordered.length === 1 ? `the ${gameLabel(ordered[0])} board` : ordered.length ? "those games' boards" : "their boards",
+  });
+
   const toggle = (k) => setGames((g) => (g.includes(k) ? g.filter((x) => x !== k) : [...g, k]));
 
   async function submit() {
@@ -89,6 +97,7 @@ export default function CreateLeagueForm({ choices, anchors, survivor = false })
     fd.set('span', effSpan); fd.set('scoring', effScoring); fd.set('format', effFormat);
     fd.set('dropWorst', effDrop ? 'on' : ''); fd.set('maxMembers', String(maxMembers)); fd.set('lateJoins', lateJoins ? 'on' : '');
     fd.set('pickFormat', effPick);
+    fd.set('scope', scope);
     const res = await createLeagueAction(fd).catch(() => ({ ok: false, reason: 'Could not create the league' }));
     if (!res.ok) { setBusy(false); setErr(res.reason); return; }
     // Land on the league with the invite sheet open - a league of one is a
@@ -177,11 +186,17 @@ export default function CreateLeagueForm({ choices, anchors, survivor = false })
             <button type="button" aria-label="More" disabled={maxMembers >= MEMBERS_MAX} onClick={() => setMaxMembers((n) => Math.min(MEMBERS_MAX, n + 1))}>+</button>
           </span>
         </div>
+        <div role="radiogroup" aria-label="Who is it for?" style={{ display: 'flex', flexDirection: 'column', gap: 8 }} data-scope-group>
+          <span className="lv-field">Who is it for?</span>
+          {scopeChoices.map((o) => (
+            <Radio key={o.key} on={scope === o.key} title={o.title} body={o.body} onPick={() => setScope(o.key)} />
+          ))}
+        </div>
         <label className="lv-toggle">
           <span>Let people join after it starts{when ? ` (${when})` : ''}</span>
           <input type="checkbox" checked={lateJoins} onChange={(e) => setLateJoins(e.target.checked)} />
         </label>
-        <p className="lv-note">Private: only people with the invite link or code can join.</p>
+        <p className="lv-note">Private: only people with the invite link or code can join. {CREATE_FOOT}</p>
       </Step>
 
       <div className="lv-bar">
