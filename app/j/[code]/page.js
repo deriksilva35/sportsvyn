@@ -30,6 +30,7 @@ import { inviteLine, rulesLine, joinWindowLine } from '@/lib/leagues/describe';
 import { leagueChips } from '@/lib/leagues/settings';
 import { leagueHref } from '@/lib/leagues/nav';
 import InviteJoin from '@/components/leagues/InviteJoin';
+import InviteRemember from '@/components/leagues/InviteRemember';
 import '../../leagues/leaguesV1.css';
 
 export const dynamic = 'force-dynamic';
@@ -84,17 +85,36 @@ export default async function InvitePage({ params }) {
             <div className="lv-chips">
               {leagueChips(lg).map((c) => <span className="lv-chip" key={c}>{c}</span>)}
             </div>
+            {/* NAME THE GAME, LOUDLY (join-roundtrip): a Run league says which game and how
+                many to pick, before anything else asks for a tap (lib/leagues/gameHeadline.js). */}
+            {lg.headline && (
+              <div className="lv-invited" data-invite-game={lg.headline.sport}>
+                <p className="lv-title">{lg.headline.title}</p>
+                <p className="lv-invited-name">{lg.headline.line}</p>
+              </div>
+            )}
             <p className="lv-hero-line">{rulesLine(lg)}</p>
             {windowLine && <p className="lv-hero-line">{windowLine}</p>}
-            {p.already ? (
+            {p.already && lg.headline ? (
+              <>
+                <Link className="lv-btn lv-btn--primary lv-btn--block" href={lg.headline.pickHref} data-set-six>{lg.headline.cta}</Link>
+                <Link className="lv-btn lv-btn--quiet lv-btn--block" href={lg.boardHref ?? leagueHref(lg.id)}>You&rsquo;re in - open the league</Link>
+              </>
+            ) : p.already ? (
               <Link className="lv-btn lv-btn--primary lv-btn--block" href={lg.landHref ?? leagueHref(lg.id)}>You&rsquo;re in - open the league</Link>
             ) : p.reason ? (
               <p className="lv-refusal" role="status">{REFUSALS[p.reason] ?? REFUSALS.failed}.</p>
             ) : uid == null ? (
               <a className="lv-btn lv-btn--primary lv-btn--block" href={shellSigninHref(dest, isShell)}>Sign in to join</a>
             ) : (
-              <InviteJoin inviteKey={key.value} name={lg.name} landHref={lg.landHref ?? null} />
+              <InviteJoin inviteKey={key.value} name={lg.name} landHref={lg.landHref ?? null}
+                after={lg.headline ? `Then ${lg.headline.cta.toLowerCase()}.` : null} />
             )}
+            {/* SIGN-UP FROM HERE COMES BACK HERE. The button's callbackUrl does it on
+                the same tab; this remembers the invite for a day in case the reader
+                signs in some other way (the header, a new tab). /age/check, which
+                every fresh session passes once, sends them back (lib/leagues/pendingInvite.js). */}
+            {key && <InviteRemember inviteKey={key.value} signedIn={uid != null} />}
             <p className="lv-note">Free, always. Your picks stay yours; the league just puts your people on one board.</p>
           </section>
         )}

@@ -10,6 +10,11 @@
  *                                         the session cleared -> /age/blocked
  *   never answered                     -> /age, the form
  *
+ * A PENDING LEAGUE INVITE (lib/leagues/pendingInvite.js): a signed-in session
+ * carrying the sv_invite cookie goes on to /j/<key> instead of `next` (via /age
+ * first when it has not answered), and the cookie is cleared. This is the one
+ * step every fresh session passes, whichever door it signed in by.
+ *
  * A route handler and not the page, because a page cannot set a cookie.
  */
 
@@ -21,12 +26,13 @@ import {
   AGE_BLOCK_COOKIE, AGE_OK_COOKIE, AGE_PATH, AGE_BLOCKED_PATH, SESSION_COOKIES, safeNext, sessionTokenFrom,
 } from '@/lib/auth/ageGate';
 import { ageCookieValue, AGE_COOKIE_MAX_AGE } from '@/lib/auth/ageCookie';
+import { PENDING_INVITE_COOKIE, pendingInviteNext } from '@/lib/leagues/pendingInvite';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request) {
   const url = new URL(request.url);
-  const next = safeNext(url.searchParams.get('next'));
+  let next = safeNext(url.searchParams.get('next'));
   const secure = process.env.NODE_ENV === 'production';
   const token = sessionTokenFrom((n) => request.cookies.get(n)?.value);
   const blocked = Boolean(request.cookies.get(AGE_BLOCK_COOKIE)?.value);
@@ -47,7 +53,14 @@ export async function GET(request) {
   // stops the proxy sending it here forever; it is signed out for every door.
   if (userId == null) return pass(go(next));
 
-  if (await hasPassed(userId)) return pass(go(next));
+  const invite = pendingInviteNext(request.cookies.get(PENDING_INVITE_COOKIE)?.value ?? null, next);
+  next = invite.next;
+  const forget = (res) => {
+    if (invite.clear) res.cookies.set(PENDING_INVITE_COOKIE, '', { path: '/', maxAge: 0, sameSite: 'lax', secure });
+    return res;
+  };
+
+  if (await hasPassed(userId)) return forget(pass(go(next)));
 
   if (blocked) {
     const facts = await accountFacts(userId).catch(() => null);
@@ -62,7 +75,7 @@ export async function GET(request) {
     return res;
   }
 
-  const res = go(`${AGE_PATH}?next=${encodeURIComponent(next)}`);
+  const res = forget(go(`${AGE_PATH}?next=${encodeURIComponent(next)}`));
   res.headers.set('Cache-Control', 'private, no-store');
   return res;
 }
