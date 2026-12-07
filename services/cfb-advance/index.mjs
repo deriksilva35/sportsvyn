@@ -42,6 +42,7 @@ if (!process.env.PROD_DATABASE_URL || process.env.DATABASE_URL !== process.env.P
 await bootCheckGate('cfb-advance', [
   () => import('../../lib/db.js'), () => import('../../lib/pollers/alerts.js'),
   () => import('../../lib/push/notify.js'), () => import('../../lib/admin/gate.js'),
+  () => import('../../lib/bracketGame/contest.js'), () => import('../../lib/bracketGame/settle.js'),
 ]);
 
 const lock = acquireLock(LOCK);
@@ -70,6 +71,9 @@ try {
     // the bracket filling in and settles on a later run by itself.
     await alert(`CFP import: ${s.unplaced.join(', ')} unplaced`, text.split('\n').slice(-40).join('\n'), s.unplaced);
   }
+  // THE BRACKET (The Bracket · CFP): open / re-time its contest, then settle it. Each step in its own
+  // try/catch - a failure is a journal line and never fails the advance.
+  await bracketSteps(season);
 } finally {
   lock.release();
 }
@@ -145,4 +149,21 @@ async function alert(subject, body, unplaced = null) {
       ADMIN_USER_IDS.map((userId) => ({ userId, params: { series } })));
     console.log(`[cfb-advance] push: ${JSON.stringify(res)}`);
   } catch (e) { console.log(`[cfb-advance] push failed: ${String(e?.message ?? e).slice(0, 120)}`); }
+}
+
+/** The Bracket's two steps after the import, each contained (see lib/bracketGame/). */
+async function bracketSteps(yr) {
+  let contest = null;
+  try {
+    const { ensureBracketContest, bracketContest } = await import('../../lib/bracketGame/contest.js');
+    const r = await ensureBracketContest('cfb', yr);
+    console.log(`[cfb-advance] bracket ensure: ${r.created ? 'created' : r.reason ?? 'ok'}${r.moved ? ' (lock moved)' : ''}`);
+    contest = await bracketContest('cfb', yr);
+  } catch (e) { console.log(`[cfb-advance] bracket ensure failed: ${String(e?.message ?? e).slice(0, 120)}`); }
+  try {
+    if (!contest) return;
+    const { settleBracket } = await import('../../lib/bracketGame/settle.js');
+    const r = await settleBracket(contest);
+    console.log(`[cfb-advance] bracket settle: ${r.entries} entries / ranked ${r.ranked}${r.settled ? ' / settled' : ''}`);
+  } catch (e) { console.log(`[cfb-advance] bracket settle failed: ${String(e?.message ?? e).slice(0, 120)}`); }
 }
