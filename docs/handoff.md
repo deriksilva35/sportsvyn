@@ -18,9 +18,10 @@
   The games file was /tmp/claude-1000/.../scratchpad/cfp-games-2026.json; if the scratchpad is
   gone, rebuild it from docs/reports/2026-12-06-cfp-launch.md (kickoffs PT, sites, bowls).
   CFBD rows adopt the manual rows in place (lib/gridiron/manualAdopt.js).
-- LOBBY: RUN_CFP_LOBBY stays OFF until Rd 1 actually opens; then flip it on (Vercel prod env +
-  redeploy) in the same run, or tell Derik to.
-- The two session crons (Thu fallback check, daily Rd 1 check) DIED with this session: re-create.
+- LOBBY + LISTING are now DURABLE in cfb-advance (CLAUDE.md, "CFP: the two daily checks"): a daily
+  push/email from Thu Dec 10 12:00 PT while CFBD lists no CFP game (run the fallback by hand), and a
+  push/email "CFP Rd 1 open - turn on RUN_CFP_LOBBY" when Rd 1 opens (the flag is flipped by hand).
+  No session crons are needed.
 - 262 (CFP TEST) wiped; undo ~/undo/2026-12-06-run-preview-wipe-262-prod.jsonl.
 - 6 players given bdl_ncaaf ids; undo ~/undo/2026-12-06-bdl-ncaaf-6-prod.jsonl. All 12 pools OK.
 - cfp-status allow-list: crew/cfp-status.allowlist.json, sha256 1563fa7b...f30 at 43294c92.
@@ -38,5 +39,4 @@
   stale worktrees (probe-expiry, league-scope, join-roundtrip, league-types-p2).
 
 ## Next step
-Re-create the two crons (Thu Dec 10 20:03Z fallback; daily 13:23Z Rd 1 / lobby check), then read
-the 13:00Z cfb-advance journal line each morning until Rd 1 opens.
+Read the cfb-advance journal line (13:00Z and 20:05Z) until Rd 1 opens; act on its pushes.

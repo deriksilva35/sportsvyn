@@ -13,7 +13,10 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { acquireLock } from '../../lib/ops/runLock.js';
-import { parseImportOutput, journalLine, cfbSeasonOf } from '../../lib/football/advance.js';
+import {
+  parseImportOutput, journalLine, cfbSeasonOf, listingVerdict, CFP_LISTING_DEADLINE, LISTED_SQL,
+  etDay, unlistedEventId, roundOpenEventId,
+} from '../../lib/football/advance.js';
 import { bootCheckGate } from '../../lib/ops/bootCheck.mjs';
 import { installAppErrorHooks } from '../../lib/ops/appErrors.js';
 
@@ -51,7 +54,13 @@ try {
   });
   const text = `${r.stdout ?? ''}\n${r.stderr ?? ''}`;
   const s = parseImportOutput(text);
+  // CHECK 1 (Derik, 6 Dec): are the CFP games in CFBD yet? Read-only; logged on the journal line.
+  s.listed = await listedInCfbd(season);
+  s.listing = s.listed == null ? null : listingVerdict({ listed: s.listed, deadline: CFP_LISTING_DEADLINE[season] ?? null });
   console.log(journalLine(s, { trigger }));
+  if (s.listing === 'overdue') await unlistedAlert();
+  // CHECK 2: this run opened Rd 1 -> tell Derik to list it (RUN_CFP_LOBBY). Never flipped from here.
+  if (s.opened.rounds.includes('first_round')) await roundOpenAlert('first_round');
   if (r.status !== 0 || !s.applied) {
     exitCode = 1;
     await alert(`[cfb-advance] import did not apply (exit ${r.status ?? r.signal})`, text.split('\n').slice(-30).join('\n'));
@@ -65,6 +74,58 @@ try {
   lock.release();
 }
 process.exit(exitCode);
+
+/** CFP games CFBD has listed for the season (rows with a cfbd_game_id), or null if the read failed. */
+async function listedInCfbd(yr) {
+  try {
+    const { sql } = await import('../../lib/db.js');
+    const [r] = await sql.query(LISTED_SQL, [yr]);
+    return Number(r?.n ?? 0);
+  } catch (e) { console.log(`[cfb-advance] cfbd listing read failed: ${String(e?.message ?? e).slice(0, 120)}`); return null; }
+}
+
+/**
+ * PAST THE DEADLINE WITH NO CFP GAME IN CFBD: push + email Derik, ONCE PER ET DAY (the timer runs
+ * at 13:00Z and 20:05Z; the email's 6 h window alone would let both through, so today's ledger row
+ * is checked first; the push dedupes on its event id, which carries the day). It never inserts:
+ * the fallback is run by hand (scripts/cfp-manual-schedule.mjs; CLAUDE.md "CFP: the two daily checks").
+ */
+async function unlistedAlert() {
+  const day = etDay();
+  const subject = `CFP games still not in CFBD - run manual fallback (${day})`;
+  try {
+    const { sql } = await import('../../lib/db.js');
+    const [seen] = await sql`SELECT 1 FROM sync_runs WHERE source = 'cfb-advance-unlisted' AND kind = 'alert' AND summary->>'subject' = ${subject} LIMIT 1`;
+    if (seen) return;
+    const { maybeAlert } = await import('../../lib/pollers/alerts.js');
+    await maybeAlert(sql, { source: 'cfb-advance-unlisted', subject, body: [
+      `No CFP game for ${season} is in our matches with a cfbd_game_id, and the deadline (${CFP_LISTING_DEADLINE[season]}) has passed.`,
+      'Run the manual fallback by hand (dry run first): scripts/cfp-manual-schedule.mjs <games.json> --prod, then --apply,',
+      'then the postseason import. See CLAUDE.md, "CFP: the two daily checks". Nothing was inserted by this job.',
+    ].join('\n') });
+  } catch (e) { console.log(`[cfb-advance] unlisted email failed: ${String(e?.message ?? e).slice(0, 120)}`); }
+  await adminPush(unlistedEventId(season), {});
+}
+
+/** A Run round opened this run (only Rd 1 is asked for): push + email, once (the push id is the round). */
+async function roundOpenAlert(round) {
+  try {
+    const { sql } = await import('../../lib/db.js');
+    const { maybeAlert } = await import('../../lib/pollers/alerts.js');
+    await maybeAlert(sql, { source: 'cfb-advance-round-open', subject: `CFP Rd 1 open - turn on RUN_CFP_LOBBY (${season})`,
+      body: 'The Run · CFP round 1 was opened by cfb-advance. It is open by link only until RUN_CFP_LOBBY=on in Vercel production (then redeploy).' });
+  } catch (e) { console.log(`[cfb-advance] round-open email failed: ${String(e?.message ?? e).slice(0, 120)}`); }
+  await adminPush(roundOpenEventId(season, round), {});
+}
+
+async function adminPush(eventId, params) {
+  try {
+    const { notifyPersonalized } = await import('../../lib/push/notify.js');
+    const { ADMIN_USER_IDS } = await import('../../lib/admin/gate.js');
+    const res = await notifyPersonalized(eventId, ADMIN_USER_IDS.map((userId) => ({ userId, params })));
+    console.log(`[cfb-advance] push ${eventId}: ${JSON.stringify(res)}`);
+  } catch (e) { console.log(`[cfb-advance] push ${eventId} failed: ${String(e?.message ?? e).slice(0, 120)}`); }
+}
 
 async function alert(subject, body, unplaced = null) {
   // BOTH CHANNELS, EACH CONTAINED: the email is the existing operator alert
