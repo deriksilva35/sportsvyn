@@ -7,7 +7,7 @@ import { roundWord } from './BracketHead.js';
 /** The rule lines, from the shape. Exported so a test can hold the page to the shape. */
 export function bracketRules(shape, { lockLabel = null } = {}) {
   const games = shape.slots.length;
-  const rows = shape.rounds.map((r) => ({ round: r, n: shape.slots.filter((s) => s.round === r.key).length }));
+  const rows = shape.rounds.map((r, i) => ({ round: r, n: shape.slots.filter((s) => s.round === i).length }));
   const max = rows.reduce((t, x) => t + x.n * x.round.points, 0);
   return {
     max,

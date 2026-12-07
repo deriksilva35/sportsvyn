@@ -1,0 +1,119 @@
+// app/bracket/cfp/load.js - the pages' reads, and THE ONE PLACE the screens meet the engine's data
+// layer (lib/bracketGame/{contest,board,shape}.js). Everything it returns is plain JSON for the
+// components. The privacy rule is the ENGINE's (board.js / entryView): this file draws no line of
+// its own - it only passes on what bracketBoard and entryView returned, and never reads another
+// reader's picks itself.
+
+import { sql } from '@/lib/db';
+import { bracketContest, myEntry } from '@/lib/bracketGame/contest';
+import { bracketBoard, entryView } from '@/lib/bracketGame/board';
+import { entrants } from '@/lib/bracketGame/shape';
+import { cfbSeasonOf } from '@/lib/football/advance';
+import { dateTimeLabel, dateTimeKickoffLabel } from '@/lib/time/display';
+import { buildBoardOptions } from '@/lib/run/boardRanks';
+
+export const SPORT = 'cfb';
+
+/** The season's contest, or null (no seeds yet, or a failed read - never a thrown page). */
+export async function readContest(now = new Date()) {
+  return bracketContest(SPORT, cfbSeasonOf(now)).catch((e) => { console.error('[bracket] contest', e?.message); return null; });
+}
+
+export const isLocked = (contest, now = new Date()) => contest != null && now >= new Date(contest.locksAt);
+
+/** { [teamId]: { name, abbr, seed } } - the field, for the components. */
+export const teamsOf = (contest) => Object.fromEntries((contest.clubs ?? []).map((c) => [c.teamId, { name: c.name ?? c.abbr, abbr: c.abbr, seed: c.seed }]));
+
+/** "Fri Dec 18 · 5:00 PM PT" in the reader's zone. */
+export const lockLabel = (contest, tz) => (contest ? dateTimeLabel(contest.locksAt, { tz, generic: true }) : null);
+
+/**
+ * { [slotId]: { bowl, when } } from the staged CFP matches. A match finds its slot by its two
+ * clubs' seeds (the engine's entrants(): the slot where one seed enters on each side) - the same
+ * rule results.js uses. A slot with no match yet has no entry; the picker falls back to the round.
+ */
+export async function gamesBySlot(contest, tz) {
+  const rows = await sql`
+    SELECT m.home_team_id, m.away_team_id, m.kickoff_at,
+           COALESCE((m.metadata->>'kickoff_tbd')::boolean, false) AS tbd,
+           m.metadata->'cfbd_playoff'->>'bowlName' AS bowl
+      FROM matches m JOIN leagues l ON l.id = m.league_id AND l.slug = ${SPORT}
+     WHERE m.season_year = ${Number(contest.season)} AND m.season_phase = 'POST' AND m.stage IS NOT NULL`
+    .catch((e) => { console.error('[bracket] games', e?.message); return []; });
+  const seedOf = new Map([...contest.field].map(([seed, team]) => [String(team), seed]));
+  const ent = entrants(contest.shape);
+  const out = {};
+  for (const m of rows) {
+    const h = seedOf.get(String(m.home_team_id)); const a = seedOf.get(String(m.away_team_id));
+    if (h == null || a == null) continue;
+    const slot = contest.shape.slots.find((s) => { const e = ent.get(s.id); return (e.a.has(h) && e.b.has(a)) || (e.a.has(a) && e.b.has(h)); });
+    if (!slot) continue;
+    out[slot.id] = { bowl: m.bowl ?? null, when: m.kickoff_at ? dateTimeKickoffLabel(m.kickoff_at, { tz, generic: true, tbd: m.tbd }) : null };
+  }
+  return out;
+}
+
+/** The pick screen's data. */
+export async function loadPick(g, contest, now = new Date()) {
+  const [entry, games] = await Promise.all([
+    g.uid != null ? myEntry(g.uid, contest).catch((e) => { console.error('[bracket] my entry', e?.message); return null; }) : null,
+    gamesBySlot(contest, g.tz).catch((e) => { console.error('[bracket] games', e?.message); return {}; }),
+  ]);
+  return {
+    shape: contest.shape, fieldPairs: [...contest.field], teams: teamsOf(contest), games,
+    picks: entry?.picks ?? {}, tb: entry?.tiebreak ?? null,
+    locksLabel: lockLabel(contest, g.tz), canEdit: g.access.enter && !isLocked(contest, now),
+  };
+}
+
+const guessOf = (tb) => (tb ? `${tb.champ}-${tb.opp} · ${tb.total ?? tb.champ + tb.opp}` : null);
+
+/** One engine board -> the component's rows. Nothing is added that the engine did not send. */
+export function boardRowsOf(board) {
+  return board.rows.map((r) => ({
+    handle: r.handle, isYou: r.isYou, house: r.isHouse === true || r.house === true, rank: r.rank, points: r.points, maxLeft: r.maxLeft,
+    champ: r.champion ? { name: r.champion.name ?? r.champion.abbr, out: r.champion.eliminated === true } : null,
+    guess: guessOf(r.tiebreak), href: r.href ?? null,
+  }));
+}
+
+/** The board page's data: the board in view, and a standing on every board the control lists. */
+export async function loadBoard(g, contest, leagueParam, now = new Date()) {
+  const board = await bracketBoard(g.uid, contest, { leagueId: leagueParam ?? null, now });
+  if (board.missing) return { missing: true };
+  const locked = board.locked;
+  // THE CONTROL'S STANDINGS: a rank exists only from the lock. Before it, an entered reader reads "ranked at the lock".
+  const standingOf = (b) => {
+    if (g.uid == null || !b.you) return null;
+    if (b.you.rank != null) return { rank: b.you.rank, total: b.field };
+    return b.you.complete ? { label: 'ranked at the lock' } : null;
+  };
+  const standings = { [board.scope ? `league-${board.scope.id}` : 'sportsvyn']: standingOf(board) };
+  const others = board.scope ? [null, ...board.leagues.filter((l) => l.id !== board.scope.id).map((l) => l.id)]
+    : board.leagues.map((l) => l.id);
+  await Promise.all(others.map(async (id) => {
+    const b = await bracketBoard(g.uid, contest, { leagueId: id, now }).catch((e) => { console.error('[bracket] board', e?.message); return null; });
+    if (b && !b.missing) standings[id == null ? 'sportsvyn' : `league-${id}`] = standingOf(b);
+  }));
+  return {
+    rows: boardRowsOf(board), total: board.field, locked, maxPoints: board.maxPoints, picked: board.scope,
+    me: board.you ? { rank: board.you.rank, points: board.you.points, maxLeft: board.you.maxLeft } : null,
+    boards: buildBoardOptions(board.leagues, standings, '/bracket/cfp'),
+  };
+}
+
+/** The tree page's data: 'missing' | 'hidden' | { ...tree props }. */
+export async function loadTree(g, contest, handle, now = new Date()) {
+  const v = await entryView(g.uid, contest, handle, { now }).catch((e) => { console.error('[bracket] entryView', e?.message); return null; });
+  if (!v) return { kind: 'missing' };
+  if (v.hidden) return { kind: 'hidden', handle: v.handle };
+  const house = v.house === true || v.isHouse === true;
+  return {
+    kind: 'ok', isYou: v.isYou, handle: v.handle, house,
+    props: {
+      shape: contest.shape, picks: v.picks, teams: teamsOf(contest), per: v.perSlot, points: v.points, maxLeft: v.maxLeft,
+      champId: v.champion?.teamId ?? null, guess: guessOf(v.tiebreak ? { ...v.tiebreak, total: v.tiebreak.champ + v.tiebreak.opp } : null),
+      whose: v.isYou ? 'YOUR BRACKET' : `${v.handle}${house ? ' · house' : ''}`.toUpperCase(),
+    },
+  };
+}

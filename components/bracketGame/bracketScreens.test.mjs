@@ -42,9 +42,9 @@ const SHAPE = {
   key: 'mini',
   rounds: [{ key: 'first_round', label: 'Semifinal', short: 'SF', points: 10 }, { key: 'final', label: 'Final', short: 'F', points: 20 }],
   slots: [
-    { id: 'S1', round: 'first_round', a: { seed: 1 }, b: { seed: 4 } },
-    { id: 'S2', round: 'first_round', a: { seed: 2 }, b: { seed: 3 } },
-    { id: 'F', round: 'final', a: { from: 'S1' }, b: { from: 'S2' } },
+    { id: 'S1', round: 0, a: { seed: 1 }, b: { seed: 4 } },
+    { id: 'S2', round: 0, a: { seed: 2 }, b: { seed: 3 } },
+    { id: 'F', round: 1, a: { from: 'S1' }, b: { from: 'S2' } },
   ],
 };
 const TEAMS = { 11: { name: 'Georgia', seed: 1 }, 12: { name: 'Utah', seed: 2 }, 13: { name: 'Texas', seed: 3 }, 14: { name: 'Miami', seed: 4 } };

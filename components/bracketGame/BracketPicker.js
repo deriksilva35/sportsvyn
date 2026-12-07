@@ -15,12 +15,12 @@
 //   games { [slotId]: { bowl, when } }  - from the matches when they exist
 //   picks, tb {champ, opp}  - what the reader has saved
 //   locksLabel  - "Fri Dec 18 · 5:00 PM PT", formatted on the server in the reader's zone
-//   canEdit (signed in, not locked), signinHref, contestId
+//   canEdit (signed in, not locked), signinHref
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { fieldOf, slotTeams, applyPick, progressOf, championOf, isComplete, slotsOfRound, parseTb } from './engine.js';
+import { fieldOf, slotTeams, applyPick, progressOf, championOf, isComplete, slotsOfRound, parseTb, roundOfSlot, titleSlotOf } from './engine.js';
 import { roundWord } from './BracketHead.js';
 import { saveBracketCall } from './actions.js';
 
@@ -28,7 +28,7 @@ const roundOf = (shape, key) => shape.rounds.find((r) => r.key === key);
 
 export default function BracketPicker({
   shape, fieldPairs = [], teams = {}, games = {}, picks: savedPicks = {}, tb: savedTb = null,
-  contestId = null, canEdit = false, signinHref = '/signin', save = saveBracketCall,
+  canEdit = false, signinHref = '/signin', save = saveBracketCall,
 }) {
   const router = useRouter();
   const field = useMemo(() => fieldOf(fieldPairs), [fieldPairs]);
@@ -44,7 +44,7 @@ export default function BracketPicker({
 
   const { made, total } = progressOf(shape, picks);
   const champId = championOf(shape, picks);
-  const finalSlot = shape.slots.find((s) => s.round === shape.rounds[shape.rounds.length - 1].key);
+  const finalSlot = titleSlotOf(shape);
   const finalTeams = finalSlot ? slotTeams(shape, field, picks, finalSlot.id) : [null, null];
   const oppId = champId == null ? null : finalTeams.find((t) => t != null && String(t) !== String(champId)) ?? null;
   const nameOf = (id) => (id == null ? null : teams[id]?.name ?? teams[id]?.abbr ?? `#${id}`);
@@ -53,7 +53,7 @@ export default function BracketPicker({
 
   const slotWord = (slotId) => {
     const s = shape.slots.find((x) => x.id === slotId);
-    return s ? (roundOf(shape, s.round)?.label ?? roundWord(roundOf(shape, s.round))) : slotId;
+    return s ? (roundOfSlot(shape, s)?.label ?? slotId) : slotId;
   };
 
   function pick(slotId, teamId) {
@@ -68,12 +68,12 @@ export default function BracketPicker({
 
   async function onSave() {
     if (!canEdit || state.saving) return;
-    if (!tbBlank && !tb) {
-      setState({ saving: false, ok: null, error: 'Title-game score: whole numbers, your champion higher.' });
+    if (!tbBlank && (!tb || tb.champ <= tb.opp || tb.champ > 150 || tb.opp > 150)) {
+      setState({ saving: false, ok: null, error: 'Title-game score: whole numbers up to 150, your champion higher.' });
       return;
     }
     setState({ saving: true, ok: null, error: null });
-    const r = await save(contestId, picks, tbBlank ? null : tb).catch(() => ({ ok: false, line: 'Could not save your bracket.' }));
+    const r = await save(picks, tbBlank ? null : tb).catch(() => ({ ok: false, line: 'Could not save your bracket.' }));
     if (r?.ok) {
       setState({ saving: false, ok: true, error: null });
       setWarn(null);
@@ -104,7 +104,7 @@ export default function BracketPicker({
       </div>
 
       <div className="bk-sec">
-        <h2>{round.label}</h2>
+        <h2>{slots.length > 1 && !/s$/.test(round.label) ? `${round.label}s` : round.label}</h2>
         <small>{round.points} pts each</small>
       </div>
 

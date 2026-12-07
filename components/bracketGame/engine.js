@@ -27,8 +27,14 @@ export const progressOf = (shape, picks) => picksEngine.progress(shape, picks);
 export const championOf = (shape, picks) => picksEngine.champion(shape, picks) ?? null;
 export const isComplete = (shape, picks, tb) => picksEngine.complete(shape, picks, tb) === true;
 
-/** Slots of one round, in the shape's order. */
-export const slotsOfRound = (shape, roundKey) => shape.slots.filter((s) => s.round === roundKey);
+/** A slot's `round` is an INDEX into shape.rounds. Slots of one round (by its key), in the shape's order. */
+export const slotsOfRound = (shape, roundKey) => {
+  const i = shape.rounds.findIndex((r) => r.key === roundKey);
+  return shape.slots.filter((s) => s.round === i);
+};
+export const roundOfSlot = (shape, slot) => shape.rounds[slot.round];
+/** The title game: the last slot (the engine's titleSlot). */
+export const titleSlotOf = (shape) => shape.slots[shape.slots.length - 1];
 
 /** The tiebreak as the engine takes it, or null when either box is blank or not a whole number. */
 export function parseTb(champ, opp) {

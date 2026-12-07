@@ -17,14 +17,13 @@ const STATE = (per, slotId, picked) => (picked == null ? 'empty' : (per?.[slotId
 
 export default function BracketTree({
   shape, picks = {}, teams = {}, per = {}, points = 0, maxLeft = 0, champId = null,
-  editHref = null, whose = 'YOUR BRACKET', note = null,
+  editHref = null, whose = 'YOUR BRACKET', note = null, guess = null,
 }) {
   const nameOf = (id) => (id == null ? null : teams[id]?.name ?? teams[id]?.abbr ?? `#${id}`);
-  const finalRound = shape.rounds[shape.rounds.length - 1];
-  const finalSlot = shape.slots.find((s) => s.round === finalRound.key);
+  const finalSlot = shape.slots[shape.slots.length - 1];
   const champState = champId == null ? 'empty' : STATE(per, finalSlot?.id, champId);
   const champOut = champState === 'wrong' || champState === 'dead';
-  const cols = shape.rounds.map((r) => ({ round: r, slots: shape.slots.filter((s) => s.round === r.key) }));
+  const cols = shape.rounds.map((r, i) => ({ round: r, slots: shape.slots.filter((s) => s.round === i) }));
 
   return (
     <div className="bk-bracket" data-bracket-tree="1">
@@ -38,6 +37,8 @@ export default function BracketTree({
         <div className="bk-tile" data-tile="maxleft"><div className="l">MAX LEFT</div><b>{maxLeft}</b></div>
         <div className={`bk-tile champ${champOut ? ' out' : ''}`} data-tile="champ"><div className="l">CHAMP</div><b>{nameOf(champId)?.toUpperCase() ?? '–'}</b></div>
       </div>
+
+      {guess ? <p className="cf-note" data-guess="1" style={{ margin: '0 0 12px' }}>Title guess {guess}</p> : null}
 
       <div className="bk-tree-hd">
         {cols.map(({ round }) => <span key={round.key}>{roundWord(round)} · {round.points}</span>)}

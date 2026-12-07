@@ -5,7 +5,7 @@
 // WHAT THE ROW SHOWS IS WHAT THE SERVER SENT. A row's `guess` ("31-24 · 55") is present only when
 // the server let this reader see it (their own before the lock, everyone's after), and its `href`
 // only after the lock (or for the reader's own row) - this file adds neither. A row with an href
-// is tappable by the same stretched-link pattern as the Run's board rows (PR #159, .cf-rk-go).
+// is tappable by the same stretched-link pattern as the Run's board rows (the Run board PR, .cf-rk-go).
 // HOUSE rows are marked "· house" and never count for prizes.
 
 import Link from 'next/link';
@@ -21,14 +21,14 @@ const ordinal = (n) => {
  * @param me     the reader's own row (or null) - drives the tiles
  */
 export default function BracketBoard({ rows = [], me = null, boards = [], picked = null, viewerId = null, signinHref = '/signin', total = 0, locked = false, maxPoints = 0, preview = false }) {
-  const mine = (r) => viewerId != null && String(r.userId) === String(viewerId);
+  const mine = (r) => r.isYou === true || (viewerId != null && r.userId != null && String(r.userId) === String(viewerId));
   return (
     <>
       <BoardsControl boards={boards} currentKey={picked ? `league-${picked.id}` : 'sportsvyn'} sport="cfb"
         signedIn={viewerId != null} signinHref={signinHref} />
 
       <div className="bk-bigtiles" data-tiles="1">
-        <div className="t you"><b>{me ? ordinal(me.rank) : '–'}</b><span>You</span></div>
+        <div className="t you"><b>{me?.rank != null ? ordinal(me.rank) : '–'}</b><span>You</span></div>
         <div className="t"><b>{me ? me.points : '–'}</b><span>Points</span></div>
         <div className="t"><b>{me ? me.maxLeft : maxPoints || '–'}</b><span>Best possible</span></div>
       </div>
@@ -40,9 +40,9 @@ export default function BracketBoard({ rows = [], me = null, boards = [], picked
       <div className="cf-card" data-board-rows={rows.length}>
         <div className="bk-rk hd"><span>#</span><span>PLAYER</span><span>CHAMP</span><span className="pt">PTS</span><span className="mx">MAX</span></div>
         {rows.length ? rows.map((r) => (
-          <div key={r.userId} className={`bk-rk${mine(r) ? ' you' : ''}`} data-rank={r.rank} data-house={r.house ? '1' : '0'}>
+          <div key={r.userId ?? r.handle} className={`bk-rk${mine(r) ? ' you' : ''}`} data-rank={r.rank} data-house={r.house ? '1' : '0'}>
             {r.href ? <Link className="bk-go" data-bracket-link href={r.href} aria-label={`${mine(r) ? 'Your' : `${r.handle}'s`} bracket`} /> : null}
-            <span className="n">{r.rank}</span>
+            <span className="n">{r.rank ?? '–'}</span>
             <span className="who">
               <em>{mine(r) ? 'You' : r.handle}{r.house ? <small> · house</small> : null}</em>
               {r.guess ? <small data-guess="1">Title guess {r.guess}</small> : null}
