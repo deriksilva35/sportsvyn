@@ -1,44 +1,39 @@
 {
   "changes": [
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-mk { display }",
-      "after": "inline-flex"
+      "file": "app/bracket/cfp/bracket.css",
+      "key": ".bk-vt { margin }",
+      "after": "12px 0 4px"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-mk { flex }",
-      "after": "0 0 auto"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-mk { line-height }",
-      "after": "0"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-mkrow > .cf-who { flex }",
-      "after": "1 1 auto"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-mkrow { align-items }",
+      "file": "app/bracket/cfp/bracket.css",
+      "key": ".bk-vt .bk-chip { align-items }",
       "after": "center"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-mkrow { display }",
-      "after": "flex"
+      "file": "app/bracket/cfp/bracket.css",
+      "key": ".bk-vt .bk-chip { display }",
+      "after": "inline-flex"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-mkrow { gap }",
-      "after": "10px"
+      "file": "app/bracket/cfp/bracket.css",
+      "key": ".bk-vt .bk-chip { justify-content }",
+      "after": "center"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-mkrow { min-width }",
-      "after": "0"
+      "file": "app/bracket/cfp/bracket.css",
+      "key": ".bk-vt .bk-chip { text-decoration }",
+      "after": "none"
+    },
+    {
+      "file": "app/bracket/cfp/bracket.css",
+      "key": ".bk-vt .bk-chip[aria-current='page'] { background }",
+      "after": "#d4ff00"
+    },
+    {
+      "file": "app/bracket/cfp/bracket.css",
+      "key": ".bk-vt .bk-chip[aria-current='page'] { font-weight }",
+      "after": "700"
     }
   ]
 }

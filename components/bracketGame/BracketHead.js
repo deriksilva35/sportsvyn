@@ -18,12 +18,14 @@ export const ROUND_WORDS = Object.freeze({
 });
 export const roundWord = (r) => ROUND_WORDS[r?.key] ?? r?.short ?? r?.label ?? '';
 
-export default function BracketHead({ tab = 'bracket', title, sub = null, preview = false, children = null }) {
+// ADMIN ONLY: BRACKET_CFP is off and the admin is reading. The contest is the real one and every
+// bracket in it counts; the badge says only that nobody else can open the page yet.
+export default function BracketHead({ tab = 'bracket', title, sub = null, adminOnly = false, children = null }) {
   return (
     <header className="cf-hd" data-bracket-head="1">
       <div className="cf-hd-top">
         <span className="cf-eb">{EYEBROW}</span>
-        {preview ? <span className="cf-pv" data-preview="1">PREVIEW</span> : null}
+        {adminOnly ? <span className="cf-pv" data-admin-only="1" title="Not listed yet: only the admin can open this page">ADMIN ONLY</span> : null}
       </div>
       <h1 className="cf-title">{title}</h1>
       {sub ? <p className="cf-sub">{sub}</p> : null}

@@ -21,7 +21,7 @@ const ordinal = (n) => {
  * @param rows   [{ userId, handle, house, rank, points, maxLeft, champ: { name, out } | null, guess, href }]
  * @param me     the reader's own row (or null) - drives the tiles
  */
-export default function BracketBoard({ rows = [], me = null, boards = [], picked = null, viewerId = null, signinHref = '/signin', total = 0, locked = false, maxPoints = 0, preview = false }) {
+export default function BracketBoard({ rows = [], me = null, boards = [], picked = null, viewerId = null, signinHref = '/signin', total = 0, locked = false, maxPoints = 0 }) {
   const mine = (r) => r.isYou === true || (viewerId != null && r.userId != null && String(r.userId) === String(viewerId));
   return (
     <>
@@ -36,7 +36,7 @@ export default function BracketBoard({ rows = [], me = null, boards = [], picked
 
       <div className="cf-sec">
         <h2>{picked ? picked.name : 'Sportsvyn'}</h2>
-        <small>{total} playing{preview ? ' · preview, not counted' : ''}</small>
+        <small>{total} playing</small>
       </div>
       <div className="cf-card" data-board-rows={rows.length}>
         <div className="bk-rk hd"><span>#</span><span>PLAYER</span><span>CHAMP</span><span className="pt">PTS</span><span className="mx">MAX</span></div>
@@ -61,7 +61,7 @@ export default function BracketBoard({ rows = [], me = null, boards = [], picked
       </p>
       <p className="cf-note">
         Every bracket is on the Sportsvyn board; leagues and crews filter it. House entries play only on the Sportsvyn board,
-        are marked, and never count for prizes.{preview ? ' Preview brackets never count.' : ''}
+        are marked, and never count for prizes.
       </p>
     </>
   );

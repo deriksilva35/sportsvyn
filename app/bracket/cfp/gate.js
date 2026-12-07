@@ -20,7 +20,8 @@ export async function bracketGate(path = '/bracket/cfp') {
     access,
     uid: uid == null ? null : Number(uid),
     tz,
-    preview: access.mode === 'admin',
+    // BRACKET_CFP off and the admin reading: the REAL contest, open to nobody else yet - not a preview.
+    adminOnly: access.mode === 'admin',
     signinHref: shellSigninHref(path, shell?.isShell ?? false),
   };
 }
