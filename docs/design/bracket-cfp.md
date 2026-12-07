@@ -107,9 +107,9 @@ Interpretations of this doc (nothing renamed):
 - `bracketBoard(uid, contest, { leagueId })` -> `{ missing:true }` (404) or `{ locked, titleFinal, rows, you, perfectScore, field, scope, leagues, actual }`.
   row: `{ rank (null before lock), handle, isHouse, isYou, champion:{teamId,abbr,name,colors,eliminated}|null, points, maxLeft,
   complete, tiebreak:{champ,opp,total}|null, href|null, house, persona, personaName, method }`. Before the lock `champion`,
-  `tiebreak` and `href` are null on every row but yours. Only COMPLETE brackets are rows; `you` is your own entry either way
+  `tiebreak` and `href` are null on every row but yours. Every bracket with at least one pick is a row (unpicked games score 0; a missing tiebreak loses every tie); `you` is your own entry either way
   (`made/total/complete/points/maxLeft/rank/champion/tiebreak/onBoard`).
 - `entryView(viewerUid, contest, handle|'me')` -> `null` | `{ hidden:true, handle }` | `{ handle, isYou, isHouse, picks, tiebreak, complete, made, total, points, maxLeft, perSlot, champion, results, shape, ...houseMark }`.
 - Flags: lib/bracketGame/flag.js `bracketCfpOn(env)`, `bracketCfpLobbyOn(env)`, `bracketAccess({ env, userId })`.
-- Settle writes `contest_entries.ranks = { rank, of }` (null for an incomplete bracket); `score`/`max_score` for every entry.
+- Settle writes `contest_entries.ranks = { rank, of }` (null only for a bracket with no picks); `score`/`max_score` for every entry.
 - 'bracket' joins LEAGUE_GAME_TYPES (GAME_PERIOD 'round'); (run, cfb) leagues alias to (bracket, cfb) in scope.js (GAME_ALIASES).
