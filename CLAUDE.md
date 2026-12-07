@@ -454,6 +454,15 @@ running ...` (its ticket quotes it), THIS session writes the quoted `  - blocked
 line under that job in docs/crew/data-queue.md, in a small PR, merge commit. The script skips a blocked job
 without running it until the line is removed; remove it (small PR) once the job's script is fixed.
 
+## Crew installs go ONLY through CrewOS install cards (CrewOS ops, 7 Dec, standing)
+
+A merged change under `crew/bin/`, `crew/lib/` or `crew/agents/*/SOUL.md` is installed by CrewOS, never
+by hand: the CrewOS filer files an "Install N files for sportsvyn" card from the merge commit on main,
+Derik approves it, and replay installs. So a crew PR ends at its merge sha (merge commit, as always):
+NO hand install box, NO `cp`/`install` commands, NO file sha256s in a report. Scripts CrewOS owns
+(fixer-shell, git-ssh, sportsvyn-stats, the shared project-bin names) are never installed from this
+repo, whatever is in crew/.
+
 ## Processes on the shared droplet
 
 Never kill processes by name or pattern (pkill -f, killall). Stop only processes this session started, by their PID. All projects share this droplet.
