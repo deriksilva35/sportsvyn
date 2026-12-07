@@ -5,7 +5,7 @@
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFileSync, unlinkSync } from 'node:fs';
+import { writeFileSync, unlinkSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { registerHooks } from 'node:module';
 import { JSDOM } from 'jsdom';
@@ -35,6 +35,7 @@ before(async () => {
   M.Board = (await import('./BracketBoard.js')).default;
   const how = await import('./BracketHow.js');
   M.How = how.default; M.rules = how.bracketRules;
+  M.vt = await import('./BracketViewToggle.js');
 });
 after(() => { for (const n of ['link', 'nav', 'leagueAction']) { try { unlinkSync(F(n)); } catch { /* gone */ } } });
 
@@ -54,8 +55,11 @@ test('head: the pill, the title and three tabs; PREVIEW only when asked', () => 
   assert.match(h, /THE BRACKET · CFP/);
   assert.deepEqual([...h.matchAll(/class="cf-tab[^"]*"[^>]*href="([^"]+)"/g)].map((m) => m[1]), ['/bracket/cfp', '/bracket/cfp/board', '/bracket/cfp/how']);
   assert.match(h, /class="cf-tab on"[^>]*>Board</);
-  assert.doesNotMatch(h, /PREVIEW/);
-  assert.match(html(M.Head, { title: 'X', preview: true }), /data-preview="1">PREVIEW</);
+  assert.doesNotMatch(h, /PREVIEW|ADMIN ONLY/);
+  // flag off + the admin: the REAL contest, labelled as not listed yet - never "preview" (contest 288, 7 Dec)
+  const a = html(M.Head, { title: 'X', adminOnly: true });
+  assert.match(a, /data-admin-only="1"[^>]*>ADMIN ONLY</);
+  assert.doesNotMatch(a, /preview/i);
 });
 
 test('tree: green right, red struck wrong, red dead, grey open - by the engine verdict, never recomputed', () => {
@@ -210,4 +214,42 @@ test('HELMETS: the scoreboard TeamMark wherever a team appears - tree boxes 18px
   // a club with no helmet takes TeamMark's own fallback (its colours)
   const fb = html(M.Tree, { shape, teams: { ...teams, 301: { ...teams[301], abbr: 'ZZZ' } }, picks, per: {}, champId: 301 });
   assert.match(fb, /data-mark="ZZZ"><svg[^>]*data-teammark="circle"/);
+});
+
+// ---- 7 Dec 2026 (Derik, live as admin) -------------------------------------------------------------
+
+test('THE REAL CONTEST NEVER SAYS PREVIEW: the board has no "not counted" lines, before or after the lock', () => {
+  for (const locked of [false, true]) {
+    const h = html(M.Board, { rows: [], boards: [], viewerId: 7, total: 4, locked, preview: true, adminOnly: true });
+    assert.doesNotMatch(h, /preview|not counted|never count\./i, `locked=${locked}`);
+    assert.match(h, /<small>4 playing<\/small>/);
+  }
+});
+
+test('PICKS | BRACKET: Picks while fewer than 11 are saved, Bracket once all 11 are; an explicit ?view wins', () => {
+  const { viewFor } = M.vt;
+  assert.equal(viewFor(0, 11), 'picks');
+  assert.equal(viewFor(10, 11), 'picks', '10 of 11: still picking');
+  assert.equal(viewFor(11, 11), 'bracket', 'complete: the bracket');
+  assert.equal(viewFor(11, 11, 'picks'), 'picks', 'Edit picks from a complete bracket');
+  assert.equal(viewFor(3, 11, 'bracket'), 'bracket', 'a partial bracket can be viewed');
+  assert.equal(viewFor(3, 11, ['bracket', 'x']), 'bracket', 'a repeated param reads its first');
+  assert.equal(viewFor(11, 11, 'nonsense'), 'bracket', 'an unknown view falls back to the default');
+});
+
+test('PICKS | BRACKET: two links, the current one marked; the pick page wires it and Edit picks returns to Picks', () => {
+  const h = html(M.vt.default, { view: 'bracket' });
+  assert.deepEqual([...h.matchAll(/href="([^"]+)"/g)].map((m) => m[1].replace(/&amp;/g, '&')), ['/bracket/cfp?view=picks', '/bracket/cfp?view=bracket']);
+  assert.match(h, /aria-current="page" data-view="bracket" href="[^"]+">Bracket</);
+  assert.doesNotMatch(h, /aria-current="page" data-view="picks"/);
+  assert.match(html(M.vt.default, { view: 'picks' }), /aria-current="page" data-view="picks" href="[^"]+">Picks</);
+  const page = readFileSync(new URL('../../app/bracket/cfp/page.js', import.meta.url), 'utf8');
+  assert.match(page, /viewFor\(made, total,/);
+  assert.match(page, /loadTree\(g, contest, 'me', now\)/, 'the Bracket view is the reader\'s own tree, through the engine');
+  assert.match(page, /editHref=\{data\.canEdit \? PICKS_HREF : null\}/, 'Edit picks goes back to Picks, and only while it can');
+  assert.match(page, /made > 0/, 'no toggle before a pick is saved');
+  const me = readFileSync(new URL('../../app/bracket/cfp/[handle]/page.js', import.meta.url), 'utf8');
+  assert.match(me, /'\/bracket\/cfp\?view=picks'/, '/me Edit picks lands on Picks, not back on the tree');
+  const css = readFileSync(new URL('../../app/bracket/cfp/bracket.css', import.meta.url), 'utf8');
+  assert.match(css, /\.bk-vt \.bk-chip\[aria-current='page'\] \{ background: var\(--arcade-volt\)/, 'the current view wears the chosen chip');
 });
