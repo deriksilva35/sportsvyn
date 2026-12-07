@@ -31,10 +31,10 @@ export default async function BracketBoardPage({ searchParams }) {
     <div className="cfp">
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
-        <BracketHead tab="board" title="BOARD" preview={g.preview} />
+        <BracketHead tab="board" title="BOARD" adminOnly={g.adminOnly} />
         {b ? (
           <BracketBoard rows={b.rows} me={b.me} boards={b.boards} picked={b.picked} viewerId={g.uid}
-            signinHref={g.signinHref} total={b.total} locked={b.locked} maxPoints={b.maxPoints} preview={g.preview} />
+            signinHref={g.signinHref} total={b.total} locked={b.locked} maxPoints={b.maxPoints} />
         ) : (
           <p className="cf-note" data-no-contest="1">The board opens with the bracket, as soon as the 12 playoff teams are set.</p>
         )}

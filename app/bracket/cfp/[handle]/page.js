@@ -40,13 +40,13 @@ export default async function BracketTreePage({ params }) {
     <div className="cfp">
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
-        <BracketHead tab="bracket" title={title} preview={g.preview}
+        <BracketHead tab="bracket" title={title} adminOnly={g.adminOnly}
           sub={t.kind === 'ok' ? (t.isYou ? null : `${t.handle}${t.house ? ' · house' : ''}`) : null} />
         {t.kind === 'hidden' ? <BracketHidden name={t.handle} /> : null}
         {t.kind === 'missing' ? (
           <p className="cf-note" data-no-bracket="1">You did not fill out a bracket before the lock. <Link href="/bracket/cfp/board">See the board</Link>.</p>
         ) : null}
-        {t.kind === 'ok' ? <BracketTree {...t.props} editHref={t.isYou && !locked ? '/bracket/cfp' : null} /> : null}
+        {t.kind === 'ok' ? <BracketTree {...t.props} editHref={t.isYou && !locked ? '/bracket/cfp?view=picks' : null} /> : null}
       </div>
       <SiteFooter />
     </div>

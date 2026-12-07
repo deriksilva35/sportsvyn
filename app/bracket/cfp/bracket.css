@@ -14,6 +14,10 @@
   font: 500 12.5px var(--font-rubik), sans-serif; color: var(--arcade-primary); background: var(--arcade-page);
   border: 2px solid var(--arcade-primary); border-radius: 99px; }
 .bk-chip[aria-pressed='true'] { background: var(--arcade-volt); font-weight: 700; }
+/* Your bracket's Picks | Bracket toggle: the chips as links */
+.bk-vt { margin: 12px 0 4px; }
+.bk-vt .bk-chip { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.bk-vt .bk-chip[aria-current='page'] { background: var(--arcade-volt); font-weight: 700; }
 
 /* ---- game cards ---- */
 .bk-sec { margin: 14px 0 6px; display: flex; align-items: baseline; }
