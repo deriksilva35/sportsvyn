@@ -28,7 +28,7 @@ const roundOf = (shape, key) => shape.rounds.find((r) => r.key === key);
 
 export default function BracketPicker({
   shape, fieldPairs = [], teams = {}, games = {}, picks: savedPicks = {}, tb: savedTb = null,
-  canEdit = false, signinHref = '/signin', save = saveBracketCall,
+  canEdit = false, nudgeWhen = null, signinHref = '/signin', save = saveBracketCall,
 }) {
   const router = useRouter();
   const field = useMemo(() => fieldOf(fieldPairs), [fieldPairs]);
@@ -93,6 +93,9 @@ export default function BracketPicker({
         </div>
         <b>{made} of {total}</b>
       </div>
+
+      {canEdit && nudgeWhen && made < total
+        ? <p className="bk-hint" data-nudge="1" style={{ margin: '6px 0 0' }}>{made} of {total} - finish before {nudgeWhen}</p> : null}
 
       <div className="bk-chips" role="group" aria-label="Rounds" style={{ marginTop: 12 }}>
         {shape.rounds.map((r) => (

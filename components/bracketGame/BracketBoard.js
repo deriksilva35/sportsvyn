@@ -51,7 +51,7 @@ export default function BracketBoard({ rows = [], me = null, boards = [], picked
             <span className="pt">{r.points}</span>
             <span className="mx">{r.maxLeft}</span>
           </div>
-        )) : <p className="cf-none">Nobody has a full bracket yet.</p>}
+        )) : <p className="cf-none">Nobody has a bracket yet.</p>}
       </div>
       <p className="cf-note">
         {locked ? 'Tap a name to see their bracket. ' : 'Brackets are hidden until the lock; then tap a name to see theirs. '}

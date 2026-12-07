@@ -36,7 +36,7 @@ export default async function BracketPickPage() {
           sub={data ? `Pick all ${total} games. Locks ${data.locksLabel}` : 'Opens when the playoff field is set.'} />
         {data ? (
           <BracketPicker shape={data.shape} fieldPairs={data.fieldPairs} teams={data.teams} games={data.games}
-            picks={data.picks} tb={data.tb} canEdit={data.canEdit} signinHref={g.signinHref} />
+            picks={data.picks} tb={data.tb} nudgeWhen={data.nudgeWhen} canEdit={data.canEdit} signinHref={g.signinHref} />
         ) : (
           <p className="cf-note" data-no-contest="1">The bracket opens as soon as the 12 playoff teams and their seeds are set. Check back then.</p>
         )}

@@ -119,7 +119,7 @@ test('board: a row is a link only when the server sent an href; the tiebreak lin
   assert.deepEqual([...b.matchAll(/data-guess="1">Title guess ([^<]+)</g)].map((m) => m[1]), ['31-24 · 55']);
   assert.doesNotMatch(b, /34-27/);
   assert.match(b, /hidden until the lock/);
-  assert.match(html(M.Board, { rows: [], boards: BOARDS }), /Nobody has a full bracket yet/);
+  assert.match(html(M.Board, { rows: [], boards: BOARDS }), /Nobody has a bracket yet/);
 });
 
 test('how: every number is generated from the shape, and the house never wins prizes', () => {

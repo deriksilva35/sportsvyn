@@ -9,7 +9,7 @@ import { bracketContest, myEntry } from '@/lib/bracketGame/contest';
 import { bracketBoard, entryView } from '@/lib/bracketGame/board';
 import { entrants } from '@/lib/bracketGame/shape';
 import { cfbSeasonOf } from '@/lib/football/advance';
-import { dateTimeLabel, dateTimeKickoffLabel } from '@/lib/time/display';
+import { dateTimeLabel, dateTimeKickoffLabel, timeLabel } from '@/lib/time/display';
 import { buildBoardOptions } from '@/lib/run/boardRanks';
 
 export const SPORT = 'cfb';
@@ -26,6 +26,9 @@ export const teamsOf = (contest) => Object.fromEntries((contest.clubs ?? []).map
 
 /** "Fri Dec 18 · 5:00 PM PT" in the reader's zone. */
 export const lockLabel = (contest, tz) => (contest ? dateTimeLabel(contest.locksAt, { tz, generic: true }) : null);
+
+/** "Fri 5 PM" - the lock's day and hour in the reader's zone, for the nudge (":00" dropped). */
+export const lockShort = (contest, tz) => (contest ? timeLabel(contest.locksAt, { tz, weekday: true, zone: false }).replace(':00 ', ' ') : null);
 
 /**
  * { [slotId]: { bowl, when } } from the staged CFP matches. A match finds its slot by its two
@@ -62,7 +65,7 @@ export async function loadPick(g, contest, now = new Date()) {
   return {
     shape: contest.shape, fieldPairs: [...contest.field], teams: teamsOf(contest), games,
     picks: entry?.picks ?? {}, tb: entry?.tiebreak ?? null,
-    locksLabel: lockLabel(contest, g.tz), canEdit: g.access.enter && !isLocked(contest, now),
+    locksLabel: lockLabel(contest, g.tz), nudgeWhen: lockShort(contest, g.tz), canEdit: g.access.enter && !isLocked(contest, now),
   };
 }
 
@@ -86,7 +89,7 @@ export async function loadBoard(g, contest, leagueParam, now = new Date()) {
   const standingOf = (b) => {
     if (g.uid == null || !b.you) return null;
     if (b.you.rank != null) return { rank: b.you.rank, total: b.field };
-    return b.you.complete ? { label: 'ranked at the lock' } : null;
+    return b.you.complete ? { label: 'ranks at lock' } : null;
   };
   const standings = { [board.scope ? `league-${board.scope.id}` : 'sportsvyn']: standingOf(board) };
   const others = board.scope ? [null, ...board.leagues.filter((l) => l.id !== board.scope.id).map((l) => l.id)]
