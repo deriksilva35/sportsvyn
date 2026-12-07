@@ -37,6 +37,7 @@ import PlayCloses from '@/components/games/PlayCloses';
 import ZoneLabel from '@/components/scores/ZoneLabel';
 import { PlayOpenProvider, PlayChip, PlayCard, PlayMore } from '@/components/games/PlayCollapse';
 import DailyBanner from '@/components/games/DailyBanner';
+import FeaturedRow from '@/components/games/FeaturedRow';
 
 /** The games with an always-on board page (lib/boards/live.js, lib/boards/mlb.js). */
 const FULL_BOARD = { weekly: '/weekly/board', draft: '/draft/board', october: '/october/board', run: '/run/board' };
@@ -225,6 +226,9 @@ function PlayPane({ v, signedIn, signinHref }) {
           </span>
         )}
       </div>
+
+      {/* FEATURED (7 Dec 2026): under PLAY, above The Daily. Empty while every lobby flag is off. */}
+      <FeaturedRow items={v.featured ?? []} />
 
       <DailyBanner b={v.daily ?? null} signedIn={signedIn} signinHref={signinHref} now={now} tz={tz} />
 

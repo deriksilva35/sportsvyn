@@ -1,43 +1,148 @@
 {
   "changes": [
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-mk { display }",
-      "after": "inline-flex"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-mk { flex }",
-      "after": "0 0 auto"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-mk { line-height }",
-      "after": "0"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-mkrow > .cf-who { flex }",
-      "after": "1 1 auto"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-mkrow { align-items }",
-      "after": "center"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-mkrow { display }",
+      "file": "components/games/play.css",
+      "key": ".pl-feat { display }",
       "after": "flex"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-mkrow { gap }",
+      "file": "components/games/play.css",
+      "key": ".pl-feat { flex-wrap }",
+      "after": "wrap"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat { gap }",
+      "after": "8px"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat { margin }",
+      "after": "12px 16px 0"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-a { flex }",
+      "after": "0 0 auto"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-a { font }",
+      "after": "700 18px ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-c { align-items }",
+      "after": "center"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-c { background }",
+      "after": "#d6006f"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-c { border-radius }",
+      "after": "14px"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-c { color }",
+      "after": "#ffffff"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-c { display }",
+      "after": "flex"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-c { flex }",
+      "after": "1 1 260px"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-c { gap }",
       "after": "10px"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-mkrow { min-width }",
+      "file": "components/games/play.css",
+      "key": ".pl-feat-c { min-height }",
+      "after": "44px"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-c { min-width }",
+      "after": "0"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-c { padding }",
+      "after": "8px 14px"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-c { text-decoration }",
+      "after": "none"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-c:focus-visible { outline }",
+      "after": "3px solid #d4ff00"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-c:focus-visible { outline-offset }",
+      "after": "2px"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-n { font }",
+      "after": "400 12px ?--font-jetbrains-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-n { letter-spacing }",
+      "after": ".04em"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-n { text-transform }",
+      "after": "uppercase"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-s { font }",
+      "after": "500 13px ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-s { overflow-wrap }",
+      "after": "anywhere"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-t { display }",
+      "after": "flex"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-t { flex }",
+      "after": "1 1 auto"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-t { flex-direction }",
+      "after": "column"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-t { gap }",
+      "after": "2px"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-feat-t { min-width }",
       "after": "0"
     }
   ]
