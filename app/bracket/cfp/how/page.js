@@ -24,7 +24,7 @@ export default async function BracketHowPage() {
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
         <BracketHead tab="how" title="HOW IT WORKS" adminOnly={g.adminOnly} sub="Pick every game of the playoff, once, before it starts." />
-        <BracketHow shape={contest?.shape ?? cfpShape()} lockLabel={lockLabel(contest, g.tz)} />
+        <BracketHow shape={contest?.shape ?? cfpShape()} lockLabel={lockLabel(contest)} />
       </div>
       <SiteFooter />
     </div>
