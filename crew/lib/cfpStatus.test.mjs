@@ -8,6 +8,7 @@ import path from 'node:path';
 import {
   loadAllowlist, readAllowlist, refusal, guardedFetch, makeRun, collect, robotsRules, robotsAllows,
   excerptsFrom, matchers, htmlToText, isEspn, urlsFor, makeLogger, DEFAULT_CAPS,
+  makeRobotsCache, summaryOf, ROBOTS_TTL_MS, ROBOTS_UNKNOWN_TTL_MS,
 } from './cfpStatus.mjs';
 
 const html = (body) => ({ status: 200, body, type: 'text/html; charset=utf-8' });
@@ -288,4 +289,113 @@ test('pprPoints is the round\'s scoring (lib/run/football.js footballLineScore) 
     {},
   ];
   for (const l of lines) assert.equal(pprPoints(l), footballLineScore(null, l), JSON.stringify(l));
+});
+
+// ---------------------------------------------------------------------------------------------------
+// ROBOTS CACHE (ops review, option a, 7 Dec 2026): ~/crew/cache/robots/<host>, 24 h; an error is 'unknown' for 1 h,
+// never an allow; a cache hit is no request and does not count toward run_fetches.
+// ---------------------------------------------------------------------------------------------------
+const H = 'www.secsports.com';
+const ROBOTS = `https://${H}/robots.txt`;
+const T0 = Date.parse('2026-12-07T17:00:00Z');
+const withCache = async (fn) => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'cfp-robots-'));
+  try { return await fn(dir); } finally { rmSync(dir, { recursive: true, force: true }); }
+};
+const cacheAt = (dir, t) => makeRobotsCache({ CREW_ROBOTS_CACHE_DIR: dir }, { now: () => t });
+const MISSED0 = { candidates: 0, checked: [] };
+
+test('robots cache: the default home is ~/crew/cache/robots/<host>, under CREW_HOME', () => {
+  assert.equal(makeRobotsCache({ CREW_HOME: '/srv/crew' }).dir, '/srv/crew/cache/robots');
+});
+
+test('robots cache HIT is not counted: no robots request, run_fetches spent on pages only', async () => {
+  await withCache(async (dir) => {
+    cacheAt(dir, T0 - 3600_000).set(H, 'ok', 'User-agent: *\nDisallow: /private/');
+    const urls = Array.from({ length: 4 }, (_, i) => ({ team: null, url: `https://${H}/p${i}` }));
+    const allow = ALLOW(urls, { run_fetches: 4 });
+    const s = stub(Object.fromEntries(urls.map((u) => [u.url, html('<p>x</p>')])));
+    const log = [];
+    const res = await collect({ clubs: CLUBS, allow, fetchImpl: s.impl, log: (e) => log.push(e), robotsCache: cacheAt(dir, T0) });
+    assert.equal(s.calls.filter((c) => c.url === ROBOTS).length, 0, 'robots.txt came from the cache');
+    assert.equal(res.run.fetches, 4, 'all four requests were pages');
+    assert.equal(res.run.fetched, 4, 'four pages read under a cap of 4 (it was 3 + robots before)');
+    assert.equal(res.run.capped, 0);
+    assert.ok(log.some((e) => e.event === 'robots' && e.cache === 'hit' && e.state === 'ok'));
+    const sum = summaryOf({ teams: 2, res, excerpts: 0, missed: MISSED0 });
+    assert.deepEqual([sum.hosts_checked, sum.pages_fetched], ['1/1', 4]);
+    assert.deepEqual(Object.keys(sum).slice(-2), ['hosts_checked', 'pages_fetched'], 'the new fields print last');
+    // a cached Disallow is honoured exactly like a fetched one
+    assert.equal((await guardedFetch(runFor(ALLOW([{ team: null, url: `https://${H}/private/x` }]), s, { robotsCache: cacheAt(dir, T0) }), `https://${H}/private/x`)).reason, 'robots_disallow');
+  });
+});
+
+test('robots cache: a cold run fetches, counts and stores {fetched_at, state, body}; a 404 is stored as none', async () => {
+  await withCache(async (dir) => {
+    const allow = ALLOW([{ team: null, url: A }, { team: null, url: 'https://www.bigten.org/news' }]);
+    const s = stub({ [ROBOTS]: { status: 200, type: 'text/plain', body: 'User-agent: *\nAllow: /' }, [A]: html('<p>a</p>'), 'https://www.bigten.org/news': html('<p>b</p>') });
+    const res = await collect({ clubs: CLUBS, allow, fetchImpl: s.impl, robotsCache: cacheAt(dir, T0) });
+    assert.equal(res.run.fetches, 4, 'two robots + two pages, all counted');
+    assert.equal(res.run.pageFetches, 2);
+    const e = JSON.parse(readFileSync(path.join(dir, H), 'utf8'));
+    assert.deepEqual([e.host, e.fetched_at, e.state, e.body], [H, '2026-12-07T17:00:00.000Z', 'ok', 'User-agent: *\nAllow: /']);
+    assert.equal(JSON.parse(readFileSync(path.join(dir, 'www.bigten.org'), 'utf8')).state, 'none');
+    assert.equal(summaryOf({ teams: 2, res, excerpts: 0, missed: MISSED0 }).hosts_checked, '2/2');
+  });
+});
+
+test('robots cache STALE is refetched: ok/none after 24 h, unknown after 1 h; fresh ones are not', async () => {
+  await withCache(async (dir) => {
+    const run = async (t) => {
+      const s = stub({ [ROBOTS]: { status: 200, type: 'text/plain', body: 'User-agent: *\nAllow: /' }, [A]: html('<p>a</p>') });
+      await guardedFetch(runFor(ALLOW([{ team: null, url: A }]), s, { robotsCache: cacheAt(dir, t) }), A);
+      return s.calls.filter((c) => c.url === ROBOTS).length;
+    };
+    cacheAt(dir, T0).set(H, 'ok', 'User-agent: *\nAllow: /');
+    assert.equal(await run(T0 + ROBOTS_TTL_MS - 1000), 0, 'just under 24 h: the cache');
+    assert.equal(await run(T0 + ROBOTS_TTL_MS), 1, 'at 24 h: refetched');
+    assert.equal(JSON.parse(readFileSync(path.join(dir, H), 'utf8')).fetched_at, new Date(T0 + ROBOTS_TTL_MS).toISOString(), 'and the entry renewed');
+    cacheAt(dir, T0).set(H, 'unknown');
+    assert.equal(await run(T0 + ROBOTS_UNKNOWN_TTL_MS - 1000), 0, 'unknown under 1 h: not retried');
+    assert.equal(await run(T0 + ROBOTS_UNKNOWN_TTL_MS), 1, 'unknown at 1 h: retried');
+    cacheAt(dir, T0).set(H, 'ok', 'x');
+    assert.equal(await run(T0 - 60_000), 1, 'an entry from the future is not trusted');
+  });
+});
+
+test('robots cache: an ERROR is cached as unknown and NEVER as an allow - the host stays disallowed for the hour', async () => {
+  await withCache(async (dir) => {
+    for (const [why, route] of [['503', { status: 503, type: 'text/plain', body: 'x' }],
+      ['403', { status: 403, type: 'text/plain', body: 'x' }],
+      ['unreachable', () => { throw new TypeError('fetch failed'); }]]) {
+      rmSync(path.join(dir, H), { force: true });
+      const s1 = stub({ [ROBOTS]: route, [A]: html('<p>a</p>') });
+      const r1 = await guardedFetch(runFor(ALLOW([{ team: null, url: A }]), s1, { robotsCache: cacheAt(dir, T0) }), A);
+      assert.equal(r1.reason, 'robots_unavailable', why);
+      const e = JSON.parse(readFileSync(path.join(dir, H), 'utf8'));
+      assert.deepEqual([e.state, e.body], ['unknown', ''], `${why}: cached unknown, no body`);
+      // the next run inside the hour: no robots request, no page request, still refused
+      const s2 = stub({ [ROBOTS]: { status: 200, type: 'text/plain', body: 'User-agent: *\nAllow: /' }, [A]: html('<p>a</p>') });
+      const r2 = await guardedFetch(runFor(ALLOW([{ team: null, url: A }]), s2, { robotsCache: cacheAt(dir, T0 + 30 * 60_000) }), A);
+      assert.equal(r2.reason, 'robots_unavailable', `${why}: still disallowed from the cache`);
+      assert.equal(s2.calls.length, 0, `${why}: nothing requested`);
+    }
+    // a hand-edited or corrupt entry is a miss (refetched), never an allow
+    writeFileSync(path.join(dir, H), '{"fetched_at":"2026-12-07T17:00:00Z","state":"allow"}');
+    assert.equal(cacheAt(dir, T0).get(H), null, 'an unknown state is not read');
+    writeFileSync(path.join(dir, H), 'not json');
+    assert.equal(cacheAt(dir, T0).get(H), null);
+  });
+});
+
+test('robots cache: a capped run caches nothing; a host is a file name, never a path', async () => {
+  await withCache(async (dir) => {
+    const s = stub({ [A]: html('<p>a</p>') });
+    const run = runFor(ALLOW([{ team: null, url: A }], { run_fetches: 1 }), s, { robotsCache: cacheAt(dir, T0) });
+    run.fetches = 1; // the budget is already spent
+    await guardedFetch(run, A);
+    assert.equal(cacheAt(dir, T0).get(H), null, 'nothing decided, nothing stored');
+    const c = cacheAt(dir, T0);
+    for (const bad of ['..', '../etc', 'a/b', '.hidden', 'UPPER.com']) { c.set(bad, 'ok', 'x'); assert.equal(c.get(bad), null, bad); }
+  });
 });

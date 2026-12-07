@@ -119,7 +119,7 @@ test('crew/bin/cfp-status runs with ONLY ~/crew/{bin,lib} present (temp home, st
     assert.deepEqual(Object.keys(byMatch), ['900']);
     assert.deepEqual(byMatch['900'].teams, ['MIA', 'OSU']);
     assert.equal(byMatch['900'].checked.length, 20);
-    assert.equal(lines[3], 'SUMMARY cfp-status status=ok teams=2 urls=0 fetched=0 refused=0 failed=0 capped=0 excerpts=0 missed=25 missed_checked=20');
+    assert.equal(lines[3], 'SUMMARY cfp-status status=ok teams=2 urls=0 fetched=0 refused=0 failed=0 capped=0 excerpts=0 missed=25 missed_checked=20 hosts_checked=0/0 pages_fetched=0');
     assert.doesNotMatch(r.stdout, /not-a-real-pw/);
   } finally { rmSync(home, { recursive: true, force: true }); }
 });

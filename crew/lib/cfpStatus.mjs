@@ -9,9 +9,15 @@
 //   - Redirects are handled by hand (redirect: 'manual'); a redirect may go only to an https URL on a
 //     host that is on the list, at most 3 hops. Anything else is refused, not followed.
 //   - espn.com and every subdomain are refused, listed or not (the url, a redirect, or the list entry).
-//   - robots.txt is fetched once per host (the robots fetch counts toward the run cap) and honoured for
-//     user-agent `sportsvyn-crew-cfp-status` (else `*`), longest match wins, Allow beats Disallow on a
-//     tie. 404 = no robots = allowed; any other failure (5xx, timeout, refused) = that host disallowed.
+//   - robots.txt is honoured for user-agent `sportsvyn-crew-cfp-status` (else `*`), longest match wins, Allow
+//     beats Disallow on a tie. 404 = no robots = allowed; any other failure (5xx, timeout, refused) = that host
+//     disallowed.
+//   - ROBOTS CACHE (ops review, option a, 7 Dec 2026): each host's robots.txt answer is kept in
+//     ~/crew/cache/robots/<host> (JSON {host, fetched_at, state, body}; CREW_ROBOTS_CACHE_DIR overrides).
+//     state ok (the body) or none (404) is reused for 24 h; a failed fetch is cached as state unknown for
+//     1 h and an unknown host is DISALLOWED - a cache entry never turns an error into an allow. A cache hit
+//     is not a request and does not count toward run_fetches; a fetch does. A run stopped by a cap caches
+//     nothing for the host it was on. 17 hosts used to spend 17 of the 25 fetches on robots.txt every run.
 // CAPS (configurable under "caps" in the allow-list file; defaults):
 //   page_bytes       1 MB     a page is read up to this many bytes; the rest is dropped (logged cap_page_bytes)
 //   page_timeout_ms  10 s     per request, connect + headers + body
@@ -28,10 +34,14 @@
 //   missed_by_match: {<match_id>: {teams, candidates, checked, skipped, next_skipped}}  (prelock scope: one match)
 // (see MISSED GAMES below), then
 //   SUMMARY cfp-status status=ok teams=<n> urls=<n> fetched=<n> refused=<n> failed=<n> capped=<n> excerpts=<n> missed=<n> missed_checked=<n>
+//           hosts_checked=<n>/<m> pages_fetched=<n>
+// hosts_checked: hosts whose robots answer this run reached (cache or fetch) / hosts of the urls in scope this run
+// (all listed hosts while every club is alive; a capped run shows fewer). pages_fetched: page requests made
+// (robots.txt not included; redirect hops are requests).
 // No open/next CFP round = `[]`, teams=0, nothing fetched. A page that fails is logged, not exit 2 (a news
 // site down is not a crew SETUP ticket); a missing or bad allow-list file IS exit 2. Read only: SELECTs
 // through crew_reader; nothing written but the log line.
-import { readFileSync, appendFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, appendFileSync, mkdirSync, writeFileSync, renameSync } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
 import { parseArgs, requireReaderUrl, SetupError } from './common.mjs';
@@ -125,6 +135,38 @@ export function robotsAllows(rules, pathAndQuery) {
   return best ? best.allow : true;
 }
 
+export const ROBOTS_TTL_MS = 24 * 3600_000;
+export const ROBOTS_UNKNOWN_TTL_MS = 3600_000;
+const HOST_RE = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/;
+const STATES = new Set(['ok', 'none', 'unknown']);
+
+/** The robots.txt cache on disk: get(host) -> a FRESH entry {fetched_at, state, body} or null; set(host, state, body). */
+export function makeRobotsCache(env = process.env, { now = () => Date.now() } = {}) {
+  const dir = env.CREW_ROBOTS_CACHE_DIR ?? path.join(env.CREW_HOME ?? path.join(homedir(), 'crew'), 'cache', 'robots');
+  const file = (host) => (HOST_RE.test(String(host)) ? path.join(dir, host) : null); // a host is a file name, never a path
+  return {
+    dir,
+    get(host) {
+      const f = file(host); if (!f) return null;
+      let e; try { e = JSON.parse(readFileSync(f, 'utf8')); } catch { return null; }
+      const at = Date.parse(e?.fetched_at);
+      if (!Number.isFinite(at) || !STATES.has(e?.state)) return null;
+      const age = now() - at;
+      if (age < 0 || age >= (e.state === 'unknown' ? ROBOTS_UNKNOWN_TTL_MS : ROBOTS_TTL_MS)) return null;
+      return { fetched_at: e.fetched_at, state: e.state, body: e.state === 'ok' ? String(e.body ?? '') : '' };
+    },
+    set(host, state, body = '') {
+      const f = file(host); if (!f || !STATES.has(state)) return;
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(`${f}.tmp`, JSON.stringify({ host, fetched_at: new Date(now()).toISOString(), state, body: state === 'ok' ? body : '' }));
+      renameSync(`${f}.tmp`, f);
+    },
+  };
+}
+
+/** PURE. A cached state -> rules (ok: parsed body; none: no rules = all allowed) or null (unknown: disallowed). */
+export const rulesOfState = (state, body) => (state === 'ok' ? robotsRules(body) : state === 'none' ? [] : null);
+
 // ---------------------------------------------------------------------------------------------------
 // The run: one budget object carries the caps, the counters and the log.
 // ---------------------------------------------------------------------------------------------------
@@ -138,21 +180,23 @@ export function makeLogger(env = process.env, { now = () => new Date() } = {}) {
   };
 }
 
-export function makeRun({ caps = DEFAULT_CAPS, hosts, fetchImpl = fetch, log = () => {}, clock = () => Date.now() }) {
+export function makeRun({ caps = DEFAULT_CAPS, hosts, fetchImpl = fetch, log = () => {}, clock = () => Date.now(), robotsCache = null }) {
   const startedAt = clock();
-  const run = { caps, hosts, fetchImpl, log, clock, startedAt, fetches: 0, fetched: 0, refused: 0, failed: 0, capped: 0, robots: new Map(), stopped: null };
+  const run = { caps, hosts, fetchImpl, log, clock, startedAt, robotsCache, fetches: 0, pageFetches: 0, robotsHits: 0,
+    fetched: 0, refused: 0, failed: 0, capped: 0, robots: new Map(), stopped: null };
   run.left = () => caps.run_ms - (clock() - startedAt);
   run.cap = (what, url) => { run.capped++; if (!run.stopped && what.startsWith('cap_run')) run.stopped = what; log({ event: 'cap', cap: what, url }); };
   return run;
 }
 
 /** One request with the per-page and per-run limits. Not a guard by itself: callers check refusal first. */
-async function request(run, url) {
+async function request(run, url, { page = false } = {}) {
   if (run.stopped) return { ok: false, kind: 'capped', reason: run.stopped };
   if (run.fetches >= run.caps.run_fetches) { run.cap('cap_run_fetches', url); return { ok: false, kind: 'capped', reason: 'cap_run_fetches' }; }
   const left = run.left();
   if (left <= 0) { run.cap('cap_run_ms', url); return { ok: false, kind: 'capped', reason: 'cap_run_ms' }; }
   run.fetches++;
+  if (page) run.pageFetches++;
   const timeout = Math.min(run.caps.page_timeout_ms, left);
   const runShort = timeout < run.caps.page_timeout_ms;
   try {
@@ -206,17 +250,30 @@ async function follow(run, url) {
   return { ok: false, url: at, kind: 'refused', reason: 'too_many_redirects' };
 }
 
-/** robots.txt for a host, once per run. -> rules | null (null = the host is disallowed). */
+/** robots.txt for a host: once per run, from the cache when fresh. -> rules | null (null = the host is disallowed). */
 async function robotsFor(run, host) {
   if (run.robots.has(host)) return run.robots.get(host);
   const url = `https://${host}/robots.txt`;
+  const hit = run.robotsCache?.get(host) ?? null;
+  if (hit) {
+    const rules = rulesOfState(hit.state, hit.body);
+    run.robotsHits++;
+    run.log({ event: 'robots', host, url, cache: 'hit', state: hit.state, cached_at: hit.fetched_at, allowed_rules: rules ? rules.length : null });
+    run.robots.set(host, rules);
+    return rules;
+  }
   const r = await follow(run, url);
-  let rules = null;
-  if (r.ok && r.res.status === 404) { await drop(r.res.body); rules = []; }
-  else if (r.ok && r.res.ok) { rules = robotsRules(await readCapped(run, r.res, url)); }
-  else if (r.ok) { await drop(r.res.body); }
-  run.log({ event: 'robots', host, url, status: r.ok ? r.res.status : r.reason, allowed_rules: rules ? rules.length : null });
-  if (r.ok || r.kind !== 'capped') run.robots.set(host, rules); // a capped run decides nothing about the host
+  let state = 'unknown'; let body = '';
+  if (r.ok && r.res.status === 404) { await drop(r.res.body); state = 'none'; }
+  else if (r.ok && r.res.ok) {
+    try { body = await readCapped(run, r.res, url); state = 'ok'; } catch { state = 'unknown'; }
+  } else if (r.ok) { await drop(r.res.body); }
+  const rules = rulesOfState(state, body);
+  run.log({ event: 'robots', host, url, cache: run.robotsCache ? 'miss' : 'off', status: r.ok ? r.res.status : r.reason, state, allowed_rules: rules ? rules.length : null });
+  if (r.ok || r.kind !== 'capped') { // a capped run decides nothing about the host, and caches nothing
+    run.robots.set(host, rules);
+    try { run.robotsCache?.set(host, state, body); } catch (e) { run.log({ event: 'robots_cache_error', host, error: String(e?.message ?? e) }); }
+  }
   return rules;
 }
 
@@ -233,7 +290,7 @@ export async function guardedFetch(run, url) {
     const rules = await robotsFor(run, u.hostname.toLowerCase());
     if (rules === null) return done(run, { ok: false, url: at, kind: run.stopped ? 'capped' : 'refused', reason: run.stopped ?? 'robots_unavailable' });
     if (!robotsAllows(rules, u.pathname + u.search)) return done(run, { ok: false, url: at, kind: 'refused', reason: 'robots_disallow' });
-    const r = await request(run, at);
+    const r = await request(run, at, { page: true });
     if (!r.ok) return done(run, { ...r, url: at });
     const { res } = r;
     if (res.status >= 300 && res.status < 400) {
@@ -435,8 +492,8 @@ export function urlsFor(urls, clubs) {
 }
 
 /** The run, everything outside injected. Sequential: one request at a time, in list order. */
-export async function collect({ clubs, allow, fetchImpl = fetch, log = () => {}, clock = () => Date.now(), now = () => new Date() }) {
-  const run = makeRun({ caps: allow.caps, hosts: allow.hosts, fetchImpl, log, clock });
+export async function collect({ clubs, allow, fetchImpl = fetch, log = () => {}, clock = () => Date.now(), now = () => new Date(), robotsCache = null }) {
+  const run = makeRun({ caps: allow.caps, hosts: allow.hosts, fetchImpl, log, clock, robotsCache });
   for (const r of allow.refused) { run.refused++; log({ event: 'refused', url: r.url, reason: `allowlist_${r.reason}` }); }
   const items = [];
   const who = matchers(clubs);
@@ -449,8 +506,16 @@ export async function collect({ clubs, allow, fetchImpl = fetch, log = () => {},
     const at = now().toISOString();
     for (const e of excerptsFrom(htmlToText(r.text), scope)) items.push({ team: e.team, url: r.url, fetched_at: at, excerpt: e.excerpt });
   }
-  return { items, urls: todo.length, run };
+  const hosts = new Set(todo.map((u) => new URL(u.url).hostname.toLowerCase()));
+  return { items, urls: todo.length, hosts: hosts.size, run };
 }
+
+/** PURE. The SUMMARY fields, in their printed order; the two added 7 Dec go LAST so the old fields keep their place. */
+export const summaryOf = ({ teams, res, excerpts, missed }) => ({
+  status: 'ok', teams, urls: res.urls, fetched: res.run.fetched, refused: res.run.refused, failed: res.run.failed,
+  capped: res.run.capped, excerpts, missed: missed.candidates, missed_checked: missed.checked.length,
+  hosts_checked: `${res.run.robots.size}/${res.hosts}`, pages_fetched: res.run.pageFetches,
+});
 
 export async function main({ argv, env }) {
   parseArgs(argv, []);
@@ -458,7 +523,8 @@ export async function main({ argv, env }) {
   const allow = readAllowlist(env);
   const rows = await query(url, CLUBS_SQL);
   const clubs = rows.map((r) => ({ abbr: r.abbr, name: r.name, school: r.school, players: Array.isArray(r.players) ? r.players : [] }));
-  const { items, urls, run } = await collect({ clubs, allow, log: makeLogger(env) });
+  const res = await collect({ clubs, allow, log: makeLogger(env), robotsCache: makeRobotsCache(env) });
+  const { items } = res;
   const ranked = clubs.length ? missedFrom(await query(url, MISSED_SQL)) : [];
   const roundMatches = clubs.length ? await query(url, MATCHES_SQL) : [];
   const which = roundMatches.some((m) => m.which === 'open') ? 'open' : 'next';   // the round CLUBS_SQL picked
@@ -466,8 +532,7 @@ export async function main({ argv, env }) {
   const byMatch = missedByMatch(ranked, roundMatches.filter((m) => m.which === which));
   return {
     lines: [JSON.stringify(items), `missed: ${JSON.stringify(missed)}`, `missed_by_match: ${JSON.stringify(byMatch)}`],
-    summary: { status: 'ok', teams: clubs.length, urls, fetched: run.fetched, refused: run.refused, failed: run.failed, capped: run.capped, excerpts: items.length,
-      missed: missed.candidates, missed_checked: missed.checked.length },
+    summary: summaryOf({ teams: clubs.length, res, excerpts: items.length, missed }),
     code: 0,
   };
 }
