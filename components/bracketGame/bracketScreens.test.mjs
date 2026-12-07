@@ -70,13 +70,17 @@ test('tree: green right, red struck wrong, red dead, grey open - by the engine v
   assert.match(h, /data-tile="points"><div class="l">POINTS<\/div><b>10</);
   assert.match(h, /data-tile="maxleft"><div class="l">MAX LEFT<\/div><b>30</);
   assert.match(h, /<div class="l">CHAMP<\/div><b>GEORGIA</);
-  assert.match(h, /First round · 10/); assert.match(h, /Title · 20/);
+  assert.match(h, /<span>R1 · 10<\/span><span>TITLE · 20<\/span>/, 'short column heads, so 390px never wraps them');
+  // each box carries the matchup this reader has there, as seeds; a fed side is the seed they picked
+  assert.match(h, /data-vs="S1">1 v 4</);
+  assert.match(h, /data-vs="F">1 v 3</, 'the title box: their S1 winner (Georgia, 1) v their S2 winner (Texas, 3)');
   assert.match(h, /data-edit-picks="1"/, 'own bracket before the lock: the Edit picks link');
   assert.match(h, /still alive/);
   // A dead champion is red and struck in the tile; an unpicked slot is a dash.
   const dead = html(M.Tree, { shape: SHAPE, teams: TEAMS, picks: { S1: 14 }, per: { S1: 'wrong', F: 'dead' }, champId: 14 });
   assert.match(dead, /bk-tile champ out/);
   assert.match(dead, /data-slot="F" data-state="empty">–</);
+  assert.match(dead, /data-vs="F">4 v \?</, 'an unpicked feeder is a ?');
   assert.doesNotMatch(dead, /data-edit-picks/, 'no Edit picks link unless the page gave one');
 });
 
@@ -152,4 +156,31 @@ test('treeColumns: CFP and NCAA columns follow the feeders, title first-walked',
   const cfp = treeColumns(cfpShape());
   assert.deepEqual(cfp[0].map((s) => s.id), ['R1-8v9', 'R1-5v12', 'R1-7v10', 'R1-6v11']);
   assert.deepEqual(cfp[1].map((s) => s.id), ['QF-1', 'QF-4', 'QF-2', 'QF-3']);
+});
+
+test('tree on the CFP shape: R1 4 -> QF 4 -> SF 2 -> title 1, each a column of the reader\'s winners with the matchup seeds', async () => {
+  const { cfpShape } = await import('../../lib/bracketGame/shape.js');
+  const { matchupSeeds, treeTag } = await import('./BracketTree.js');
+  const shape = cfpShape();
+  // 12 clubs, team id = 100 + seed; an UPSET bracket so no QF winner is its bye seed: 9, 12, 10, 11 win R1,
+  // then the R1 winners win every quarter, 12 and 10 the semis, 12 the title.
+  const teams = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [100 + i + 1, { name: `Club${i + 1}`, seed: i + 1 }]));
+  const T = (seed) => 100 + seed;
+  const picks = { 'R1-8v9': T(9), 'R1-5v12': T(12), 'R1-7v10': T(10), 'R1-6v11': T(11),
+    'QF-1': T(9), 'QF-4': T(12), 'QF-2': T(10), 'QF-3': T(11), 'SF-14': T(12), 'SF-23': T(10), F: T(12) };
+  const h = html(M.Tree, { shape, teams, picks, per: {}, champId: T(12) });
+  const dom = new JSDOM(h).window.document;
+  const col = (k) => [...dom.querySelectorAll(`.bk-col[data-round="${k}"] .bk-box`)].map((b) => b.firstChild.textContent);
+  assert.deepEqual(col('first_round'), ['9 Club9', '12 Club12', '10 Club10', '11 Club11']);
+  assert.deepEqual(col('quarterfinal'), ['9 Club9', '12 Club12', '10 Club10', '11 Club11'], 'QF winners, not the bye seeds');
+  assert.deepEqual(col('semifinal'), ['12 Club12', '10 Club10']);
+  assert.deepEqual(col('final'), ['12 Club12']);
+  const vs = (k) => [...dom.querySelectorAll(`.bk-col[data-round="${k}"] .bk-vs`)].map((b) => b.textContent);
+  assert.deepEqual(vs('first_round'), ['8 v 9', '5 v 12', '7 v 10', '6 v 11']);
+  assert.deepEqual(vs('quarterfinal'), ['1 v 9', '4 v 12', '2 v 10', '3 v 11']);
+  assert.deepEqual(vs('semifinal'), ['9 v 12', '10 v 11']);
+  assert.deepEqual(vs('final'), ['12 v 10']);
+  assert.deepEqual([...dom.querySelectorAll('.bk-tree-hd span')].map((x) => x.textContent), ['R1 · 10', 'QF · 20', 'SF · 40', 'TITLE · 80']);
+  assert.deepEqual(matchupSeeds(shape.slots.find((x) => x.id === 'QF-1'), {}, teams), [1, null]);
+  assert.equal(treeTag({ key: 'round_of_32' }, 1, 6), 'R2', 'another shape: R<n>, TITLE last');
 });

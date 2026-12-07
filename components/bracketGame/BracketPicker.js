@@ -12,7 +12,7 @@
 //
 // Props are plain JSON from the server page (app/bracket/cfp/page.js):
 //   shape, fieldPairs [[seed, teamId]], teams { [id]: { name, abbr, seed } },
-//   games { [slotId]: { bowl, when } }  - from the matches when they exist
+//   games { [slotId]: { bowl, when, strip } } - load.js gamesFrom: R1 = label + kickoff; later rounds = strip "Peach Bowl · Jan 1"
 //   picks, tb {champ, opp}  - what the reader has saved
 //   locksLabel  - "Fri Dec 18 · 5:00 PM PT", formatted on the server in the reader's zone
 //   canEdit (signed in, not locked), signinHref
@@ -117,7 +117,7 @@ export default function BracketPicker({
           const g = games[s.id] ?? null;
           return (
             <div key={s.id} className="bk-game" data-slot={s.id}>
-              <div className="bk-game-hd"><span>{g?.bowl ?? round.label}</span>{g?.when ? <span>{g.when}</span> : null}</div>
+              <div className="bk-game-hd" data-strip={s.id}><span>{g?.strip ?? g?.bowl ?? round.label}</span>{g?.when ? <span>{g.when}</span> : null}</div>
               {[a, b].map((t, i) => {
                 const on = t != null && picks[s.id] === t;
                 return t == null ? (

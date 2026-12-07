@@ -1,6 +1,9 @@
 // components/bracketGame/BracketTree.js - /bracket/cfp/<handle>, YOUR BRACKET: the POINTS / MAX LEFT /
 // CHAMP tiles and one column per round. PURE: everything arrives scored.
 //
+// A COLUMN IS A ROUND OF THIS READER'S WINNERS (R1 4 -> QF 4 -> SF 2 -> champion 1), each box beside
+// the game it feeds (treeColumns), with the matchup's seeds under it ("1 v 8": the bye seed against the
+// winner they picked from round one).
 // A BOX IS ONE GAME, AS THIS READER PICKED IT: the team they have winning it, coloured by the
 // engine's own verdict on that slot (score.perSlot) - green = right, red + struck = wrong, red =
 // the team is already out of the bracket so the pick cannot score, grey = still alive. The colours
@@ -11,10 +14,23 @@
 //   points, maxLeft, champId, editHref (the reader's own bracket before the lock), whose ("YOUR BRACKET")
 
 import Link from 'next/link';
-import { roundWord } from './BracketHead.js';
 import { treeColumns } from './engine.js';
 
 const STATE = (per, slotId, picked) => (picked == null ? 'empty' : (per?.[slotId] ?? 'open'));
+
+/** The column heads, short enough for 390px: R1 · 10 / QF · 20 / SF · 40 / TITLE · 80 (any shape: R<n>, TITLE last). */
+const TAG = Object.freeze({ first_round: 'R1', quarterfinal: 'QF', semifinal: 'SF', final: 'TITLE' });
+export const treeTag = (round, i, n) => (i === n - 1 ? 'TITLE' : TAG[round.key] ?? `R${i + 1}`);
+
+/**
+ * PURE. The matchup this reader has in a slot, as seeds: a side that enters by seed is that seed; a side
+ * fed by an earlier game is the seed of the team they picked to win it (null = not picked yet).
+ * -> [seedA|null, seedB|null]
+ */
+export function matchupSeeds(slot, picks = {}, teams = {}) {
+  const side = (sd) => (sd?.seed != null ? sd.seed : sd?.from != null ? (teams[picks[sd.from]]?.seed ?? null) : null);
+  return [side(slot.a), side(slot.b)];
+}
 
 export default function BracketTree({
   shape, picks = {}, teams = {}, per = {}, points = 0, maxLeft = 0, champId = null,
@@ -43,7 +59,7 @@ export default function BracketTree({
       {guess ? <p className="cf-note" data-guess="1" style={{ margin: '0 0 12px' }}>Title guess {guess}</p> : null}
 
       <div className="bk-tree-hd">
-        {cols.map(({ round }) => <span key={round.key}>{roundWord(round)} · {round.points}</span>)}
+        {cols.map(({ round }, i) => <span key={round.key}>{treeTag(round, i, cols.length)} · {round.points}</span>)}
       </div>
       <div className="bk-tree">
         {cols.map(({ round, slots }) => (
@@ -51,9 +67,11 @@ export default function BracketTree({
             {slots.map((s) => {
               const t = picks[s.id] ?? null;
               const st = STATE(per, s.id, t);
+              const [sa, sb] = matchupSeeds(s, picks, teams);
               return (
                 <div key={s.id} className={`bk-box ${st}`} data-slot={s.id} data-state={st}>
                   {t == null ? '–' : `${teams[t]?.seed ?? ''} ${nameOf(t)}`.trim()}
+                  <small className="bk-vs" data-vs={s.id}>{sa ?? '?'} v {sb ?? '?'}</small>
                 </div>
               );
             })}

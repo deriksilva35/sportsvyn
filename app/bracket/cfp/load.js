@@ -8,6 +8,7 @@ import { sql } from '@/lib/db';
 import { bracketContest, myEntry } from '@/lib/bracketGame/contest';
 import { bracketBoard, entryView } from '@/lib/bracketGame/board';
 import { entrants } from '@/lib/bracketGame/shape';
+import { stripOf, announcedAt } from '@/lib/bracketGame/schedule';
 import { cfbSeasonOf } from '@/lib/football/advance';
 import { dateTimeLabel, dateTimeKickoffLabel, timeLabel } from '@/lib/time/display';
 import { buildBoardOptions } from '@/lib/run/boardRanks';
@@ -31,27 +32,44 @@ export const lockLabel = (contest, tz) => (contest ? dateTimeLabel(contest.locks
 export const lockShort = (contest, tz) => (contest ? timeLabel(contest.locksAt, { tz, weekday: true, zone: false }).replace(':00 ', ' ') : null);
 
 /**
- * { [slotId]: { bowl, when } } from the staged CFP matches. A match finds its slot by its two
- * clubs' seeds (the engine's entrants(): the slot where one seed enters on each side) - the same
- * rule results.js uses. A slot with no match yet has no entry; the picker falls back to the round.
+ * { [slotId]: { bowl, when, strip } } for every slot. A staged match finds its slot by its two clubs'
+ * seeds (the engine's entrants(): the slot where one seed enters on each side) - the same rule results.js
+ * uses. Round one: the round label on the left, the kickoff (match, else announced) on the right. Every
+ * later round: the strip "Peach Bowl · Jan 1" (match, else the announced schedule, else TBD; date in PT,
+ * lib/bracketGame/schedule.js) and nothing on the right.
  */
 export async function gamesBySlot(contest, tz) {
   const rows = await sql`
     SELECT m.home_team_id, m.away_team_id, m.kickoff_at,
            COALESCE((m.metadata->>'kickoff_tbd')::boolean, false) AS tbd,
-           m.metadata->'cfbd_playoff'->>'bowlName' AS bowl
+           COALESCE(m.metadata->'cfbd_playoff'->>'bowlName', m.metadata->>'bowl') AS bowl
       FROM matches m JOIN leagues l ON l.id = m.league_id AND l.slug = ${SPORT}
      WHERE m.season_year = ${Number(contest.season)} AND m.season_phase = 'POST' AND m.stage IS NOT NULL`
     .catch((e) => { console.error('[bracket] games', e?.message); return []; });
+  return gamesFrom(contest, rows, tz);
+}
+
+/** PURE half of gamesBySlot: the staged rows -> every slot's card header. */
+export function gamesFrom(contest, rows = [], tz) {
   const seedOf = new Map([...contest.field].map(([seed, team]) => [String(team), seed]));
   const ent = entrants(contest.shape);
-  const out = {};
+  const bySlot = {};
   for (const m of rows) {
     const h = seedOf.get(String(m.home_team_id)); const a = seedOf.get(String(m.away_team_id));
     if (h == null || a == null) continue;
     const slot = contest.shape.slots.find((s) => { const e = ent.get(s.id); return (e.a.has(h) && e.b.has(a)) || (e.a.has(a) && e.b.has(h)); });
-    if (!slot) continue;
-    out[slot.id] = { bowl: m.bowl ?? null, when: m.kickoff_at ? dateTimeKickoffLabel(m.kickoff_at, { tz, generic: true, tbd: m.tbd }) : null };
+    if (slot) bySlot[slot.id] = m;
+  }
+  const out = {};
+  for (const s of contest.shape.slots) {
+    const m = bySlot[s.id] ?? null;
+    const match = m ? { bowl: m.bowl ?? null, kickoffAt: m.kickoff_at ? new Date(m.kickoff_at).toISOString() : null, tbd: m.tbd === true } : null;
+    if (s.round === 0) {
+      const at = match?.kickoffAt ?? announcedAt(contest.season, s.id);
+      out[s.id] = { bowl: match?.bowl ?? null, when: at ? dateTimeKickoffLabel(at, { tz, generic: true, tbd: match?.tbd === true }) : null, strip: null };
+    } else {
+      out[s.id] = { bowl: match?.bowl ?? null, when: null, strip: stripOf(contest.season, s.id, match) };
+    }
   }
   return out;
 }

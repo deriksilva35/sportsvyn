@@ -68,12 +68,14 @@
 .bk-tile.champ.out b { text-decoration: line-through; }
 .bk-tree-hd, .bk-tree { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .bk-tree-hd { font: 400 8px var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-muted); text-align: center; text-transform: uppercase; }
+.bk-tree-hd span { white-space: nowrap; }
 .bk-tree { margin-top: 8px; min-height: 360px; }
 .bk-col { display: flex; flex-direction: column; justify-content: space-around; gap: 6px; min-width: 0; }
 .bk-box { font-size: 11px; padding: 6px; border-radius: 8px; border: 1px solid var(--arcade-line); background: var(--arcade-page); color: var(--arcade-ink); min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
 .bk-box.right { background: color-mix(in srgb, var(--arcade-up) 18%, var(--arcade-page)); border-color: var(--arcade-up); font-weight: 700; }
 .bk-box.wrong, .bk-box.dead { border-color: var(--arcade-live); color: var(--arcade-live); }
 .bk-box.wrong { text-decoration: line-through; }
+.bk-vs { display: inline-block; width: 100%; margin-top: 2px; font-size: 9px; font-weight: 400; color: var(--arcade-muted); text-decoration: none; }
 .bk-box.empty { color: var(--arcade-muted); background: var(--arcade-surface); }
 .bk-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0 0; font-size: 11px; color: var(--arcade-muted); }
 .bk-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--arcade-line); vertical-align: -1px; margin-right: 4px; }
