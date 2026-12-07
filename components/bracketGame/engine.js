@@ -33,6 +33,28 @@ export const slotsOfRound = (shape, roundKey) => {
   return shape.slots.filter((s) => s.round === i);
 };
 export const roundOfSlot = (shape, slot) => shape.rounds[slot.round];
+
+/**
+ * THE TREE'S COLUMNS IN BRACKET ORDER, for any shape: walk back from the title game through each
+ * slot's feeders (side a before side b), so every box sits beside the game it feeds. Shape order
+ * (QF-1, QF-2, QF-3, QF-4 / R1 by seed) put a first-round winner beside a quarterfinal it never
+ * reaches. -> [[slot, ...] per round index]
+ */
+export function treeColumns(shape) {
+  const byId = new Map(shape.slots.map((x) => [x.id, x]));
+  const cols = shape.rounds.map(() => []);
+  const seen = new Set();
+  const visit = (id) => {
+    const slot = byId.get(id);
+    if (!slot || seen.has(id)) return;
+    seen.add(id);
+    for (const side of [slot.a, slot.b]) if (side?.from) visit(side.from);
+    cols[slot.round].push(slot);
+  };
+  visit(titleSlotOf(shape)?.id);
+  for (const x of shape.slots) if (!seen.has(x.id)) cols[x.round].push(x); // anything unreachable keeps shape order
+  return cols;
+}
 /** The title game: the last slot (the engine's titleSlot). */
 export const titleSlotOf = (shape) => shape.slots[shape.slots.length - 1];
 

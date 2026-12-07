@@ -12,6 +12,7 @@
 
 import Link from 'next/link';
 import { roundWord } from './BracketHead.js';
+import { treeColumns } from './engine.js';
 
 const STATE = (per, slotId, picked) => (picked == null ? 'empty' : (per?.[slotId] ?? 'open'));
 
@@ -23,7 +24,8 @@ export default function BracketTree({
   const finalSlot = shape.slots[shape.slots.length - 1];
   const champState = champId == null ? 'empty' : STATE(per, finalSlot?.id, champId);
   const champOut = champState === 'wrong' || champState === 'dead';
-  const cols = shape.rounds.map((r, i) => ({ round: r, slots: shape.slots.filter((s) => s.round === i) }));
+  const ordered = treeColumns(shape);
+  const cols = shape.rounds.map((r, i) => ({ round: r, slots: ordered[i] }));
 
   return (
     <div className="bk-bracket" data-bracket-tree="1">

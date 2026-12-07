@@ -134,3 +134,22 @@ test('how: every number is generated from the shape, and the house never wins pr
   assert.match(h, /never win prizes/);
   assert.equal(rules.length, 8);
 });
+
+// THE TREE IS IN BRACKET ORDER (7 Dec review): every box sits beside the game it feeds, for any shape.
+test('treeColumns: CFP and NCAA columns follow the feeders, title first-walked', async () => {
+  const { treeColumns } = await import('./engine.js');
+  const { cfpShape, ncaaShape } = await import('../../lib/bracketGame/shape.js');
+  for (const shape of [cfpShape(), ncaaShape(64)]) {
+    const cols = treeColumns(shape);
+    cols.forEach((c, i) => assert.equal(c.length, shape.slots.filter((s) => s.round === i).length));
+    for (let r = 1; r < cols.length; r += 1) {
+      // the feeders of round r, in order, are exactly round r-1's column (games that feed it)
+      const fed = cols[r].flatMap((s) => [s.a, s.b]).filter((x) => x?.from).map((x) => x.from);
+      const prev = cols[r - 1].map((s) => s.id).filter((id) => fed.includes(id));
+      assert.deepEqual(prev, fed);
+    }
+  }
+  const cfp = treeColumns(cfpShape());
+  assert.deepEqual(cfp[0].map((s) => s.id), ['R1-8v9', 'R1-5v12', 'R1-7v10', 'R1-6v11']);
+  assert.deepEqual(cfp[1].map((s) => s.id), ['QF-1', 'QF-4', 'QF-2', 'QF-3']);
+});
