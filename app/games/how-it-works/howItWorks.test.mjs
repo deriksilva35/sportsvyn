@@ -215,7 +215,7 @@ test('EVERY LISTED REGISTRY GAME APPEARS, and the flagged ones (Survivor, Game D
   const { gameGroups, introLine } = await import('../../../lib/games/howItWorks.js');
   const off = listedGames(PLAY_REGISTRY, { SURVIVOR: '', DRAFT_GAME_BOARDS: '' });
   const keys = gameGroups(off, new Date('2026-10-04T16:00:00Z')).flatMap((g) => g.games.map((x) => x.key));
-  const FLAGGED = ['nfl-survivor', 'nfl-draft-game', 'nba-draft-game', 'nba-nightly-draft', 'cfb-run', 'nfl-run'];
+  const FLAGGED = ['nfl-survivor', 'nfl-draft-game', 'nba-draft-game', 'nba-nightly-draft', 'cfb-run', 'nfl-run', 'cfb-bracket'];
   const want = PLAY_REGISTRY.filter((e) => !FLAGGED.includes(e.key)).map((e) => e.key);
   assert.deepEqual([...keys].sort(), [...want].sort(), 'every registry game but the flagged ones');
   assert.ok(!keys.includes('nfl-survivor'), 'Survivor is pulled, so it is not listed');
