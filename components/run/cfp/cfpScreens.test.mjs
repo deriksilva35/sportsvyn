@@ -525,3 +525,19 @@ test('LINEUPS - the round switcher: one link per round that exists, the picked o
   assert.equal(doc.querySelector('a.on').getAttribute('data-round'), 'divisional');
   assert.equal(html(M.CfpRoundSwitch, { rounds: [rounds[0]], current: 'wild_card' }), '', 'one round: nothing to switch');
 });
+
+test('TEAM MARKS: every player row draws the scoreboard TeamMark - the helmet by sport + stored abbreviation, else its fallback', () => {
+  const row = (team) => ({ playerId: `9${team}`, name: `P ${team}`, short: `P ${team}`, position: 'WR', kind: 'WR', teamId: 1, team, canAdd: true, eligible: true, playing: true });
+  // pick rows, 28px: a CFB helmet; the same letters on the NFL screen are the NFL helmet; no helmet = the disc
+  const cfb = html(M.CfpPicker, { rows: [row('UGA'), row('ZZZ')], contestId: 9, slot: 'wr1', teams: [], days: [], canEnter: true, sport: 'cfb' });
+  assert.match(cfb, /data-mark="UGA"><img[^>]*data-teammark="headgear"[^>]*src="\/headgear\/cfb\/UGA@1x\.webp"[^>]*width="28"/);
+  assert.match(cfb, /data-mark="ZZZ"><span[^>]*data-teammark="abbr"/, 'no helmet: TeamMark\'s own fallback, never a broken image');
+  const nfl = html(M.CfpPicker, { rows: [row('MIA')], contestId: 9, slot: 'wr1', teams: [], days: [], canEnter: true, sport: 'nfl' });
+  assert.match(nfl, /src="\/headgear\/nfl\/MIA@1x\.webp"/, 'MIA on /run/nfl is the Dolphins, not the Hurricanes');
+  // your six (28px) and the player card (28px) carry it too; a slot with no player draws none
+  const five = html(M.CfpFive, { slots: [{ slot: 'qb', label: 'QB', playerId: '1', name: 'A', team: 'TEX', position: 'QB' }, { slot: 'rb', label: 'RB', add: '+ Add a RB', playerId: null }], strip: [], boards: [], sport: 'cfb' });
+  assert.equal((five.match(/data-teammark=/g) ?? []).length, 1);
+  assert.match(five, /src="\/headgear\/cfb\/TEX@1x\.webp"[^>]*width="28"/);
+  const card = html(M.CfpPlayerCard, { row: { playerId: '1', name: 'A', short: 'A', team: 'IOWA', position: 'QB' }, sport: 'cfb' });
+  assert.match(card, /src="\/headgear\/cfb\/IOWA@1x\.webp"/);
+});

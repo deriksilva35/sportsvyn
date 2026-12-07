@@ -88,6 +88,8 @@ test('TeamMark has only its named users, and every one passes a league', async (
     'components/eplWeekly5/EplWeekly5Card.js',
     // the NBA Nightly Draft's pool rows (tue-6): each player's jersey
     'components/draftGame/NightlyPoolRow.js', 'components/draftGame/NightlyFinish.js',
+    // The Run · CFP/NFL player rows (#166): pick rows, your six, the player card, live
+    'components/run/cfp/RunMark.js',
   ];
   assert.deepEqual([...users].sort(), [...ALLOWED].sort());
   // NEVER INFER THE LEAGUE: every <TeamMark .../> on the site says which one.

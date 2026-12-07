@@ -56,6 +56,9 @@
 .cf-slot:first-child { border-top: 0; }
 .cf-pos { font: 400 12px/1 var(--font-rubik-mono), ui-monospace, monospace; background: var(--arcade-primary); color: var(--arcade-on-primary); border-radius: 10px; padding: 8px 0; text-align: center; }
 .cf-who { min-width: 0; }
+.cf-mkrow { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cf-mkrow > .cf-who { flex: 1 1 auto; }
+.cf-mk { flex: 0 0 auto; display: inline-flex; line-height: 0; }
 .cf-who b, .cf-who a.nm { display: block; font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
 .cf-who small { display: block; font-size: 12px; color: var(--arcade-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cf-add { display: block; font-weight: 800; font-size: 15px; color: var(--arcade-chip); text-decoration: none; }

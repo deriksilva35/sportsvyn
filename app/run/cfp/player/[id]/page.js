@@ -54,7 +54,7 @@ export default async function CfpPlayerPage({ params, searchParams, sport = CFP_
       <div className="cf-wrap">
         <CfpHead tab="five" title={row.name} preview={g.preview} sport={sport} sub={[row.team, row.position].filter(Boolean).join(' · ')} />
         <p className="cf-note"><Link href={`${sc.base}/pick${slot ? `?slot=${slot}` : ''}`}>&#8249; Pick a player</Link></p>
-        <CfpPlayerCard base={sc.base} row={{ ...row, slotLabel: row.slot ? spec.slotLabel[row.slot] : null }} card={card}
+        <CfpPlayerCard sport={sport} base={sc.base} row={{ ...row, slotLabel: row.slot ? spec.slotLabel[row.slot] : null }} card={card}
           statusAt={statusAt ? dateTimeLabel(statusAt, { tz, generic: true }) : null}
           contestId={contest.id} tz={tz} canEnter={g.access.enter && view?.phase === 'open'} />
       </div>
