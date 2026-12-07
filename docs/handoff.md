@@ -29,6 +29,8 @@
   Iowa page 1.06 MB (stories at ~0.68 MB, inside the read cap).
 
 ## Held / open
+- #159 run-board-lineups (tappable board rows -> Live lineup, hidden until kickoff, Your six link):
+  CI green at c35ca227, WAITING ON DERIK'S OK. Merge pinned to that head (merge commit), then prod READY.
 - The Bracket (CFP bracket game): no spec found; Derik to send picks/scoring/screens.
 - #114 coins-drum-2: draft, held behind COINS.
 - Pick-screen day chips are keyed by ET day but labelled in the viewer's zone (a game after 9 PM PT
