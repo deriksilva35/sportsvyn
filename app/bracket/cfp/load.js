@@ -96,7 +96,7 @@ export async function loadBoard(g, contest, leagueParam, now = new Date()) {
     if (b && !b.missing) standings[id == null ? 'sportsvyn' : `league-${id}`] = standingOf(b);
   }));
   return {
-    rows: boardRowsOf(board), total: board.field, locked, maxPoints: board.maxPoints, picked: board.scope,
+    rows: boardRowsOf(board), total: board.field, locked, maxPoints: board.perfectScore ?? board.maxPoints, picked: board.scope,
     me: board.you ? { rank: board.you.rank, points: board.you.points, maxLeft: board.you.maxLeft } : null,
     boards: buildBoardOptions(board.leagues, standings, '/bracket/cfp'),
   };
