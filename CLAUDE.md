@@ -396,6 +396,27 @@ rounds and boards through lib/db.js, and without it they would be looked for on
 DEV while the stages land on PROD. A run that did not apply says
 "DID NOT APPLY" or "REFUSED" in the journal and emails the tail of its output.
 
+## CFP: the two daily checks (cfb-advance, 6 Dec 2026, standing through the final)
+
+`sportsvyn-cfb-advance.timer` runs the job at 13:00Z AND 20:05Z (12:05 PT). Besides the import, every
+run reads PROD for CFP games CFBD has listed (matches with a cfbd_game_id, cfb POST) and puts the count
+on its journal line: `... / cfbd cfp games N` (`OVERDUE` once past the deadline).
+1. NOT LISTED: CFP_LISTING_DEADLINE (lib/football/advance.js; 2026 = Thu 10 Dec 12:00 PT). At/after it
+   with none listed, the job pushes + emails Derik "CFP games still not in CFBD - run manual fallback",
+   ONCE PER ET DAY until they appear. It NEVER inserts. The fallback is run BY HAND (Derik or a session):
+       set -a && . ./.env.local && set +a
+       node scripts/cfp-manual-schedule.mjs <games.json> --prod            # dry run
+       node scripts/cfp-manual-schedule.mjs <games.json> --prod --apply    # undo file first
+       DATABASE_URL="$PROD_DATABASE_URL" node scripts/cfb-postseason-import.mjs --prod --apply 2026
+   games.json: the 11 announced games (kickoffs with offsets, venues, bowls); the 2026 schedule is in
+   docs/reports/2026-12-06-cfp-launch.md. CFBD rows later adopt the manual rows in place
+   (lib/gridiron/manualAdopt.js), so a round built on them keeps its match ids.
+2. RD 1 OPENED: the run that creates the first_round Run contest pushes + emails Derik "CFP Rd 1 open -
+   turn on RUN_CFP_LOBBY". The job does NOT flip the flag (that needs a Vercel token and a production
+   redeploy from the droplet): Derik, or a session he asks, sets RUN_CFP_LOBBY=on in Vercel production
+   and redeploys. Until then the round is open by link only.
+Read them:  journalctl --user -u 'sportsvyn-cfb-advance@*' -o cat | grep '\[cfb-advance\]'
+
 ## Droplet services run a deployed commit, not the checkout (sun-12 item 7)
 
 The live poller, the daily tick and the MLB advance run from
