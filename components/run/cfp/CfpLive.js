@@ -9,6 +9,7 @@
 // to print, so this reads "Hidden until kickoff" because it has nothing else.
 
 import Link from 'next/link';
+import RunMark from './RunMark.js';
 import { lineupHref } from '../../../lib/run/lineupView.js';
 
 /** The round switcher: one chip per round that exists, the picked one on. Keeps the league and the open entry. */
@@ -25,7 +26,7 @@ export function CfpRoundSwitch({ rounds = [], current = null, base = '/run/cfp',
   );
 }
 
-export default function CfpLive({ rows = [], roundLabel = null, focus = null }) {
+export default function CfpLive({ rows = [], roundLabel = null, focus = null, sport = 'cfb' }) {
   return (
     <>
       <div className="cf-sec"><h2>{roundLabel ?? 'This round'}</h2><small>{rows.length} playing</small></div>
@@ -51,9 +52,12 @@ export default function CfpLive({ rows = [], roundLabel = null, focus = null }) 
                     ) : s.state === 'empty' ? (
                       <div className="cf-who"><b className="cf-hidden">Empty</b></div>
                     ) : (
-                      <div className="cf-who">
-                        <b>{s.name}{s.live ? <span className="cf-badge live">LIVE</span> : null}</b>
-                        <small>{[s.team, s.line].filter(Boolean).join(' · ') || (s.started ? 'no stats yet' : 'yet to kick off')}</small>
+                      <div className="cf-mkrow">
+                        <RunMark team={s.team} sport={sport} size={18} />
+                        <div className="cf-who">
+                          <b>{s.name}{s.live ? <span className="cf-badge live">LIVE</span> : null}</b>
+                          <small>{[s.team, s.line].filter(Boolean).join(' · ') || (s.started ? 'no stats yet' : 'yet to kick off')}</small>
+                        </div>
                       </div>
                     )}
                     <span className="cf-pts">{s.hidden || s.points == null ? '' : s.points}</span>
