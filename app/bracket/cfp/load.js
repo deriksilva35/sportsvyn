@@ -68,7 +68,7 @@ export function gamesFrom(contest, rows = [], tz) {
       const at = match?.kickoffAt ?? announcedAt(contest.season, s.id);
       out[s.id] = { bowl: match?.bowl ?? null, when: at ? dateTimeKickoffLabel(at, { tz, generic: true, tbd: match?.tbd === true }) : null, strip: null };
     } else {
-      out[s.id] = { bowl: match?.bowl ?? null, when: null, strip: stripOf(contest.season, s.id, match) };
+      out[s.id] = { bowl: match?.bowl ?? null, when: null, strip: stripOf(contest.season, s.id, match, tz) };
     }
   }
   return out;
