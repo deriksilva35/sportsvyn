@@ -93,3 +93,23 @@ flow-forward + dependent clear; lock refuses edits (server); scoring + max-left 
 tiebreak order (total, then margin) only after the title is final; tiebreak + brackets hidden until lock
 (server data); house brackets board-only; one run:cfb league on both Run and Bracket boards; the NCAA
 64 shape passes the same engine tests.
+
+## Engine as built (bracket-cfp-engine) - the API the screens read
+Interpretations of this doc (nothing renamed):
+- contests.board is the FIELD ARRAY `[{ seed, teamId, abbr, name, colors }]` (every game's board is an array);
+  the shape rides in `meta.shape` (+ `meta.shapeKey`). `bracketContest()` returns both already built.
+- `bracketContest(sport, season)` -> `{ id, sport, season, shape, clubs, field: Map(seed->teamId), teams: Map(teamId->club), opensAt, locksAt (ISO), settled, meta }`.
+- Entry readers return `{ userId, picks, tiebreak, made, total, complete, submittedAt, handle?, name?, isHouse? }`.
+- `saveBracket({ picks, tiebreak })` (app/actions/bracket.js) -> `{ ok:true, picks, tiebreak, made, total, cleared:[slotIds] }`
+  or `{ ok:false, reason: signed_out|closed|no_contest|locked|bad_picks|bad_tiebreak, line }`. A later pick whose team no
+  longer reaches its slot is dropped and listed in `cleared`; an impossible first-round pick or unknown slot is refused.
+  Tiebreak: both numbers or neither (null / blank = none yet).
+- `bracketBoard(uid, contest, { leagueId })` -> `{ missing:true }` (404) or `{ locked, titleFinal, rows, you, perfectScore, field, scope, leagues, actual }`.
+  row: `{ rank (null before lock), handle, isHouse, isYou, champion:{teamId,abbr,name,colors,eliminated}|null, points, maxLeft,
+  complete, tiebreak:{champ,opp,total}|null, href|null, house, persona, personaName, method }`. Before the lock `champion`,
+  `tiebreak` and `href` are null on every row but yours. Only COMPLETE brackets are rows; `you` is your own entry either way
+  (`made/total/complete/points/maxLeft/rank/champion/tiebreak/onBoard`).
+- `entryView(viewerUid, contest, handle|'me')` -> `null` | `{ hidden:true, handle }` | `{ handle, isYou, isHouse, picks, tiebreak, complete, made, total, points, maxLeft, perSlot, champion, results, shape, ...houseMark }`.
+- Flags: lib/bracketGame/flag.js `bracketCfpOn(env)`, `bracketCfpLobbyOn(env)`, `bracketAccess({ env, userId })`.
+- Settle writes `contest_entries.ranks = { rank, of }` (null for an incomplete bracket); `score`/`max_score` for every entry.
+- 'bracket' joins LEAGUE_GAME_TYPES (GAME_PERIOD 'round'); (run, cfb) leagues alias to (bracket, cfb) in scope.js (GAME_ALIASES).
