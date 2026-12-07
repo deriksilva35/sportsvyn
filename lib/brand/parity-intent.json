@@ -1,14 +1,159 @@
 {
   "changes": [
     {
-      "file": "components/shell/apptab.css",
-      "key": "html[data-appbar]:not([data-clock]) :is( .trk-tabs, .dv-ft, .wkv-bar, .sbd-ft, .sbd-toast, .sx-ft, .e5-lockbar, .lv-bar, .sb-row.you, .nd-bar ) { bottom }",
-      "after": null
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-lv.focus { outline }",
+      "after": "2px solid #1a1650"
     },
     {
-      "file": "components/shell/apptab.css",
-      "key": "html[data-appbar]:not([data-clock]) :is( .trk-tabs, .dv-ft, .wkv-bar, .sbd-ft, .sbd-toast, .sx-ft, .e5-lockbar, .lv-bar, .sb-row.you, .nd-bar, .bc-list ) { bottom }",
-      "after": "calc(calc(63px + env(safe-area-inset-bottom)) + 0px)"
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-lv.focus { outline-offset }",
+      "after": "-2px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk .h:has(.cf-rk-six) { align-items }",
+      "after": "flex-start"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk .h:has(.cf-rk-six) { flex-direction }",
+      "after": "column"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk { min-height }",
+      "after": "44px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk { position }",
+      "after": "relative"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-go { inset }",
+      "after": "0"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-go { position }",
+      "after": "absolute"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-go { z-index }",
+      "after": "0"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-go:focus-visible { outline }",
+      "after": "2px solid #1a1650"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-go:focus-visible { outline-offset }",
+      "after": "-2px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-six { color }",
+      "after": "#1a1650"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-six { flex }",
+      "after": "0 0 auto"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-six { font }",
+      "after": "400 10px/1 ?--font-rubik-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-six { margin-block }",
+      "after": "-4px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-six { padding }",
+      "after": "8px 0"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-six { position }",
+      "after": "relative"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-six { text-decoration }",
+      "after": "underline"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-six { white-space }",
+      "after": "nowrap"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-six { z-index }",
+      "after": "1"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk.hd .c a { align-items }",
+      "after": "center"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk.hd .c a { color }",
+      "after": "inherit"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk.hd .c a { display }",
+      "after": "flex"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk.hd .c a { justify-content }",
+      "after": "flex-end"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk.hd .c a { margin-block }",
+      "after": "-16px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk.hd .c a { min-height }",
+      "after": "44px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk.hd .c a { position }",
+      "after": "relative"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk.hd .c a { text-decoration }",
+      "after": "none"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk.hd .c a { z-index }",
+      "after": "1"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk.hd .c.on a { color }",
+      "after": "#1a1650"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk.hd .c.on a { text-decoration }",
+      "after": "underline"
     }
   ]
 }

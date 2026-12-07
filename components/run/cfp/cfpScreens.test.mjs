@@ -26,7 +26,7 @@ registerHooks({ resolve(spec, ctx, next) {
   return next(spec, ctx);
 } });
 
-let leagueView;
+let leagueView, lineupView;
 let React, act, createRoot, html, M = {}, view, action, nav, leagueAction;
 const roots = new Set();
 before(async () => {
@@ -54,6 +54,8 @@ before(async () => {
   M.BoardsControl = (await import('../../boards/BoardsControl.js')).default;
   view = await import('../../../lib/run/cfpView.js');
   leagueView = await import('../../../lib/run/leagueView.js');
+  lineupView = await import('../../../lib/run/lineupView.js');
+  M.CfpRoundSwitch = (await import('./CfpLive.js')).CfpRoundSwitch;
   action = await import(pathToFileURL(F('action')).href);
   nav = await import(pathToFileURL(F('nav')).href);
   leagueAction = await import(pathToFileURL(F('leagueAction')).href);
@@ -280,7 +282,7 @@ test('SCREEN 5 - live round: rank, "N playing · N to go", points, LINEUP; ANOTH
   assert.doesNotMatch(h, /Rival Secret WR/);
   assert.doesNotMatch(h, /Rival Secret Flex/);
   assert.doesNotMatch(h, /TEN/, 'not even the team of an unlocked pick');
-  assert.equal([...h.matchAll(/Locked in/g)].length - 1, 2, 'two hidden slots (plus the footnote)');
+  assert.equal([...h.matchAll(/Hidden until kickoff/g)].length, 2, 'two hidden slots');
   assert.match(h, /Rival Kicked Off<span class="cf-badge live">LIVE<\/span>/);
   assert.match(h, /My Unlocked QB/, 'your own five is always shown');
   assert.match(h, /1 playing · 2 to go/);
@@ -440,4 +442,86 @@ test('TEST RUN COLUMNS: the heads read the test labels, and the row cells key in
   assert.deepEqual([...doc.querySelectorAll('.cf-rk.hd .c')].map((c) => c.textContent), ['RD 1', 'RD 2']);
   assert.deepEqual([...doc.querySelectorAll('.cf-rk.you .c')].map((c) => c.textContent), ['10', '20']);
   assert.doesNotMatch(doc.body.textContent, /\bWC\b|\bDIV\b|CONF|SB LXI/);
+});
+
+// ---------------------------------------------------------------------------
+// BOARD ROWS OPEN LINEUPS (run-board-lineups)
+// ---------------------------------------------------------------------------
+test('LINEUPS - every board row links to that entry\'s lineup, carrying the round and the league; the house row too', () => {
+  const rows = [
+    { userId: 1, handle: 'ace', rank: 1, points: 80, rounds: {} },
+    { userId: 7, handle: 'me', rank: 2, points: 60, rounds: {} },
+    { userId: 9, handle: 'the Chalk', house: true, rank: 3, points: 40, rounds: {} },
+  ];
+  const doc = new JSDOM(html(M.CfpBoard, { rows, columns: COLS, boards: BOARDS, viewerId: 7, base: '/run/nfl', sport: 'nfl', round: 'divisional', picked: { id: 4, name: 'Silva Family' } })).window.document;
+  const links = [...doc.querySelectorAll('.cf-rk[data-rank] a[data-lineup-link]')];
+  assert.equal(links.length, 3, 'one lineup link per row');
+  assert.deepEqual(links.map((a) => a.getAttribute('href')), [
+    '/run/nfl/live?league=4&entry=1&round=divisional#e-1',
+    '/run/nfl/live?league=4&entry=7&round=divisional#e-7',
+    '/run/nfl/live?league=4&entry=9&round=divisional#e-9',
+  ]);
+  assert.match(links[2].getAttribute('aria-label'), /Chalk/, 'the house row is a link like any other');
+  assert.equal(lineupView.lineupHref({ base: '/run/cfp', entry: 3 }), '/run/cfp/live?entry=3#e-3', 'no round, no league: just the entry');
+});
+
+test('LINEUPS - your own row carries a "Your six" link to the Your six page, and nobody else\'s does', () => {
+  const rows = [{ userId: 1, handle: 'ace', rank: 1, points: 80, rounds: {} }, { userId: 7, handle: 'me', rank: 2, points: 60, rounds: {} }];
+  const doc = new JSDOM(html(M.CfpBoard, { rows, columns: COLS, viewerId: 7, base: '/run/nfl', sport: 'nfl' })).window.document;
+  const six = [...doc.querySelectorAll('a[data-your-six]')];
+  assert.equal(six.length, 1);
+  assert.equal(six[0].textContent, 'Your six');
+  assert.equal(six[0].getAttribute('href'), '/run/nfl');
+  assert.ok(doc.querySelector('.cf-rk.you a[data-your-six]'), 'it is on the you row');
+  assert.equal(new JSDOM(html(M.CfpBoard, { rows, columns: COLS, viewerId: null, base: '/run/nfl' })).window.document.querySelector('a[data-your-six]'), null);
+  assert.equal(doc.querySelector('a a'), null, 'no link inside a link');
+});
+
+test('LINEUPS - a round header switches the round param (and keeps the league)', () => {
+  const doc = new JSDOM(html(M.CfpBoard, { rows: [], columns: COLS, viewerId: 7, base: '/run/nfl', sport: 'nfl', round: 'conference', picked: { id: 4, name: 'S' } })).window.document;
+  const heads = [...doc.querySelectorAll('.cf-rk.hd a[data-round-head]')];
+  assert.deepEqual(heads.map((a) => a.getAttribute('href')), COLS.map((c) => `/run/nfl/board?league=4&round=${c.round}`));
+  assert.equal(doc.querySelector('.cf-rk.hd .c.on a').getAttribute('data-round-head'), 'conference');
+  assert.equal(lineupView.boardRoundHref({ base: '/run/cfp', round: 'quarterfinal' }), '/run/cfp/board?round=quarterfinal');
+  assert.equal(lineupView.roundFromParam(COLS, 'divisional'), 'divisional');
+  assert.equal(lineupView.roundFromParam(COLS, 'nope'), null, 'a round that is not a column is no choice');
+  assert.equal(lineupView.roundFromParam(COLS, undefined), null);
+  assert.equal(lineupView.entryFromParam('12'), 12);
+  assert.equal(lineupView.entryFromParam('12; drop'), null);
+});
+
+test('LINEUPS - the Live view: another reader\'s unlocked slots carry NO player in the data, locked ones are shown, your own six is whole', () => {
+  const entries = [
+    { userId: 7, handle: 'me', lineup: { qb: { playerId: '100', teamId: 10, name: 'Mine Unlocked', team: 'OSU' }, wr1: { playerId: '130', teamId: 12, name: 'Mine Kicked', team: 'UGA' } } },
+    { userId: 8, handle: 'rival', lineup: { qb: { playerId: '120', teamId: 12, name: 'Rival Kicked Off', team: 'UGA' }, wr1: { playerId: '101', teamId: 10, name: 'Rival Secret WR', team: 'OSU' } } },
+    { userId: 9, handle: 'the Chalk', house: true, lineup: { qb: { playerId: '121', teamId: 13, name: 'House Kicked', team: 'IU' }, rb: { playerId: '111', teamId: 11, name: 'House Secret RB', team: 'TEN' } } },
+  ];
+  const rows = view.liveRowsFrom({ entries, rows: [], games: GAMES, viewerId: 7, now: NOW });
+  const by = (id) => rows.find((r) => r.userId === id);
+  // the server data: the object the page serialises
+  const wire = JSON.stringify([by(8), by(9)]);
+  for (const hidden of ['Rival Secret WR', 'House Secret RB', '"101"', '"111"']) assert.ok(!wire.includes(hidden), `${hidden} is not in the data`);
+  assert.ok(wire.includes('Rival Kicked Off') && wire.includes('House Kicked'), 'locked slots are in the data');
+  assert.equal(by(8).slots.find((s) => s.slot === 'wr1').hidden, true);
+  assert.equal(by(8).slots.find((s) => s.slot === 'qb').hidden, false);
+  assert.equal(by(9).slots.find((s) => s.slot === 'rb').hidden, true, 'a house entry follows the same rule');
+  assert.equal(by(9).slots.find((s) => s.slot === 'qb').name, 'House Kicked');
+  // your own: every slot whole, kicked off or not
+  assert.ok(by(7).slots.filter((s) => s.state !== 'empty').every((s) => !s.hidden && s.name));
+  assert.equal(by(7).slots.find((s) => s.slot === 'qb').name, 'Mine Unlocked');
+  // the rendered view, focused on the rival, is open and says why a slot is hidden
+  const doc = new JSDOM(html(M.CfpLive, { rows, roundLabel: 'First Round', focus: 8 })).window.document;
+  assert.equal(doc.querySelector('#e-8 details').hasAttribute('open'), true, 'the focused entry opens');
+  assert.equal(doc.querySelector('#e-9 details').hasAttribute('open'), false);
+  assert.match(doc.querySelector('#e-8 [data-slot="wr1"]').textContent, /Hidden until kickoff/);
+  assert.doesNotMatch(doc.body.innerHTML, /Rival Secret WR|House Secret RB/);
+});
+
+test('LINEUPS - the round switcher: one link per round that exists, the picked one on, entry and league kept', () => {
+  const rounds = [{ round: 'wild_card', short: 'WC' }, { round: 'divisional', short: 'DIV' }];
+  const doc = new JSDOM(html(M.CfpRoundSwitch, { rounds, current: 'divisional', base: '/run/nfl', league: 4, entry: 8 })).window.document;
+  assert.deepEqual([...doc.querySelectorAll('a[data-round]')].map((a) => a.getAttribute('href')), [
+    '/run/nfl/live?league=4&entry=8&round=wild_card#e-8', '/run/nfl/live?league=4&entry=8&round=divisional#e-8']);
+  assert.equal(doc.querySelector('a.on').getAttribute('data-round'), 'divisional');
+  assert.equal(html(M.CfpRoundSwitch, { rounds: [rounds[0]], current: 'wild_card' }), '', 'one round: nothing to switch');
 });

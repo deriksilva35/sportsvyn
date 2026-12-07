@@ -6,16 +6,33 @@
 // IT DRAWS ONLY WHAT IT IS GIVEN. Rows come from lib/run/cfpView.js
 // liveRowsFrom(), whose maskSlot() leaves another reader's not-yet-kicked-off
 // pick out of the object entirely - a hidden slot carries no name, team or id
-// to print, so this reads "Locked in" because it has nothing else.
+// to print, so this reads "Hidden until kickoff" because it has nothing else.
 
-export default function CfpLive({ rows = [], roundLabel = null }) {
+import Link from 'next/link';
+import { lineupHref } from '../../../lib/run/lineupView.js';
+
+/** The round switcher: one chip per round that exists, the picked one on. Keeps the league and the open entry. */
+export function CfpRoundSwitch({ rounds = [], current = null, base = '/run/cfp', league = null, entry = null }) {
+  if (!rounds || rounds.length < 2) return null;
+  return (
+    <div className="cf-chips" aria-label="Rounds" data-round-switch>
+      {rounds.map((r) => (
+        <Link key={r.round} className={`cf-chip${r.round === current ? ' on' : ''}`} data-round={r.round}
+          aria-current={r.round === current ? 'true' : undefined}
+          href={lineupHref({ base, entry, round: r.round, league })}>{r.short}</Link>
+      ))}
+    </div>
+  );
+}
+
+export default function CfpLive({ rows = [], roundLabel = null, focus = null }) {
   return (
     <>
       <div className="cf-sec"><h2>{roundLabel ?? 'This round'}</h2><small>{rows.length} playing</small></div>
       <div className="cf-card" data-live-rows={rows.length}>
         {rows.length ? rows.map((r) => (
-          <div key={r.userId} className={`cf-lv${r.you ? ' you' : ''}`} data-user={r.userId} data-rank={r.rank}>
-            <details>
+          <div key={r.userId} id={`e-${r.userId}`} className={`cf-lv${r.you ? ' you' : ''}${focus != null && String(focus) === String(r.userId) ? ' focus' : ''}`} data-user={r.userId} data-rank={r.rank}>
+            <details open={focus != null && String(focus) === String(r.userId) ? true : undefined}>
               <summary className="cf-lv-row">
                 <span className="n">{r.rank}</span>
                 <span className="h">
@@ -30,7 +47,7 @@ export default function CfpLive({ rows = [], roundLabel = null }) {
                   <div key={s.slot} className="cf-slot" data-slot={s.slot} data-state={s.state}>
                     <span className="cf-pos">{s.label}</span>
                     {s.hidden ? (
-                      <div className="cf-who"><b className="cf-hidden">Locked in</b></div>
+                      <div className="cf-who"><b className="cf-hidden">Hidden until kickoff</b></div>
                     ) : s.state === 'empty' ? (
                       <div className="cf-who"><b className="cf-hidden">Empty</b></div>
                     ) : (
@@ -46,8 +63,10 @@ export default function CfpLive({ rows = [], roundLabel = null }) {
             </details>
           </div>
         )) : <p className="cf-none">Nobody has a six in this round yet.</p>}
+        {focus != null && rows.length && !rows.some((r) => String(r.userId) === String(focus))
+          ? <p className="cf-none" data-no-entry>That entry has no six in this round.</p> : null}
       </div>
-      <p className="cf-note">A pick stays &quot;Locked in&quot; until his team kicks off. Points marked LIVE can still move until the final stats land.</p>
+      <p className="cf-note">A pick stays hidden until his team kicks off. Points marked LIVE can still move until the final stats land.</p>
     </>
   );
 }
