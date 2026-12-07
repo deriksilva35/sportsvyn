@@ -10,7 +10,8 @@ import { bracketBoard, entryView } from '@/lib/bracketGame/board';
 import { entrants } from '@/lib/bracketGame/shape';
 import { stripOf, announcedAt } from '@/lib/bracketGame/schedule';
 import { cfbSeasonOf } from '@/lib/football/advance';
-import { dateTimeLabel, dateTimeKickoffLabel, timeLabel } from '@/lib/time/display';
+import { dateTimeKickoffLabel } from '@/lib/time/display';
+import { contestLockLabel } from '@/lib/time/contestLock';
 import { buildBoardOptions } from '@/lib/run/boardRanks';
 
 export const SPORT = 'cfb';
@@ -25,11 +26,8 @@ export const isLocked = (contest, now = new Date()) => contest != null && now >=
 /** { [teamId]: { name, abbr, seed } } - the field, for the components. */
 export const teamsOf = (contest) => Object.fromEntries((contest.clubs ?? []).map((c) => [c.teamId, { name: c.name ?? c.abbr, abbr: c.abbr, seed: c.seed, colors: c.colors ?? null }]));
 
-/** "Fri Dec 18 · 5:00 PM PT" in the reader's zone. */
-export const lockLabel = (contest, tz) => (contest ? dateTimeLabel(contest.locksAt, { tz, generic: true }) : null);
-
-/** "Fri 5 PM" - the lock's day and hour in the reader's zone, for the nudge (":00" dropped). */
-export const lockShort = (contest, tz) => (contest ? timeLabel(contest.locksAt, { tz, weekday: true, zone: false }).replace(':00 ', ' ') : null);
+/** "Fri Dec 18 · 5:00 PM PT" - THE lock line (lib/time/contestLock.js): the same for every reader, cookie or not. */
+export const lockLabel = (contest) => (contest ? contestLockLabel(contest.locksAt) : null);
 
 /**
  * { [slotId]: { bowl, when, strip } } for every slot. A staged match finds its slot by its two clubs'
@@ -83,7 +81,7 @@ export async function loadPick(g, contest, now = new Date()) {
   return {
     shape: contest.shape, fieldPairs: [...contest.field], teams: teamsOf(contest), games,
     picks: entry?.picks ?? {}, tb: entry?.tiebreak ?? null,
-    locksLabel: lockLabel(contest, g.tz), nudgeWhen: lockShort(contest, g.tz), canEdit: g.access.enter && !isLocked(contest, now),
+    locksLabel: lockLabel(contest), nudgeWhen: lockLabel(contest), canEdit: g.access.enter && !isLocked(contest, now),
   };
 }
 

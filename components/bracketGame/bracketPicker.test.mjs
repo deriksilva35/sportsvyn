@@ -81,15 +81,16 @@ test('an empty bracket: 0 of 11, four round chips, the first round open, later r
   assert.match(h.querySelector('[data-save]').textContent, /SAVE · 0 OF 11/);
 });
 
-test('the nudge: "N of 11 - finish before Fri 5 PM" while unfinished, gone when complete or read-only', async () => {
-  const h = await mount({ picks: { 'R1-5v12': id(5) }, nudgeWhen: 'Fri 5 PM' });
-  assert.equal(h.querySelector('[data-nudge]').textContent, '1 of 11 - finish before Fri 5 PM');
+test('the nudge: "N of 11 - finish before Fri Dec 18 · 5:00 PM PT" while unfinished, gone when complete or read-only', async () => {
+  const { contestLockLabel } = await import('../../lib/time/contestLock.js');
+  const when = contestLockLabel('2026-12-19T01:00:00Z');
+  assert.equal(when, 'Fri Dec 18 · 5:00 PM PT');
+  const h = await mount({ picks: { 'R1-5v12': id(5) }, nudgeWhen: when });
+  assert.equal(h.querySelector('[data-nudge]').textContent, '1 of 11 - finish before Fri Dec 18 · 5:00 PM PT');
   const full = await mount({ picks: CHALK, nudgeWhen: 'Fri 5 PM' });
   assert.ok(!full.querySelector('[data-nudge]'));
   const ro = await mount({ picks: {}, canEdit: false, nudgeWhen: 'Fri 5 PM' });
   assert.ok(!ro.querySelector('[data-nudge]'));
-  const { timeLabel } = await import('../../lib/time/display.js');
-  assert.equal(timeLabel('2026-12-19T01:00:00Z', { tz: 'America/Los_Angeles', weekday: true, zone: false }).replace(':00 ', ' '), 'Fri 5 PM');
 });
 
 test('picking: YOUR PICK marks the team, the count moves, a finished round gets its check', async () => {
