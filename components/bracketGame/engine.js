@@ -1,0 +1,38 @@
+// components/bracketGame/engine.js - THE ONE FILE the screens read the engine through.
+//
+// The pure engine is lib/bracketGame/{shape,picks,score}.js (docs/design/bracket-cfp.md). The
+// screens never import it anywhere else, so a rename on the engine's side is a one-line change
+// here. Client-safe: nothing below touches the database. No bracket arithmetic lives in this
+// file or in the components - it only adapts shapes (a Map for the field, ids for sides).
+
+import * as picksEngine from '../../lib/bracketGame/picks.js';
+
+/** field arrives from the server as [[seed, teamId], ...]; the engine wants Map(seed -> teamId). */
+export const fieldOf = (pairs = []) => new Map(pairs.map(([seed, id]) => [Number(seed), id]));
+
+/** The two team ids that can be picked in a slot ([a, b], null = not decided yet). */
+export function slotTeams(shape, field, picks, slotId) {
+  const o = picksEngine.options(shape, field, picks, slotId) ?? [];
+  const side = (s) => (s == null ? null : (typeof s === 'object' ? (s.teamId ?? s.id ?? null) : s));
+  return [side(o[0]), side(o[1])];
+}
+
+/** setPick: { picks, cleared: [slotId] } - flow-forward, later picks that named a team that can no longer arrive are cleared. */
+export function applyPick(shape, field, picks, slotId, teamId) {
+  const r = picksEngine.setPick(shape, field, picks, slotId, teamId);
+  return { picks: r.picks, cleared: r.cleared ?? [] };
+}
+
+export const progressOf = (shape, picks) => picksEngine.progress(shape, picks);
+export const championOf = (shape, picks) => picksEngine.champion(shape, picks) ?? null;
+export const isComplete = (shape, picks, tb) => picksEngine.complete(shape, picks, tb) === true;
+
+/** Slots of one round, in the shape's order. */
+export const slotsOfRound = (shape, roundKey) => shape.slots.filter((s) => s.round === roundKey);
+
+/** The tiebreak as the engine takes it, or null when either box is blank or not a whole number. */
+export function parseTb(champ, opp) {
+  const ok = (v) => /^\d{1,3}$/.test(String(v ?? '').trim());
+  if (!ok(champ) || !ok(opp)) return null;
+  return { champ: Number(champ), opp: Number(opp) };
+}

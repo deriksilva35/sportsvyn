@@ -1,0 +1,111 @@
+/* app/bracket/cfp/bracket.css - The Bracket · CFP. Sits on top of the Run's
+   cfp.css (header pill, tabs, cards, chips, tiles) and boards.css (the YOUR BOARDS
+   control); only what those do not have lives here. TOKENS ONLY, 44px targets. */
+
+/* ---- progress ---- */
+.bk-prog { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.bk-bar { flex: 1; height: 8px; border-radius: 4px; overflow: hidden; background: var(--arcade-surface-2); border: 1px solid var(--arcade-line); }
+.bk-bar > i { display: block; height: 100%; background: var(--arcade-primary); }
+.bk-prog b { font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+/* ---- round chips ---- */
+.bk-chips { display: flex; gap: 6px; margin: 0 0 6px; }
+.bk-chip { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 6px; cursor: pointer; white-space: nowrap;
+  font: 500 13px var(--font-rubik), sans-serif; color: var(--arcade-primary); background: var(--arcade-page);
+  border: 2px solid var(--arcade-primary); border-radius: 99px; }
+.bk-chip[aria-pressed='true'] { background: var(--arcade-volt); font-weight: 700; }
+
+/* ---- game cards ---- */
+.bk-sec { margin: 14px 0 6px; display: flex; align-items: baseline; }
+.bk-sec h2 { margin: 0; font: 400 13px var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); text-transform: uppercase; }
+.bk-sec small { margin-left: auto; font-size: 12px; color: var(--arcade-muted); }
+.bk-games { display: flex; flex-direction: column; gap: 10px; }
+.bk-game { border: 1.5px solid var(--arcade-line); border-radius: var(--arcade-radius-md); overflow: hidden; background: var(--arcade-page); }
+.bk-game-hd { display: flex; gap: 8px; padding: 6px 12px; background: var(--arcade-surface-2); font-size: 11px; color: var(--arcade-muted); }
+.bk-game-hd span:last-child { margin-left: auto; white-space: nowrap; }
+.bk-team { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 12px; text-align: left; cursor: pointer;
+  font: 500 15px var(--font-rubik), sans-serif; color: var(--arcade-ink); background: var(--arcade-page); border: 0; }
+.bk-team + .bk-team { border-top: 1.5px solid var(--arcade-line); }
+.bk-team[disabled] { cursor: default; }
+.bk-team.tbd { color: var(--arcade-muted); background: var(--arcade-surface); }
+.bk-team.on { background: color-mix(in srgb, var(--arcade-volt) 40%, var(--arcade-page)); font-weight: 700; }
+.bk-seed { font: 400 11px var(--font-rubik-mono), ui-monospace, monospace; width: 22px; flex: 0 0 auto; }
+.bk-nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-mark { font-size: 12px; font-weight: 700; white-space: nowrap; }
+
+/* ---- the clear warning ---- */
+.bk-warn { margin: 12px 0 0; padding: 10px 12px; font-size: 13px; line-height: 1.4; color: var(--arcade-ink);
+  background: var(--arcade-surface); border: 2px solid var(--arcade-coin); border-radius: var(--arcade-radius-md); }
+.bk-warn b { color: var(--arcade-coin); }
+
+/* ---- footer: champion, tiebreak, save ---- */
+.bk-foot { margin: 16px 0 0; padding-top: 12px; border-top: 1.5px solid var(--arcade-line); display: flex; flex-direction: column; gap: 12px; }
+.bk-lbl { display: block; font: 400 9px var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-muted); text-transform: uppercase; }
+.bk-champ { font-size: 14px; font-weight: 700; margin-top: 2px; }
+.bk-champ.none { color: var(--arcade-muted); }
+.bk-tb { display: grid; grid-template-columns: minmax(0, 1fr) 64px 14px 64px minmax(0, 1fr); gap: 6px; align-items: center; margin-top: 6px; }
+.bk-tb .nm { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-tb .nm:first-child { text-align: right; font-weight: 700; }
+.bk-tb .dash { text-align: center; font-weight: 700; }
+.bk-in { width: 100%; min-height: 44px; text-align: center; font: 400 16px var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary);
+  background: var(--arcade-page); border: 2px solid var(--arcade-primary); border-radius: 10px; padding: 8px 4px; }
+.bk-hint { font-size: 12px; color: var(--arcade-muted); margin: 6px 0 0; }
+.bk-save { width: 100%; min-height: 52px; cursor: pointer; font: 400 14px var(--font-rubik-mono), ui-monospace, monospace;
+  background: var(--arcade-volt); color: var(--arcade-primary); border: 2px solid var(--arcade-primary); border-radius: var(--arcade-radius-md); }
+.bk-save[disabled] { background: var(--arcade-surface-2); color: var(--arcade-muted); border-color: var(--arcade-line); cursor: not-allowed; }
+.bk-ok { font-size: 13px; font-weight: 700; color: var(--arcade-up); margin: 0; }
+.bk-cta { display: flex; align-items: center; justify-content: center; min-height: 52px; text-decoration: none; }
+
+/* ---- your bracket: tiles + tree ---- */
+.bk-back { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--arcade-muted); text-decoration: none; }
+.bk-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
+.bk-tile { background: var(--arcade-surface-2); border-radius: var(--arcade-radius-md); padding: 12px; min-width: 0; }
+.bk-tile .l { font: 400 9px var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-muted); text-transform: uppercase; }
+.bk-tile b { display: block; margin-top: 4px; font: 400 22px/1.1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); }
+.bk-tile.champ { background: var(--arcade-primary); }
+.bk-tile.champ .l { color: var(--arcade-volt); }
+.bk-tile.champ b { margin-top: 8px; font-size: 14px; color: var(--arcade-on-primary); overflow-wrap: anywhere; }
+.bk-tile.champ.out b { text-decoration: line-through; }
+.bk-tree-hd, .bk-tree { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.bk-tree-hd { font: 400 8px var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-muted); text-align: center; text-transform: uppercase; }
+.bk-tree { margin-top: 8px; min-height: 360px; }
+.bk-col { display: flex; flex-direction: column; justify-content: space-around; gap: 6px; min-width: 0; }
+.bk-box { font-size: 11px; padding: 6px; border-radius: 8px; border: 1px solid var(--arcade-line); background: var(--arcade-page); color: var(--arcade-ink); min-width: 0; overflow-wrap: anywhere; line-height: 1.25; }
+.bk-box.right { background: color-mix(in srgb, var(--arcade-up) 18%, var(--arcade-page)); border-color: var(--arcade-up); font-weight: 700; }
+.bk-box.wrong, .bk-box.dead { border-color: var(--arcade-live); color: var(--arcade-live); }
+.bk-box.wrong { text-decoration: line-through; }
+.bk-box.empty { color: var(--arcade-muted); background: var(--arcade-surface); }
+.bk-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0 0; font-size: 11px; color: var(--arcade-muted); }
+.bk-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--arcade-line); vertical-align: -1px; margin-right: 4px; }
+.bk-legend i.right { background: color-mix(in srgb, var(--arcade-up) 18%, var(--arcade-page)); border-color: var(--arcade-up); }
+.bk-legend i.wrong { border-color: var(--arcade-live); }
+.bk-hide { padding: 28px 18px; text-align: center; }
+.bk-hide b { display: block; font: 400 14px var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); margin-bottom: 6px; }
+
+/* ---- board ---- */
+.bk-rk { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr) 72px 40px 40px; gap: 6px; align-items: center; min-height: 44px; padding: 11px 12px; border-top: 1.5px solid var(--arcade-line); font-size: 13px; }
+.bk-rk:first-child { border-top: 0; }
+.bk-rk.hd { font: 400 8px/1 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-muted); background: var(--arcade-surface); text-transform: uppercase; }
+.bk-rk.you { background: color-mix(in srgb, var(--arcade-volt) 45%, var(--arcade-page)); }
+.bk-rk .n { font-weight: 700; }
+.bk-rk .who { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.bk-rk .who em { font-style: normal; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-rk .who small { font-size: 11px; font-weight: 500; color: var(--arcade-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bk-rk .ch { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-rk .ch.out { color: var(--arcade-live); text-decoration: line-through; }
+.bk-rk .pt { text-align: right; font-size: 14px; font-weight: 700; }
+.bk-rk .mx { text-align: right; font-size: 12px; color: var(--arcade-muted); }
+.bk-rk.hd .pt, .bk-rk.hd .mx { font-size: inherit; font-weight: 400; color: inherit; }
+.bk-go { position: absolute; inset: 0; z-index: 0; }
+.bk-go:focus-visible { outline: 2px solid var(--arcade-primary); outline-offset: -2px; }
+.bk-bigtiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.bk-bigtiles .t { background: var(--arcade-surface-2); border-radius: var(--arcade-radius-md); padding: 10px 12px; min-width: 0; }
+.bk-bigtiles .t.you { background: var(--arcade-volt); border: 2px solid var(--arcade-primary); }
+.bk-bigtiles b { display: block; font: 400 18px/1.2 var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); }
+.bk-bigtiles span { font-size: 11px; color: var(--arcade-muted); text-transform: uppercase; }
+.bk-bigtiles .you span { color: var(--arcade-primary); font-weight: 700; }
+
+@media (min-width: 720px) {
+  .bk-box { font-size: 13px; padding: 8px; }
+  .bk-tree-hd { font-size: 10px; }
+}
