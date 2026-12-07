@@ -12,11 +12,12 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import RunMark from './RunMark.js';
 import { CfpAddButton } from './CfpButtons.js';
 
 export default function CfpPicker({
   rows = [], contestId = null, slot = null, slotLabel = null, teams = [], days = [],
-  canEnter = false, signinHref = '/signin', base = '/run/cfp',
+  canEnter = false, signinHref = '/signin', base = '/run/cfp', sport = 'cfb',
 }) {
   const [team, setTeam] = useState('all');
   const [day, setDay] = useState('all');
@@ -59,6 +60,7 @@ export default function CfpPicker({
               data-reason={r.reason ?? ''} data-tag={r.tag ?? ''}>
               {/* THE WHOLE ROW BODY IS ONE LINK to his card; ADD stays its sibling (no interactive inside a link). */}
               <Link className="cf-rowlink" href={`${base}/player/${r.playerId}${slot ? `?slot=${slot}` : ''}`}>
+                <RunMark team={r.team} sport={sport} size={28} />
                 <div className="cf-who">
                   <b className="nm">
                     {r.short}

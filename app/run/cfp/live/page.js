@@ -60,7 +60,7 @@ export default async function CfpLivePage({ searchParams, sport = CFP_SPORT }) {
               href={lineupHref({ base: sc.base, round: asked, league: l.id })}>{chipLabel(l)}</Link>
           ))}
         </div>
-        <CfpLive rows={live.rows} roundLabel={roundLabel} focus={entry} />
+        <CfpLive rows={live.rows} roundLabel={roundLabel} focus={entry} sport={sport} />
       </div>
       <SiteFooter />
     </div>

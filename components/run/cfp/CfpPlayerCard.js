@@ -8,6 +8,7 @@
 import { StatusBadge } from './CfpHead.js';
 import { CfpAddButton } from './CfpButtons.js';
 import CfpGameLog from './CfpGameLog.js';
+import RunMark from './RunMark.js';
 import { dateLabel } from '@/lib/time/display';
 import { availabilityLine, summaryLine } from '@/lib/run/footballAvailability';
 
@@ -19,7 +20,7 @@ import { availabilityLine, summaryLine } from '@/lib/run/footballAvailability';
  * @param base  the sport's route base ('/run/cfp'): where a saved ADD goes back to
  * @param tz    the reader's zone for the game dates (null = the ET fallback)
  */
-export default function CfpPlayerCard({ row, card = null, statusAt = null, contestId = null, canEnter = false, base = '/run/cfp', tz = null }) {
+export default function CfpPlayerCard({ row, card = null, statusAt = null, contestId = null, canEnter = false, base = '/run/cfp', tz = null, sport = 'cfb' }) {
   const tiles = card?.tiles ?? [];
   const last5 = Array.isArray(card?.last5) ? card.last5.slice(0, 5) : [];
   const season = Array.isArray(card?.season) ? card.season : last5;
@@ -30,10 +31,13 @@ export default function CfpPlayerCard({ row, card = null, statusAt = null, conte
   return (
     <>
       <div className="cf-card" style={{ padding: '14px' }} data-player={row.playerId}>
+        <div className="cf-mkrow">
+        <RunMark team={row.team} sport={sport} size={28} />
         <div className="cf-who">
           <b style={{ fontSize: '20px' }}>{row.name}<StatusBadge badge={row.badge} /></b>
           <small>{[row.team, row.position, row.seed != null ? `#${row.seed} seed` : null].filter(Boolean).join(' · ')}</small>
           {row.gameLine || row.kickoff ? <small className="cf-game" data-game="1" style={{ whiteSpace: 'normal' }}>{row.gameLine ?? row.kickoff}</small> : null}
+        </div>
         </div>
         <p className="cf-note" data-status-line="1">
           <b>Status: {status}</b>{statusAt ? ` · Updated ${statusAt}` : ''}

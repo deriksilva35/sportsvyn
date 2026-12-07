@@ -62,7 +62,7 @@ export default async function CfpPickPage({ searchParams, sport = CFP_SPORT }) {
           // the engine refuses every swap into it (refuseReason 'game_started').
           <p className="cf-note" data-sealed={slot}>Your {label} is locked - {sealed.name ? `${sealed.name}'s` : 'his'} team has kicked off, so this slot can no longer change.</p>
         ) : view?.phase === 'open' || !view ? (
-          <CfpPicker base={sc.base} rows={rows} contestId={view?.contest?.id ?? null} slot={slot} slotLabel={label}
+          <CfpPicker sport={sport} base={sc.base} rows={rows} contestId={view?.contest?.id ?? null} slot={slot} slotLabel={label}
             teams={teams} days={days} canEnter={g.access.enter && view?.phase === 'open'} signinHref={g.signinHref} />
         ) : (
           <p className="cf-note">Every team in this round has kicked off. Your six is locked - follow it on Live.</p>

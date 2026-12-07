@@ -6,6 +6,7 @@
 import Link from 'next/link';
 import { RoundStrip, StatusBadge } from './CfpHead.js';
 import { CfpClearButton } from './CfpButtons.js';
+import RunMark from './RunMark.js';
 import BoardsControl from '../../boards/BoardsControl.js';
 
 /**
@@ -35,10 +36,13 @@ export default function CfpFive({
           <div key={s.slot} className="cf-slot" data-slot={s.slot} data-filled={s.playerId != null ? '1' : '0'}>
             <span className="cf-pos">{s.label}</span>
             {s.playerId != null ? (
-              <div className="cf-who">
-                <b>{s.name}<StatusBadge badge={s.badge} /></b>
-                <small>{[s.team, s.position].filter(Boolean).join(' · ')}</small>
-                {s.gameLine ? <small className="cf-game" data-game="1" style={{ whiteSpace: 'normal' }}>{s.gameLine}</small> : null}
+              <div className="cf-mkrow">
+                <RunMark team={s.team} sport={sport} size={28} />
+                <div className="cf-who">
+                  <b>{s.name}<StatusBadge badge={s.badge} /></b>
+                  <small>{[s.team, s.position].filter(Boolean).join(' · ')}</small>
+                  {s.gameLine ? <small className="cf-game" data-game="1" style={{ whiteSpace: 'normal' }}>{s.gameLine}</small> : null}
+                </div>
               </div>
             ) : (
               <div className="cf-who">
