@@ -31,7 +31,13 @@
 ## Held / open
 - #159 run-board-lineups (tappable board rows -> Live lineup, hidden until kickoff, Your six link):
   CI green at c35ca227, WAITING ON DERIK'S OK. Merge pinned to that head (merge commit), then prod READY.
-- The Bracket (CFP bracket game): no spec found; Derik to send picks/scoring/screens.
+- The Bracket (CFP bracket game): BUILT, in PR #163 (branch bracket-cfp-screens), not yet merged.
+  Spec docs/design/bracket-cfp.md; locked mocks docs/design/mocks/bracket-cfp/{BracketPick,BracketTree,
+  BracketBoard}.dc.html (on the branch). Engine lib/bracketGame/, screens /bracket/cfp (+ /board, /how,
+  /[handle]), cfb-advance hook, no migration. 10/20/40/80 = 280; ties by title total miss, then margin.
+  DEV settle run: docs/reports/2026-12-07-bracket-dev-settle.md. Merges on Derik's OK at its pinned head.
+  NOTHING LIVE: BRACKET_CFP and BRACKET_CFP_LOBBY are off on preview and production, so /bracket/cfp is
+  admin-only (404 to readers) even after merge, until Derik says turn it on.
 - #114 coins-drum-2: draft, held behind COINS.
 - Pick-screen day chips are keyed by ET day but labelled in the viewer's zone (a game after 9 PM PT
   would sit under the next day's chip). Not hit by this CFP schedule.
