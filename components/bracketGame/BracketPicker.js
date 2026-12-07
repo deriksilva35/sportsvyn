@@ -104,7 +104,7 @@ export default function BracketPicker({
       </div>
 
       <div className="bk-sec">
-        <h2>{slots.length > 1 && !/s$/.test(round.label) ? `${round.label}s` : round.label}</h2>
+        <h2>{slots.length > 1 && !/(s|round)$/i.test(round.label) ? `${round.label}s` : round.label}</h2>
         <small>{round.points} pts each</small>
       </div>
 
