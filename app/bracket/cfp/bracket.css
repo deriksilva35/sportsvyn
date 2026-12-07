@@ -47,6 +47,8 @@
 .bk-bx { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .bk-bx .bk-mk { margin-right: 0; }
 .bk-bx .t { min-width: 0; }
+/* A PHONE'S TREE BOX IS ~80px: seed + stored abbreviation ("6 TENN"), never a name broken mid-word. */
+.bk-bx .full { display: none; }
 .bk-champ.none { color: var(--arcade-muted); }
 .bk-tb { display: grid; grid-template-columns: minmax(0, 1fr) 64px 14px 64px minmax(0, 1fr); gap: 6px; align-items: center; margin-top: 6px; }
 .bk-tb .nm { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -114,5 +116,7 @@
 
 @media (min-width: 720px) {
   .bk-box { font-size: 13px; padding: 8px; }
+  .bk-bx .full { display: inline; }
+  .bk-bx .ab { display: none; }
   .bk-tree-hd { font-size: 10px; }
 }

@@ -66,7 +66,7 @@ test('tree: green right, red struck wrong, red dead, grey open - by the engine v
   assert.match(h, /data-slot="S1" data-state="right"/);
   assert.match(h, /data-slot="S2" data-state="wrong"/);
   assert.match(h, /data-slot="F" data-state="open"/);
-  assert.match(h, /class="bk-box wrong"[^>]*><span class="bk-bx"><span class="t">3 Texas</);
+  assert.match(h, /class="bk-box wrong"[^>]*><span class="bk-bx"><span class="t"><span class="full">3 Texas</);
   assert.match(h, /data-tile="points"><div class="l">POINTS<\/div><b>10</);
   assert.match(h, /data-tile="maxleft"><div class="l">MAX LEFT<\/div><b>30</);
   assert.match(h, /<div class="l">CHAMP<\/div><b>GEORGIA</);
@@ -170,7 +170,7 @@ test('tree on the CFP shape: R1 4 -> QF 4 -> SF 2 -> title 1, each a column of t
     'QF-1': T(9), 'QF-4': T(12), 'QF-2': T(10), 'QF-3': T(11), 'SF-14': T(12), 'SF-23': T(10), F: T(12) };
   const h = html(M.Tree, { shape, teams, picks, per: {}, champId: T(12) });
   const dom = new JSDOM(h).window.document;
-  const col = (k) => [...dom.querySelectorAll(`.bk-col[data-round="${k}"] .bk-box`)].map((b) => b.firstChild.textContent);
+  const col = (k) => [...dom.querySelectorAll(`.bk-col[data-round="${k}"] .bk-box`)].map((b) => b.querySelector('.full').textContent);
   assert.deepEqual(col('first_round'), ['9 Club9', '12 Club12', '10 Club10', '11 Club11']);
   assert.deepEqual(col('quarterfinal'), ['9 Club9', '12 Club12', '10 Club10', '11 Club11'], 'QF winners, not the bye seeds');
   assert.deepEqual(col('semifinal'), ['12 Club12', '10 Club10']);
@@ -202,6 +202,11 @@ test('HELMETS: the scoreboard TeamMark wherever a team appears - tree boxes 18px
     { handle: 'ben', rank: 1, points: 0, maxLeft: 80, champ: null }], boards: [] });
   assert.match(b, /class="ch"><span class="bk-mk" data-mark="UGA"><img[^>]*width="18"[^>]*\/><\/span>Georgia</);
   assert.match(b, /class="ch">–</, 'no champion, no mark');
+  // a phone shows seed + stored abbreviation in a tree box (no mid-word break); 720px and up the full name
+  assert.match(h, /<span class="full">6 TENN<\/span><span class="ab">6 TENN<\/span>/);
+  const css = (await import('node:fs')).readFileSync(new URL('../../app/bracket/cfp/bracket.css', import.meta.url), 'utf8');
+  assert.match(css, /\.bk-bx \.full \{ display: none; \}/);
+  assert.match(css, /@media \(min-width: 720px\) \{[^}]*\}[^@]*\.bk-bx \.full \{ display: inline; \}\s*\.bk-bx \.ab \{ display: none; \}/);
   // a club with no helmet takes TeamMark's own fallback (its colours)
   const fb = html(M.Tree, { shape, teams: { ...teams, 301: { ...teams[301], abbr: 'ZZZ' } }, picks, per: {}, champId: 301 });
   assert.match(fb, /data-mark="ZZZ"><svg[^>]*data-teammark="circle"/);

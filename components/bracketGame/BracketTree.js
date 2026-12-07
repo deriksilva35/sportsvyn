@@ -71,7 +71,7 @@ export default function BracketTree({
               const [sa, sb] = matchupSeeds(s, picks, teams);
               return (
                 <div key={s.id} className={`bk-box ${st}`} data-slot={s.id} data-state={st}>
-                  {t == null ? '–' : <span className="bk-bx"><BkMark team={teams[t]} size={18} /><span className="t">{`${teams[t]?.seed ?? ''} ${nameOf(t)}`.trim()}</span></span>}
+                  {t == null ? '–' : <span className="bk-bx"><BkMark team={teams[t]} size={18} /><span className="t"><span className="full">{`${teams[t]?.seed ?? ''} ${nameOf(t)}`.trim()}</span><span className="ab">{`${teams[t]?.seed ?? ''} ${teams[t]?.abbr ?? nameOf(t)}`.trim()}</span></span></span>}
                   <small className="bk-vs" data-vs={s.id}>{sa ?? '?'} v {sb ?? '?'}</small>
                 </div>
               );
