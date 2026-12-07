@@ -454,6 +454,15 @@ running ...` (its ticket quotes it), THIS session writes the quoted `  - blocked
 line under that job in docs/crew/data-queue.md, in a small PR, merge commit. The script skips a blocked job
 without running it until the line is removed; remove it (small PR) once the job's script is fixed.
 
+## Dev and preview servers bind 127.0.0.1 ONLY, always (security, 7 Dec 2026)
+
+This droplet has a public IP. A `next dev` / `next start` on the default host listens on every interface
+and is reachable from the internet (CrewOS flagged :3923 on 7 Dec). Every dev or preview server -
+`npm run dev`/`npm start` (both pass `-H 127.0.0.1`), a bare `npx next dev -p <port>`, and every builder or
+screenshot script - is started with `-H 127.0.0.1`. Check after starting:
+    ss -ltnp | grep <port>      # must show 127.0.0.1:<port>, never 0.0.0.0 or *
+Stop it by its PID when the relay is done. A builder brief that starts a server must say this.
+
 ## Processes on the shared droplet
 
 Never kill processes by name or pattern (pkill -f, killall). Stop only processes this session started, by their PID. All projects share this droplet.
