@@ -20,6 +20,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import BkMark from './BkMark.js';
 import { fieldOf, slotTeams, applyPick, progressOf, championOf, isComplete, slotsOfRound, parseTb, roundOfSlot, titleSlotOf } from './engine.js';
 import { roundWord } from './BracketHead.js';
 import { saveBracketCall } from './actions.js';
@@ -127,6 +128,7 @@ export default function BracketPicker({
                 ) : (
                   <button key={t} type="button" className={`bk-team${on ? ' on' : ''}`} aria-pressed={on} disabled={!canEdit}
                     data-team={t} onClick={() => pick(s.id, t)}>
+                    <BkMark team={teams[t]} size={28} />
                     <span className="bk-seed">{teams[t]?.seed ?? ''}</span>
                     <span className="bk-nm">{nameOf(t)}</span>
                     {on ? <span className="bk-mark">YOUR PICK</span> : null}
@@ -152,14 +154,14 @@ export default function BracketPicker({
         <div data-champion="1">
           <span className="bk-lbl">YOUR CHAMPION</span>
           {champId != null
-            ? <div className="bk-champ">{nameOf(champId)}</div>
+            ? <div className="bk-champ"><BkMark team={teams[champId]} size={28} />{nameOf(champId)}</div>
             : <div className="bk-champ none">Pick the title game to set it</div>}
         </div>
 
         <div>
           <span className="bk-lbl">TIEBREAK · GUESS THE TITLE GAME SCORE</span>
           <div className="bk-tb">
-            <span className="nm">{nameOf(champId) ?? 'Your champ'}</span>
+            <span className="nm"><BkMark team={teams[champId]} size={18} />{nameOf(champId) ?? 'Your champ'}</span>
             <input className="bk-in" type="text" inputMode="numeric" placeholder="31" maxLength={3} value={champIn}
               aria-label={`${nameOf(champId) ?? 'Your champion'}'s points`} disabled={!canEdit}
               onChange={(e) => setChampIn(e.target.value.replace(/\D/g, ''))} data-tb="champ" />
@@ -167,7 +169,7 @@ export default function BracketPicker({
             <input className="bk-in" type="text" inputMode="numeric" placeholder="24" maxLength={3} value={oppIn}
               aria-label={`${nameOf(oppId) ?? 'Opponent'}'s points`} disabled={!canEdit}
               onChange={(e) => setOppIn(e.target.value.replace(/\D/g, ''))} data-tb="opp" />
-            <span className="nm">{nameOf(oppId) ?? 'Opponent'}</span>
+            <span className="nm"><BkMark team={teams[oppId]} size={18} />{nameOf(oppId) ?? 'Opponent'}</span>
           </div>
           <p className="bk-hint">Ties go to the closest total (31 + 24 = 55). Still tied: closest winning margin.</p>
         </div>

@@ -15,6 +15,7 @@
 
 import Link from 'next/link';
 import { treeColumns } from './engine.js';
+import BkMark from './BkMark.js';
 
 const STATE = (per, slotId, picked) => (picked == null ? 'empty' : (per?.[slotId] ?? 'open'));
 
@@ -53,7 +54,7 @@ export default function BracketTree({
       <div className="bk-tiles">
         <div className="bk-tile" data-tile="points"><div className="l">POINTS</div><b>{points}</b></div>
         <div className="bk-tile" data-tile="maxleft"><div className="l">MAX LEFT</div><b>{maxLeft}</b></div>
-        <div className={`bk-tile champ${champOut ? ' out' : ''}`} data-tile="champ"><div className="l">CHAMP</div><b>{nameOf(champId)?.toUpperCase() ?? '–'}</b></div>
+        <div className={`bk-tile champ${champOut ? ' out' : ''}`} data-tile="champ"><div className="l">CHAMP</div><b><BkMark team={teams[champId]} size={28} />{nameOf(champId)?.toUpperCase() ?? '–'}</b></div>
       </div>
 
       {guess ? <p className="cf-note" data-guess="1" style={{ margin: '0 0 12px' }}>Title guess {guess}</p> : null}
@@ -70,7 +71,7 @@ export default function BracketTree({
               const [sa, sb] = matchupSeeds(s, picks, teams);
               return (
                 <div key={s.id} className={`bk-box ${st}`} data-slot={s.id} data-state={st}>
-                  {t == null ? '–' : `${teams[t]?.seed ?? ''} ${nameOf(t)}`.trim()}
+                  {t == null ? '–' : <span className="bk-bx"><BkMark team={teams[t]} size={18} /><span className="t">{`${teams[t]?.seed ?? ''} ${nameOf(t)}`.trim()}</span></span>}
                   <small className="bk-vs" data-vs={s.id}>{sa ?? '?'} v {sb ?? '?'}</small>
                 </div>
               );

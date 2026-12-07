@@ -66,7 +66,7 @@ test('tree: green right, red struck wrong, red dead, grey open - by the engine v
   assert.match(h, /data-slot="S1" data-state="right"/);
   assert.match(h, /data-slot="S2" data-state="wrong"/);
   assert.match(h, /data-slot="F" data-state="open"/);
-  assert.match(h, /class="bk-box wrong"[^>]*>3 Texas</);
+  assert.match(h, /class="bk-box wrong"[^>]*><span class="bk-bx"><span class="t">3 Texas</);
   assert.match(h, /data-tile="points"><div class="l">POINTS<\/div><b>10</);
   assert.match(h, /data-tile="maxleft"><div class="l">MAX LEFT<\/div><b>30</);
   assert.match(h, /<div class="l">CHAMP<\/div><b>GEORGIA</);
@@ -183,4 +183,26 @@ test('tree on the CFP shape: R1 4 -> QF 4 -> SF 2 -> title 1, each a column of t
   assert.deepEqual([...dom.querySelectorAll('.bk-tree-hd span')].map((x) => x.textContent), ['R1 · 10', 'QF · 20', 'SF · 40', 'TITLE · 80']);
   assert.deepEqual(matchupSeeds(shape.slots.find((x) => x.id === 'QF-1'), {}, teams), [1, null]);
   assert.equal(treeTag({ key: 'round_of_32' }, 1, 6), 'R2', 'another shape: R<n>, TITLE last');
+});
+
+test('HELMETS: the scoreboard TeamMark wherever a team appears - tree boxes 18px, champion tile 28px, board CHAMP 18px', async () => {
+  const { cfpShape } = await import('../../lib/bracketGame/shape.js');
+  const shape = cfpShape();
+  const ABBR = ['UGA', 'UTAH', 'ND', 'WAKE', 'TEX', 'TENN', 'MIA', 'BYU', 'IU', 'TTU', 'IOWA', 'BOIS'];
+  const teams = Object.fromEntries(ABBR.map((a, i) => [300 + i + 1, { name: a, abbr: a, seed: i + 1, colors: { primary: '#111111', secondary: '#eeeeee' } }]));
+  const picks = { 'R1-8v9': 308, 'R1-5v12': 305, 'R1-7v10': 307, 'R1-6v11': 306, 'QF-1': 301, 'QF-4': 304, 'QF-2': 302, 'QF-3': 303, 'SF-14': 301, 'SF-23': 302, F: 301 };
+  const h = html(M.Tree, { shape, teams, picks, per: {}, champId: 301 });
+  assert.equal((h.match(/class="bk-box[^"]*"[^>]*><span class="bk-bx"><span class="bk-mk" data-mark="[A-Z]+"><img[^>]*width="18"/g) ?? []).length, 11, 'every tree box, 18px');
+  assert.match(h, /data-tile="champ">.*?<span class="bk-mk" data-mark="UGA"><img[^>]*src="\/headgear\/cfb\/UGA@1x\.webp"[^>]*width="28"/);
+  // all twelve of the 2026 field have a CFB helmet (the list is lib/teams/headgear.js's)
+  const { HEADGEAR } = await import('../../lib/teams/headgear.js');
+  assert.deepEqual(ABBR.filter((a) => !HEADGEAR.cfb.has(a)), []);
+  // board CHAMP column
+  const b = html(M.Board, { rows: [{ handle: 'amy', rank: 1, points: 0, maxLeft: 280, champ: { name: 'Georgia', abbr: 'UGA', colors: null, out: false } },
+    { handle: 'ben', rank: 1, points: 0, maxLeft: 80, champ: null }], boards: [] });
+  assert.match(b, /class="ch"><span class="bk-mk" data-mark="UGA"><img[^>]*width="18"[^>]*\/><\/span>Georgia</);
+  assert.match(b, /class="ch">–</, 'no champion, no mark');
+  // a club with no helmet takes TeamMark's own fallback (its colours)
+  const fb = html(M.Tree, { shape, teams: { ...teams, 301: { ...teams[301], abbr: 'ZZZ' } }, picks, per: {}, champId: 301 });
+  assert.match(fb, /data-mark="ZZZ"><svg[^>]*data-teammark="circle"/);
 });

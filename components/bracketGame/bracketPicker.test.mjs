@@ -124,7 +124,9 @@ test('a change that clears later picks says so, naming each one', async () => {
 
 test('the champion and the tiebreak: the footer, the server words, what is sent', async () => {
   const h = await mount({ picks: CHALK, tb: { champ: 31, opp: 24 } });
-  assert.match(h.querySelector('[data-champion]').textContent, /YOUR CHAMPION\s*Georgia/);
+  const champ = h.querySelector('[data-champion]').cloneNode(true);
+  champ.querySelectorAll('.bk-mk').forEach((m) => m.remove());   // the mark's fallback disc prints letters
+  assert.match(champ.textContent, /YOUR CHAMPION\s*Georgia/);
   assert.match(h.textContent, /Ties go to the closest total \(31 \+ 24 = 55\)\. Still tied: closest winning margin\./);
   assert.equal(h.querySelector('[data-tb="champ"]').value, '31');
   assert.equal(h.querySelector('[data-tb="opp"]').value, '24');
@@ -228,3 +230,20 @@ test('THE PLAY CARD is listed only by BRACKET_CFP_LOBBY (with the game open); op
   assert.equal(bracketItem(e, null, IN()), null);
 });
 const IN = () => ({ signedIn: true, now: new Date() });
+
+test('HELMETS on the pick screen: 28px left of seed + name in every team row and the champion; 18px in the tiebreak row', async () => {
+  const h = await mount({ picks: CHALK });
+  // a helmet is an <img width>, a fallback disc a <span style="width">: the size either way
+  const px = (el) => el.getAttribute('width') ?? String(parseInt(el.style.width, 10));
+  const rows = [...h.querySelectorAll('.bk-team:not(.tbd)')];
+  assert.ok(rows.length > 0);
+  for (const r of rows) {
+    const first = r.firstElementChild;
+    assert.equal(first.className, 'bk-mk', 'the mark comes first, before the seed');
+    assert.equal(px(first.querySelector('[data-teammark]')), '28');
+  }
+  assert.equal(px(h.querySelector('[data-champion] .bk-champ .bk-mk [data-teammark]')), '28');
+  const tb = [...h.querySelectorAll('.bk-tb .nm .bk-mk [data-teammark]')];
+  assert.equal(tb.length, 2, 'champion and opponent in the tiebreak row');
+  assert.ok(tb.every((x) => px(x) === '18'));
+});

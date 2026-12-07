@@ -23,7 +23,7 @@ export async function readContest(now = new Date()) {
 export const isLocked = (contest, now = new Date()) => contest != null && now >= new Date(contest.locksAt);
 
 /** { [teamId]: { name, abbr, seed } } - the field, for the components. */
-export const teamsOf = (contest) => Object.fromEntries((contest.clubs ?? []).map((c) => [c.teamId, { name: c.name ?? c.abbr, abbr: c.abbr, seed: c.seed }]));
+export const teamsOf = (contest) => Object.fromEntries((contest.clubs ?? []).map((c) => [c.teamId, { name: c.name ?? c.abbr, abbr: c.abbr, seed: c.seed, colors: c.colors ?? null }]));
 
 /** "Fri Dec 18 · 5:00 PM PT" in the reader's zone. */
 export const lockLabel = (contest, tz) => (contest ? dateTimeLabel(contest.locksAt, { tz, generic: true }) : null);
@@ -93,7 +93,7 @@ const guessOf = (tb) => (tb ? `${tb.champ}-${tb.opp} · ${tb.total ?? tb.champ +
 export function boardRowsOf(board) {
   return board.rows.map((r) => ({
     handle: r.handle, isYou: r.isYou, house: r.isHouse === true || r.house === true, rank: r.rank, points: r.points, maxLeft: r.maxLeft,
-    champ: r.champion ? { name: r.champion.name ?? r.champion.abbr, out: r.champion.eliminated === true } : null,
+    champ: r.champion ? { name: r.champion.name ?? r.champion.abbr, abbr: r.champion.abbr ?? null, colors: r.champion.colors ?? null, out: r.champion.eliminated === true } : null,
     guess: guessOf(r.tiebreak), href: r.href ?? null,
   }));
 }

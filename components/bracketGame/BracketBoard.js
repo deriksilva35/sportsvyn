@@ -8,6 +8,7 @@
 // is tappable by the same stretched-link pattern as the Run's board rows (the Run board PR, .cf-rk-go).
 // HOUSE rows are marked "· house" and never count for prizes.
 
+import BkMark from './BkMark.js';
 import Link from 'next/link';
 import BoardsControl from '../boards/BoardsControl.js';
 
@@ -47,7 +48,7 @@ export default function BracketBoard({ rows = [], me = null, boards = [], picked
               <em>{mine(r) ? 'You' : r.handle}{r.house ? <small> · house</small> : null}</em>
               {r.guess ? <small data-guess="1">Title guess {r.guess}</small> : null}
             </span>
-            <span className={`ch${r.champ?.out ? ' out' : ''}`}>{r.champ?.name ?? '–'}</span>
+            <span className={`ch${r.champ?.out ? ' out' : ''}`}>{r.champ ? <BkMark team={r.champ} size={18} /> : null}{r.champ?.name ?? '–'}</span>
             <span className="pt">{r.points}</span>
             <span className="mx">{r.maxLeft}</span>
           </div>
