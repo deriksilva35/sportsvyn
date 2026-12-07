@@ -6,7 +6,9 @@
 // Sportsvyn board, openly tagged, and never count for a prize. A private league is its
 // members only - no house filler.
 
+import Link from 'next/link';
 import BoardsControl from '../../boards/BoardsControl.js';
+import { lineupHref, boardRoundHref } from '../../../lib/run/lineupView.js';
 
 const ordinal = (n) => {
   const s = ['th', 'st', 'nd', 'rd']; const v = n % 100;
@@ -20,12 +22,14 @@ const cell = (c) => (c == null ? '–' : c.kind === 'set' ? 'set' : c.kind === '
  * @param boards    buildBoardOptions() - the control's boards, each with the reader's rank
  * @param picked    the league in view, or null for Sportsvyn
  * @param roundsLeft rounds not yet settled
+ * @param round      the round column picked (?round=), or null: row links open the lineup for it
  */
-export default function CfpBoard({ rows = [], columns = [], boards = [], picked = null, viewerId = null, roundsLeft = 0, preview = false, liveRound = null, base = '/run/cfp', sport = 'cfb', signinHref = '/signin' }) {
+export default function CfpBoard({ rows = [], columns = [], boards = [], picked = null, viewerId = null, roundsLeft = 0, preview = false, liveRound = null, round = null, base = '/run/cfp', sport = 'cfb', signinHref = '/signin' }) {
   const me = rows.find((r) => String(r.userId) === String(viewerId)) ?? null;
   // A TEST run's heads are long ("TEST RD 1"): wider columns, however many there are.
   const gridVars = { '--cols': columns.length, '--cw': columns.some((c) => String(c.short).length > 4) ? '48px' : '38px' };
   const top = rows.slice(0, 50);
+  const league = picked?.id ?? null;
   const shown = me && !top.includes(me) ? [...top, me] : top;
   return (
     <>
@@ -45,13 +49,21 @@ export default function CfpBoard({ rows = [], columns = [], boards = [], picked 
       <div className="cf-card" data-board-rows={rows.length}>
         <div className="cf-rk hd" style={gridVars}>
           <span>#</span><span>PLAYER</span>
-          {columns.map((c) => <span key={c.round} className="c">{c.short}</span>)}
+          {columns.map((c) => (
+            <span key={c.round} className={`c${round === c.round ? ' on' : ''}`}>
+              <Link href={boardRoundHref({ base, round: c.round, league })} data-round-head={c.round}
+                aria-label={`Open the ${c.label ?? c.short} lineups`} aria-current={round === c.round ? 'true' : undefined}>{c.short}</Link>
+            </span>
+          ))}
           <span className="t">TOTAL</span>
         </div>
         {shown.length ? shown.map((r) => (
           <div key={r.userId} className={`cf-rk${String(r.userId) === String(viewerId) ? ' you' : ''}`} style={gridVars} data-rank={r.rank} data-house={r.house ? '1' : '0'}>
+            <Link className="cf-rk-go" data-lineup-link href={lineupHref({ base, entry: r.userId, round, league })}
+              aria-label={`${String(r.userId) === String(viewerId) ? 'Your' : `${r.handle}'s`} lineup`} />
             <span className="n">{r.rank}</span>
-            <span className="h"><em>{String(r.userId) === String(viewerId) ? 'you' : r.handle}</em>{r.house ? <small> · house</small> : null}</span>
+            <span className="h"><em>{String(r.userId) === String(viewerId) ? 'you' : r.handle}</em>{r.house ? <small> · house</small> : null}
+              {String(r.userId) === String(viewerId) ? <Link className="cf-rk-six" data-your-six href={base}>Your six</Link> : null}</span>
             {columns.map((c) => (
               <span key={c.round} className={`c${liveRound === c.round && r.rounds?.[c.round]?.kind === 'live' ? ' live' : ''}`}>{cell(r.rounds?.[c.round])}</span>
             ))}
@@ -59,6 +71,7 @@ export default function CfpBoard({ rows = [], columns = [], boards = [], picked 
           </div>
         )) : <p className="cf-none">Nobody has set a six yet.</p>}
       </div>
+      <p className="cf-note">Tap a name to open the live round and see any lineup. Tap a round to pick which one it opens to.</p>
       <p className="cf-note">
         Every entry is on the Sportsvyn board automatically, and the same six scores in every league you are in.
         Private leagues are members only. House entries play only on the Sportsvyn board, are marked, and never count for prizes.{preview ? ' Preview rounds never count toward The Run totals.' : ''}

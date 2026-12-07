@@ -24,6 +24,7 @@ import { runBoardOptions } from '@/lib/run/boardRanks';
 import { cfpShort, CFP_SPORT } from '@/lib/run/cfpView';
 import { runSport, seasonNowFor } from '@/lib/run/sports';
 import { screenOf } from '@/lib/run/footballScreens';
+import { roundFromParam } from '@/lib/run/lineupView';
 import CfpHead from '@/components/run/cfp/CfpHead';
 import CfpBoard from '@/components/run/cfp/CfpBoard';
 import { cfpGate } from '../gate';
@@ -66,6 +67,8 @@ export default async function CfpBoardPage({ searchParams, sport = CFP_SPORT }) 
   // way runBoard keys a preview round (meta.roundIndex), not WC/DIV/CONF/SB.
   const columns = (g.preview ? previewColumns(sport, tests) : null)
     ?? roundColumnsFor(sport).map((c) => ({ ...c, short: cfpShort(c.round, sport) }));
+  // ?round= is the round the row links open to; a value that is not a column is no choice.
+  const round = roundFromParam(columns, q.round);
   // A TEST run counts its own rounds (2 for NFL TEST), not the real four (3 Dec).
   const roundsLeft = g.preview && tests.length ? previewRoundsLeft(tests) : runSport(sport).rounds.length - done.length;
 
@@ -76,7 +79,7 @@ export default async function CfpBoardPage({ searchParams, sport = CFP_SPORT }) 
         <CfpHead tab="board" title="Board" preview={g.preview} sport={sport} sub="One six a round, on every board you are on." />
         {live.liveContestId != null ? <LiveRefresh everyMs={60_000} /> : null}
         <CfpBoard rows={live.rows} columns={columns} boards={boards} picked={picked} viewerId={g.uid}
-          roundsLeft={roundsLeft} preview={g.preview} liveRound={live.liveRound} base={sc.base}
+          roundsLeft={roundsLeft} preview={g.preview} liveRound={live.liveRound} round={round} base={sc.base}
           sport={sport} signinHref={g.signinHref} />
       </div>
       <SiteFooter />
