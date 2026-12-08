@@ -9,7 +9,7 @@
 // A league's JOIN is that league's pick-a-bracket step (Join3). Signed out, every JOIN signs in first. The
 // server decides everything (lib/bracketGame/placements.js); this only asks and shows its sentence.
 //
-// The navy head ("PICK ALL 11 PLAYOFF GAMES · Free · Locks ...") is the page's BracketHead (hubHead()).
+// The navy head ("PICK ALL 11 PLAYOFF GAMES · Free · Locks ...") is the page's BracketHead (hubHead() in lib/bracketGame/hrefs.js - a client module's export cannot be called on the server).
 // Props: signedIn, signinHref, canEdit, hasBrackets,
 //   sportsvyn { entrants, used, cap }, leagues [{ id, name, crew, rulesLine, cap, entrants, used }], actions { enter }
 
@@ -17,14 +17,9 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { contestActions } from './actions.js';
-import { bracketHref } from '../../lib/bracketGame/hrefs.js';
+import { bracketHref, leagueJoinHref, sportsvynJoinHref } from '../../lib/bracketGame/hrefs.js';
 
-export const JOIN_BASE = '/bracket/cfp/join';
-export const leagueJoinHref = (id) => `${JOIN_BASE}?league=${id}`;
-export const sportsvynJoinHref = `${JOIN_BASE}?to=sportsvyn`;
 const n = (x) => Number(x ?? 0).toLocaleString('en-US');
-/** The page head's words for the game page: { title, sub }. */
-export const hubHead = (total, locksLabel) => ({ title: `PICK ALL ${total} PLAYOFF GAMES`, sub: locksLabel ? `Free · Locks ${locksLabel}` : 'Free' });
 const brackets = (k) => `${k} bracket${k === 1 ? '' : 's'}`;
 
 export default function ContestsHub({

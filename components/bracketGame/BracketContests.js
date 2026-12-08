@@ -20,7 +20,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { contestActions } from './actions.js';
 
-export const SAVED_EVENT = 'bk:saved';
+const SAVED_EVENT = 'bk:saved';
 const skipKey = (id) => `bk-join2-skip-${id}`;
 const used = (k, cap) => `${k} of ${cap} used`;
 

@@ -208,3 +208,16 @@ test('NAMES ON BOARDS (PROD, 9 Dec): a house bracket never prints a name; the de
   const load = readFileSync(new URL('../../app/bracket/cfp/load.js', import.meta.url), 'utf8');
   assert.match(load, /bracketName: shownBracketName\(v\.bracketName, house\)/, 'the tree header prints the same');
 });
+
+test('SERVER-SAFE (dev shot, 9 Dec: /bracket/cfp 500\'d): no server page calls a named export of a client screen', () => {
+  for (const f of ['../../app/bracket/cfp/page.js', '../../app/bracket/cfp/join/page.js', '../../app/bracket/cfp/board/page.js', '../../app/bracket/cfp/load.js']) {
+    const src = readFileSync(new URL(f, import.meta.url), 'utf8');
+    assert.doesNotMatch(src, /import \w+, \{[^}]*\} from '@\/components\/bracketGame\/(ContestsHub|EnterContest|BracketContests)'/, f);
+    assert.doesNotMatch(src, /import \{[^}]*\} from '@\/components\/bracketGame\/(ContestsHub|EnterContest|BracketContests)'/, f);
+  }
+  for (const f of ['./ContestsHub.js', './EnterContest.js', './BracketContests.js']) {
+    const src = readFileSync(new URL(f, import.meta.url), 'utf8');
+    assert.ok(src.startsWith("'use client'"), f);
+    assert.doesNotMatch(src, /^export (const|function) /m, `${f}: only its default export`);
+  }
+});
