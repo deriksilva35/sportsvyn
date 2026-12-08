@@ -52,7 +52,7 @@
  "app/results/draft/page.js": 1,
  "app/run/board/page.js": 5,
  "app/run/cfp/board/page.js": 1,
- "app/run/cfp/gate.js": 2,
+ "app/run/cfp/gate.js": 1,
  "app/run/cfp/page.js": 3,
  "app/run/cfp/pick/page.js": 2,
  "app/run/cfp/player/[id]/page.js": 2,
