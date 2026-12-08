@@ -77,11 +77,17 @@ test('SWITCHER: a primary offers no "make primary"; a non-primary does and sends
   const rec = recorder();
   const actions = { makePrimary: rec.r('primary') };
   let host = await mount(M.Switcher, { brackets: BR, currentId: 7, actions });
+  assert.equal(host.querySelector('[data-switcher-manage]'), null, 'closed menu: no rename/delete row on the page');
+  await click(host.querySelector('[data-switcher-button]'));
   assert.equal(host.querySelector('[data-act="primary"]'), null);
-  assert.ok(host.querySelector('[data-act="rename"]')); assert.ok(host.querySelector('[data-act="delete"]'));
+  assert.ok(host.querySelector('[data-switcher-menu] [data-act="rename"]')); assert.ok(host.querySelector('[data-switcher-menu] [data-act="delete"]'));
+  assert.match(host.querySelector('[data-act="rename"]').textContent, /^Rename Chaos$/);
+  assert.match(host.querySelector('[data-act="delete"]').textContent, /^Delete Chaos$/);
+  assert.equal(host.querySelector('[data-switcher-menu] li:last-child [data-act="delete"]') != null, true, 'at the bottom of the list');
   for (const r of roots) act(() => r.unmount()); roots.clear();
   host = await mount(M.Switcher, { brackets: BR, currentId: 9, actions });
-  await click(host.querySelector('[data-act="primary"]'));
+  await click(host.querySelector('[data-switcher-button]'));
+  await click(host.querySelector('[data-switcher-menu] [data-act="primary"]'));
   assert.deepEqual(rec.calls, [['primary', 9]]);
   assert.ok(nav.refreshes >= 1);
 });
@@ -128,18 +134,20 @@ test('THE 5-CAP: at five the + New bracket is disabled and says 5 of 5; the menu
   assert.equal(nb.disabled, true);
   assert.match(nb.textContent, /5 of 5/);
   await click(host.querySelector('[data-switcher-button]'));
-  assert.equal([...host.querySelectorAll('[data-switcher-menu] button')].length, 0);
+  assert.equal(host.querySelector('[data-switcher-menu] .bk-sw-add'), null);
 });
 
 test('RENAME and DELETE: rename sends the id and name; delete asks first, says what happens to the primary, then goes to the primary', async () => {
   const rec = recorder();
   const actions = { rename: rec.r('rename'), remove: rec.r('remove') };
   const host = await mount(M.Switcher, { brackets: BR, currentId: 7, actions });
+  await click(host.querySelector('[data-switcher-button]'));
   await click(host.querySelector('[data-act="rename"]'));
   assert.equal(host.querySelector('[data-name-input]').value, 'Chaos');
   await type(host.querySelector('[data-name-input]'), 'Chaos 2');
   await submit(host.querySelector('[data-name-sheet="rename"]'));
   assert.deepEqual(rec.calls, [['rename', 7, 'Chaos 2']]);
+  await click(host.querySelector('[data-switcher-button]'));
   await click(host.querySelector('[data-act="delete"]'));
   const sheet = host.querySelector('[data-delete-sheet]');
   assert.match(sheet.textContent, /Delete Chaos\?/);
@@ -152,6 +160,7 @@ test('RENAME and DELETE: rename sends the id and name; delete asks first, says w
 
 test('LOCKED: no edit controls at all', async () => {
   const host = await mount(M.Switcher, { brackets: BR, currentId: 7, canEdit: false });
+  await click(host.querySelector('[data-switcher-button]'));
   assert.equal(host.querySelector('[data-new-bracket]'), null);
   assert.equal(host.querySelector('[data-act="rename"]'), null);
   assert.equal(host.querySelector('[data-act="delete"]'), null);
@@ -250,6 +259,7 @@ test('BOARD: with no league rules (the Sportsvyn board) there is no rules header
 test('SWITCHER: the placeholder (no bracket filed yet, id null) has no rename / delete / make primary', async () => {
   const host = await mount(M.Switcher, { brackets: [{ id: null, name: 'My bracket', primary: true, made: 0, total: 11 }], currentId: null, canEdit: true });
   assert.ok(host.querySelector('[data-switcher-button]'));
+  await click(host.querySelector('[data-switcher-button]'));
   for (const a of ['rename', 'delete', 'primary']) assert.equal(host.querySelector(`[data-act="${a}"]`), null, a);
 });
 

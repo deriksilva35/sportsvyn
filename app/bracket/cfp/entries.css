@@ -20,7 +20,10 @@
 .bk-sw-item[aria-current='true'] { background: color-mix(in srgb, var(--arcade-volt) 40%, var(--arcade-page)); font-weight: 700; }
 .bk-sw-item small { flex: 0 0 auto; font-size: 11px; color: var(--arcade-muted); }
 .bk-sw-add { color: var(--arcade-primary); font-weight: 700; border-top: 1.5px solid var(--arcade-line); border-radius: 0 0 10px 10px; }
-.bk-sw-acts { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.bk-sw-manage { margin-top: 4px; padding-top: 4px; border-top: 1.5px solid var(--arcade-line); }
+.bk-sw-manage .bk-sw-item { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; display: block; line-height: 44px; }
+.bk-sw-item.bad { color: var(--arcade-live); }
+.bk-sw-item[disabled] { color: var(--arcade-muted); cursor: default; }
 .bk-sw-act { min-height: 44px; padding: 0 12px; cursor: pointer; font: 500 13px var(--font-rubik), sans-serif; color: var(--arcade-primary); background: var(--arcade-page); border: 1.5px solid var(--arcade-line); border-radius: 99px; }
 .bk-sw-act.bad { color: var(--arcade-live); }
 .bk-sw-act[disabled] { color: var(--arcade-muted); cursor: default; }

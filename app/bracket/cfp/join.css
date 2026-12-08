@@ -62,8 +62,8 @@
 
 /* the pick screen's strip + its sheet (Join2) */
 .jf-strip { margin: 10px 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.jf-strip-txt { flex: 1 1 200px; min-width: 0; margin: 0; font-size: 13px; color: var(--arcade-muted); }
-.jf-strip-txt b { color: var(--arcade-primary); }
+.jf-line { flex: 1 1 100%; display: block; min-height: 44px; margin: 0; padding: 0; text-align: left; cursor: pointer; font: 500 13px var(--font-rubik), sans-serif; color: var(--arcade-primary); background: none; border: 0; }
+p.jf-line { display: flex; align-items: center; color: var(--arcade-muted); cursor: default; }
 .jf-sheet { flex: 1 1 100%; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 18px; background: var(--arcade-page);
   border: 2px solid var(--arcade-primary); border-radius: 22px; box-shadow: var(--arcade-shadow-card); }
 .jf-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--arcade-line); align-self: center; }

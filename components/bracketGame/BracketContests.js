@@ -2,8 +2,8 @@
 
 // components/bracketGame/BracketContests.js - WHERE THIS BRACKET PLAYS, on the pick screen (join-first).
 //
-//   the strip   "Playing in: Sportsvyn contest · Keeper league"  [CONTESTS]   (or "Not entered in any contest yet")
-//   the sheet   one checkbox per contest - the Sportsvyn contest and each of your leagues that plays The Bracket -
+//   the line    "In 2 contests · Manage ›" (1 contest; 0 -> "Not in a contest yet · Manage ›"); tapping opens the sheet
+//   the sheet   the contest names, one checkbox per contest - the Sportsvyn contest and each of your leagues that plays The Bracket -
 //               with "k of N used"; a contest at its cap is disabled unless this bracket is already in it.
 //   AFTER A SAVE (mock Join2): when the saved bracket is in the Sportsvyn contest and one of your leagues does
 //               not have it, the sheet opens as "✓ SAVED IN THE SPORTSVYN CONTEST / USE "<NAME>" IN A LEAGUE TOO?",
@@ -23,6 +23,11 @@ import { contestActions } from './actions.js';
 const SAVED_EVENT = 'bk:saved';
 const skipKey = (id) => `bk-join2-skip-${id}`;
 const used = (k, cap) => `${k} of ${cap} used`;
+
+// "In 2 contests · Manage ›" / "In 1 contest · Manage ›" / "Not in a contest yet · Manage ›"
+function contestsLine(n) {
+  return `${n ? `In ${n} contest${n === 1 ? '' : 's'}` : 'Not in a contest yet'} · Manage ›`;
+}
 
 export default function BracketContests({
   entryId, name = 'My bracket', inSportsvyn = false, leagueIds = [], sportsvyn = { used: 0, cap: 5 }, leagues = [],
@@ -88,10 +93,9 @@ export default function BracketContests({
 
   return (
     <section className="jf-strip" data-bracket-contests={entryId} aria-label="Where this bracket plays">
-      <p className="jf-strip-txt" data-playing-in="1">
-        {where.length ? <>Playing in: <b>{where.join(' · ')}</b></> : <b>Not entered in any contest yet</b>}
-      </p>
-      {canEdit ? <button type="button" className="jf-strip-btn" data-contests-open="1" onClick={openEdit}>{where.length ? 'CONTESTS' : 'ENTER IT'}</button> : null}
+      {canEdit ? (
+        <button type="button" className="jf-line" data-contests-open="1" data-contests-line="1" onClick={openEdit}>{contestsLine(where.length)}</button>
+      ) : <p className="jf-line" data-contests-line="1">{contestsLine(where.length)}</p>}
 
       {mode ? (
         <div className="jf-sheet" role="dialog" aria-modal="false" aria-label={mode === 'saved' ? 'Use it in a league too?' : 'Contests'} data-contests-sheet={mode}>
