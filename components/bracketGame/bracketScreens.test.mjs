@@ -245,11 +245,11 @@ test('PICKS | BRACKET: two links, the current one marked; the pick page wires it
   assert.match(html(M.vt.default, { view: 'picks' }), /aria-current="page" data-view="picks" href="[^"]+">Picks</);
   const page = readFileSync(new URL('../../app/bracket/cfp/page.js', import.meta.url), 'utf8');
   assert.match(page, /viewFor\(made, total,/);
-  assert.match(page, /loadTree\(g, contest, 'me', now\)/, 'the Bracket view is the reader\'s own tree, through the engine');
-  assert.match(page, /editHref=\{data\.canEdit \? PICKS_HREF : null\}/, 'Edit picks goes back to Picks, and only while it can');
+  assert.match(page, /loadTree\(g, contest, 'me', now, entryId\)/, 'the Bracket view is the reader\'s own tree, through the engine');
+  assert.match(page, /editHref=\{data\.canEdit \? viewHref\('picks', entryId\) : null\}/, 'Edit picks goes back to Picks, and only while it can');
   assert.match(page, /made > 0/, 'no toggle before a pick is saved');
   const me = readFileSync(new URL('../../app/bracket/cfp/[handle]/page.js', import.meta.url), 'utf8');
-  assert.match(me, /'\/bracket\/cfp\?view=picks'/, '/me Edit picks lands on Picks, not back on the tree');
+  assert.match(me, /view=picks/, '/me Edit picks lands on Picks, not back on the tree');
   const css = readFileSync(new URL('../../app/bracket/cfp/bracket.css', import.meta.url), 'utf8');
   assert.match(css, /\.bk-vt \.bk-chip\[aria-current='page'\] \{ background: var\(--arcade-volt\)/, 'the current view wears the chosen chip');
 });

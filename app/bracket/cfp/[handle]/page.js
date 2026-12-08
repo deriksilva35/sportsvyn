@@ -20,8 +20,9 @@ import '../bracket.css';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Bracket · The Bracket · CFP - Sportsvyn' };
 
-export default async function BracketTreePage({ params }) {
+export default async function BracketTreePage({ params, searchParams }) {
   const { handle: raw } = await params;
+  const wanted = ((await searchParams) ?? {}).b ?? null;
   const handle = decodeURIComponent(String(raw ?? '')).replace(/^@/, '');
   const g = await bracketGate(`/bracket/cfp/${encodeURIComponent(handle)}`);
   const me = handle.toLowerCase() === 'me';
@@ -30,7 +31,7 @@ export default async function BracketTreePage({ params }) {
   const contest = await readContest(now);
   if (!contest) notFound();
   const locked = isLocked(contest, now);
-  const t = await loadTree(g, contest, handle, now);
+  const t = await loadTree(g, contest, handle, now, wanted);
   // /me with no bracket yet: before the lock go and fill one; after it there is nothing to show.
   if (t.kind === 'missing' && me && !locked) redirect('/bracket/cfp');
   if (t.kind === 'missing' && !me) notFound();
@@ -41,12 +42,12 @@ export default async function BracketTreePage({ params }) {
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
         <BracketHead tab="bracket" title={title} adminOnly={g.adminOnly}
-          sub={t.kind === 'ok' ? (t.isYou ? null : `${t.handle}${t.house ? ' · house' : ''}`) : null} />
+          sub={t.kind === 'ok' ? (t.isYou ? null : `${t.handle}${t.bracketName ? ` · ${t.bracketName}` : ''}${t.house ? ' · house' : ''}`) : null} />
         {t.kind === 'hidden' ? <BracketHidden name={t.handle} /> : null}
         {t.kind === 'missing' ? (
           <p className="cf-note" data-no-bracket="1">You did not fill out a bracket before the lock. <Link href="/bracket/cfp/board">See the board</Link>.</p>
         ) : null}
-        {t.kind === 'ok' ? <BracketTree {...t.props} editHref={t.isYou && !locked ? '/bracket/cfp?view=picks' : null} /> : null}
+        {t.kind === 'ok' ? <BracketTree {...t.props} editHref={t.isYou && !locked ? `/bracket/cfp?${t.entryId != null ? `b=${t.entryId}&` : ''}view=picks` : null} /> : null}
       </div>
       <SiteFooter />
     </div>

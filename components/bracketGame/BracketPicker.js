@@ -16,6 +16,7 @@
 //   picks, tb {champ, opp}  - what the reader has saved
 //   locksLabel  - "Fri Dec 18 · 5:00 PM PT", formatted on the server in the reader's zone
 //   canEdit (signed in, not locked), signinHref
+//   entryId - the bracket being edited (BracketSwitcher's ?b=); null = the primary / the one legacy bracket
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -29,7 +30,7 @@ const roundOf = (shape, key) => shape.rounds.find((r) => r.key === key);
 
 export default function BracketPicker({
   shape, fieldPairs = [], teams = {}, games = {}, picks: savedPicks = {}, tb: savedTb = null,
-  canEdit = false, nudgeWhen = null, signinHref = '/signin', save = saveBracketCall,
+  canEdit = false, nudgeWhen = null, signinHref = '/signin', save = saveBracketCall, entryId = null,
 }) {
   const router = useRouter();
   const field = useMemo(() => fieldOf(fieldPairs), [fieldPairs]);
@@ -74,7 +75,7 @@ export default function BracketPicker({
       return;
     }
     setState({ saving: true, ok: null, error: null });
-    const r = await save(picks, tbBlank ? null : tb).catch(() => ({ ok: false, line: 'Could not save your bracket.' }));
+    const r = await save(picks, tbBlank ? null : tb, entryId).catch(() => ({ ok: false, line: 'Could not save your bracket.' }));
     if (r?.ok) {
       setState({ saving: false, ok: true, error: null });
       setWarn(null);

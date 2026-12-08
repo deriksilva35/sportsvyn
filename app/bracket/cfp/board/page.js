@@ -10,11 +10,13 @@ import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
 import BracketHead from '@/components/bracketGame/BracketHead';
 import BracketBoard from '@/components/bracketGame/BracketBoard';
+import LeagueEntryChooser from '@/components/bracketGame/LeagueEntryChooser';
 import { bracketGate } from '../gate';
 import { readContest, loadBoard } from '../load';
 import '../../../run/cfp/cfp.css';
 import '../../../run/cfp/boards.css';
 import '../bracket.css';
+import '../entries.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Board · The Bracket · CFP - Sportsvyn' };
@@ -34,7 +36,8 @@ export default async function BracketBoardPage({ searchParams }) {
         <BracketHead tab="board" title="BOARD" adminOnly={g.adminOnly} />
         {b ? (
           <BracketBoard rows={b.rows} me={b.me} boards={b.boards} picked={b.picked} viewerId={g.uid}
-            signinHref={g.signinHref} total={b.total} locked={b.locked} maxPoints={b.maxPoints} />
+            signinHref={g.signinHref} total={b.total} locked={b.locked} maxPoints={b.maxPoints} rules={b.rules}
+            chooser={b.chooser ? <LeagueEntryChooser {...b.chooser} /> : null} />
         ) : (
           <p className="cf-note" data-no-contest="1">The board opens with the bracket, as soon as the 12 playoff teams are set.</p>
         )}
