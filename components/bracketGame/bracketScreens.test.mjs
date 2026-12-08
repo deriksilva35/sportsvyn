@@ -222,7 +222,7 @@ test('THE REAL CONTEST NEVER SAYS PREVIEW: the board has no "not counted" lines,
   for (const locked of [false, true]) {
     const h = html(M.Board, { rows: [], boards: [], viewerId: 7, total: 4, locked, preview: true, adminOnly: true });
     assert.doesNotMatch(h, /preview|not counted|never count\./i, `locked=${locked}`);
-    assert.match(h, /<small>4 playing<\/small>/);
+    assert.match(h, /<small data-count="1">4 playing<\/small>/);
   }
 });
 

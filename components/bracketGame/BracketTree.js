@@ -35,7 +35,7 @@ export function matchupSeeds(slot, picks = {}, teams = {}) {
 
 export default function BracketTree({
   shape, picks = {}, teams = {}, per = {}, points = 0, maxLeft = 0, champId = null,
-  editHref = null, whose = 'YOUR BRACKET', note = null, guess = null,
+  editHref = null, whose = 'YOUR BRACKET', note = null, guess = null, rulesLine = null,
 }) {
   const nameOf = (id) => (id == null ? null : teams[id]?.name ?? teams[id]?.abbr ?? `#${id}`);
   const finalSlot = shape.slots[shape.slots.length - 1];
@@ -57,10 +57,11 @@ export default function BracketTree({
         <div className={`bk-tile champ${champOut ? ' out' : ''}`} data-tile="champ"><div className="l">CHAMP</div><b><BkMark team={teams[champId]} size={28} />{nameOf(champId)?.toUpperCase() ?? '–'}</b></div>
       </div>
 
+      {rulesLine ? <p className="cf-note" data-rules-line="1" style={{ margin: '0 0 8px' }}>{rulesLine}</p> : null}
       {guess ? <p className="cf-note" data-guess="1" style={{ margin: '0 0 12px' }}>Title guess {guess}</p> : null}
 
       <div className="bk-tree-hd">
-        {cols.map(({ round }, i) => <span key={round.key}>{treeTag(round, i, cols.length)} · {round.points}</span>)}
+        {cols.map(({ round }, i) => <span key={round.key}>{treeTag(round, i, cols.length)}{rulesLine ? '' : ` · ${round.points}`}</span>)}
       </div>
       <div className="bk-tree">
         {cols.map(({ round, slots }) => (

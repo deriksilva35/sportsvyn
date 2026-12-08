@@ -7,7 +7,7 @@
 // shows its sentence. Names are checked here with the SAME function (names.js) so a typo costs no round trip.
 //
 // Props: brackets [{ id, name, primary, made, total }], currentId, max, view ('picks'|'bracket'|null),
-// canEdit (before the lock), actions { create, rename, remove, makePrimary } (a test passes stubs).
+// canEdit (before the lock; a placeholder with id null - no bracket filed yet - has no rename/delete/primary), actions { create, rename, remove, makePrimary } (a test passes stubs).
 
 import { useState } from 'react';
 import Link from 'next/link';
@@ -86,7 +86,7 @@ export default function BracketSwitcher({ brackets = [], currentId = null, max =
         </ul>
       ) : null}
 
-      {canEdit && !mode ? (
+      {canEdit && !mode && cur.id != null ? (
         <div className="bk-sw-acts">
           <button type="button" className="bk-sw-act" data-act="rename" onClick={() => begin('rename', cur.name)}>Rename</button>
           {!cur.primary ? <button type="button" className="bk-sw-act" data-act="primary" disabled={busy}

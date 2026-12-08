@@ -12,6 +12,7 @@ import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
 import BracketHead from '@/components/bracketGame/BracketHead';
 import BracketTree, { BracketHidden } from '@/components/bracketGame/BracketTree';
+import { parseEntryId } from '@/lib/bracketGame/hrefs';
 import { bracketGate } from '../gate';
 import { readContest, isLocked, loadTree } from '../load';
 import '../../../run/cfp/cfp.css';
@@ -22,7 +23,9 @@ export const metadata = { title: 'Bracket · The Bracket · CFP - Sportsvyn' };
 
 export default async function BracketTreePage({ params, searchParams }) {
   const { handle: raw } = await params;
-  const wanted = ((await searchParams) ?? {}).b ?? null;
+  const sp = (await searchParams) ?? {};
+  const wanted = parseEntryId(sp.b);
+  const leagueQ = typeof sp.league === 'string' ? sp.league : null;
   const handle = decodeURIComponent(String(raw ?? '')).replace(/^@/, '');
   const g = await bracketGate(`/bracket/cfp/${encodeURIComponent(handle)}`);
   const me = handle.toLowerCase() === 'me';
@@ -31,7 +34,7 @@ export default async function BracketTreePage({ params, searchParams }) {
   const contest = await readContest(now);
   if (!contest) notFound();
   const locked = isLocked(contest, now);
-  const t = await loadTree(g, contest, handle, now, wanted);
+  const t = await loadTree(g, contest, handle, now, wanted, leagueQ);
   // /me with no bracket yet: before the lock go and fill one; after it there is nothing to show.
   if (t.kind === 'missing' && me && !locked) redirect('/bracket/cfp');
   if (t.kind === 'missing' && !me) notFound();

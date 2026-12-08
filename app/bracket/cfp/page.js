@@ -24,6 +24,7 @@ import BracketTree from '@/components/bracketGame/BracketTree';
 import BracketViewToggle, { viewFor, viewHref } from '@/components/bracketGame/BracketViewToggle';
 import BracketSwitcher from '@/components/bracketGame/BracketSwitcher';
 import { progress } from '@/lib/bracketGame/picks';
+import { parseEntryId } from '@/lib/bracketGame/hrefs';
 import { bracketGate } from './gate';
 import { readContest, isLocked, loadPick, loadTree } from './load';
 import '../../run/cfp/cfp.css';
@@ -39,7 +40,8 @@ export default async function BracketPickPage({ searchParams }) {
   const contest = await readContest(now);
   if (contest && isLocked(contest, now)) redirect(g.uid != null ? '/bracket/cfp/me' : '/bracket/cfp/board');
   const q = (await searchParams) ?? {};
-  const data = contest ? await loadPick(g, contest, now, q.b ?? null) : null;
+  const wanted = parseEntryId(q.b);                                  // junk, arrays, 0, 1.5 -> null (the primary)
+  const data = contest ? await loadPick(g, contest, now, wanted) : null;
   const entryId = data?.current?.id ?? null;
   // A signed-in reader with no bracket yet still sees the switcher (their first save files 'My bracket').
   const brackets = data?.multi && g.uid != null && data.canEdit

@@ -21,7 +21,14 @@ const ordinal = (n) => {
  * @param rows   [{ userId, handle, house, rank, points, maxLeft, champ: { name, out } | null, guess, href }]
  * @param me     the reader's own row (or null) - drives the tiles
  */
-export default function BracketBoard({ rows = [], me = null, boards = [], picked = null, viewerId = null, signinHref = '/signin', total = 0, locked = false, maxPoints = 0, rules = null, chooser = null }) {
+/** The board's tie sentence, from the board's own tiebreak (the Sportsvyn board, no rules, is the title rule). */
+export function tieSentence(key) {
+  if (key === 'none') return 'This league has no tiebreak: players tied on points share a rank.';
+  if (key === 'total') return 'Ties go to the closest title-game total; still tied, the rank is shared. Once the title game is final, the board sorts tied players by it.';
+  return 'Ties go to the closest total, then the closest margin; once the title game is final, the board sorts tied players by it.';
+}
+
+export default function BracketBoard({ rows = [], me = null, boards = [], picked = null, viewerId = null, signinHref = '/signin', total = 0, players = null, locked = false, maxPoints = 0, rules = null, chooser = null }) {
   const mine = (r) => r.isYou === true || (viewerId != null && r.userId != null && String(r.userId) === String(viewerId));
   return (
     <>
@@ -36,7 +43,7 @@ export default function BracketBoard({ rows = [], me = null, boards = [], picked
 
       <div className="cf-sec">
         <h2>{picked ? picked.name : 'Sportsvyn'}</h2>
-        <small>{total} playing</small>
+        <small data-count="1">{players ?? total} playing{players != null && total > players ? ` · ${total} brackets` : ''}</small>
       </div>
       {rules ? <p className="bk-rules" data-rules="1"><b>{rules.label}</b><span> · Tiebreak: {rules.tiebreak}</span></p> : null}
       {chooser}
@@ -58,8 +65,8 @@ export default function BracketBoard({ rows = [], me = null, boards = [], picked
       </div>
       <p className="cf-note">
         {locked ? 'Tap a name to see their bracket. ' : 'Brackets are hidden until the lock; then tap a name to see theirs. '}
-        Under each name: their title-score guess and its total, {locked ? 'shown now that the picks are locked' : 'shown after the lock (before it, only yours)'}.
-        Ties go to the closest total, then the closest margin; once the title game is final, the board sorts tied players by it.
+        {rules?.tiebreakKey === 'none' ? null : <>Under each name: their title-score guess and its total, {locked ? 'shown now that the picks are locked' : 'shown after the lock (before it, only yours)'}.</>}
+        {' '}{tieSentence(rules?.tiebreakKey)}
       </p>
       <p className="cf-note">
         Every bracket is on the Sportsvyn board, one row each; only your primary will count for prizes. Leagues and crews filter it

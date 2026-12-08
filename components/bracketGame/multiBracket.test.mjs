@@ -246,3 +246,38 @@ test('BOARD: with no league rules (the Sportsvyn board) there is no rules header
   const host = await mount(M.Board, { rows: [ROW({})], boards: [], picked: null, viewerId: null, total: 1, locked: false, maxPoints: 280 });
   assert.equal(host.querySelector('[data-rules]'), null);
 });
+
+test('SWITCHER: the placeholder (no bracket filed yet, id null) has no rename / delete / make primary', async () => {
+  const host = await mount(M.Switcher, { brackets: [{ id: null, name: 'My bracket', primary: true, made: 0, total: 11 }], currentId: null, canEdit: true });
+  assert.ok(host.querySelector('[data-switcher-button]'));
+  for (const a of ['rename', 'delete', 'primary']) assert.equal(host.querySelector(`[data-act="${a}"]`), null, a);
+});
+
+test('BOARD: the tie note follows the league tiebreak, and the title guess goes with "none"', async () => {
+  const mk = (tiebreakKey) => mount(M.Board, { rows: [ROW({ guess: '31-24' })], boards: [], picked: { id: 5, name: 'Dorm' }, viewerId: 1, total: 1, locked: true, maxPoints: 22, rules: { label: 'Flat', tiebreak: 'x', tiebreakKey } });
+  let host = await mk('none');
+  assert.match(host.textContent, /no tiebreak: players tied on points share a rank/);
+  assert.doesNotMatch(host.textContent, /closest margin|title-score guess/);
+  for (const r of roots) act(() => r.unmount()); roots.clear();
+  host = await mk('total');
+  assert.match(host.textContent, /closest title-game total/);
+  assert.doesNotMatch(host.textContent, /closest margin/);
+  for (const r of roots) act(() => r.unmount()); roots.clear();
+  host = await mount(M.Board, { rows: [ROW({})], boards: [], picked: null, viewerId: null, total: 1, locked: true, maxPoints: 280 });
+  assert.match(host.textContent, /closest total, then the closest margin/, 'the Sportsvyn board keeps the title rule');
+});
+
+test('BOARD: "N playing" counts players, with the bracket count beside it when they differ', async () => {
+  let host = await mount(M.Board, { rows: [ROW({})], boards: [], picked: null, viewerId: null, total: 7, players: 4, locked: false, maxPoints: 280 });
+  assert.equal(host.querySelector('[data-count]').textContent, '4 playing · 7 brackets');
+  for (const r of roots) act(() => r.unmount()); roots.clear();
+  host = await mount(M.Board, { rows: [ROW({})], boards: [], picked: null, viewerId: null, total: 3, players: 3, locked: false, maxPoints: 280 });
+  assert.equal(host.querySelector('[data-count]').textContent, '3 playing');
+});
+
+test('LEAGUE SETTINGS: an admin who can see but not enter (flag off) gets a read-only form', async () => {
+  const host = await mount(M.Settings, { leagueId: 5, rules: RULES, rounds: ROUNDS, canEdit: false });
+  assert.ok([...host.querySelectorAll('fieldset')].every((f) => f.disabled));
+  assert.equal(host.querySelector('[data-rules-save]'), null);
+  assert.ok(host.querySelector('[data-rules-closed]'));
+});

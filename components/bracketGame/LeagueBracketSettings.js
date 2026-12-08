@@ -6,14 +6,14 @@
 // lock; after it the form is read-only and the server refuses anyway (lib/bracketGame/leagueRules.js).
 // With migration 160 not applied (`ready` false) it only says the settings open shortly.
 //
-// Props: leagueId, rules (the current), rounds [{ key, short, points }], locked, lockLabel, ready, actions { saveRules }.
+// Props: leagueId, rules (the current), rounds [{ key, short, points }], locked, lockLabel, ready, canEdit (bracketAccess().enter), actions { saveRules }.
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { PRESETS, PRESET_LABEL, PRESET_HELP, TIEBREAKS, TIEBREAK_LABEL, TIEBREAK_HELP, MAX_ENTRIES, MIN_ENTRIES, validateRules, rulesLabel } from '../../lib/bracketGame/scoring.js';
 import { leagueBracketActions } from './actions.js';
 
-export default function LeagueBracketSettings({ leagueId, rules, rounds = [], locked = false, lockLabel = null, ready = true, actions = leagueBracketActions }) {
+export default function LeagueBracketSettings({ leagueId, rules, rounds = [], locked = false, lockLabel = null, ready = true, canEdit = true, actions = leagueBracketActions }) {
   const router = useRouter();
   const [maxEntries, setMaxEntries] = useState(rules?.maxEntries ?? 1);
   const [preset, setPreset] = useState(rules?.preset ?? 'standard');
@@ -23,7 +23,7 @@ export default function LeagueBracketSettings({ leagueId, rules, rounds = [], lo
   const shape = { rounds };
   const draft = { maxEntries, preset, tiebreak, roundPoints: preset === 'custom' ? pts : null };
   const v = validateRules(draft, shape);
-  const off = locked || !ready;
+  const off = locked || !ready || !canEdit;      // canEdit false: the admin can SEE the bracket (flag off) but not yet change anything
   const touch = (fn) => (x) => { fn(x); setState({ busy: false, ok: false, error: null }); };
 
   async function save(e) {
@@ -91,6 +91,7 @@ export default function LeagueBracketSettings({ leagueId, rules, rounds = [], lo
       {state.error ? <p className="lv-err" role="alert" data-rules-error="1">{state.error}</p> : null}
       {state.ok ? <p className="lv-note" data-rules-saved="1">Saved. The league board uses these rules.</p> : null}
       {locked ? <p className="lv-note">The bracket is locked, so these rules can no longer change.</p>
+        : !canEdit ? <p className="lv-note" data-rules-closed="1">The bracket is not open yet, so these rules are read-only.</p>
         : <button type="submit" className="lv-btn lv-btn--primary lv-btn--block" disabled={state.busy} data-rules-save="1">{state.busy ? 'Saving...' : 'Save bracket rules'}</button>}
     </form>
   );

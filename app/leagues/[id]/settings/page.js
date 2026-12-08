@@ -106,13 +106,14 @@ export default async function LeagueSettingsPage({ params }) {
  */
 async function bracketSection(lg, uid) {
   if (!boardLeagues([{ scope: lg.scope, gameRows: lg.gameRows }], 'bracket', 'cfb').length) return null;
-  if (!bracketAccess({ env: process.env, userId: uid }).view) return null;
+  const access = bracketAccess({ env: process.env, userId: uid });
+  if (!access.view) return null;
   const now = new Date();
   const contest = await bracketContest('cfb', cfbSeasonOf(now));
   if (!contest) return null;
   const ready = await entriesOn();
   return {
-    ready, rules: await leagueRules(lg.id, contest.id, { present: ready }),
+    ready, canEdit: access.enter, rules: await leagueRules(lg.id, contest.id, { present: ready }),
     rounds: contest.shape.rounds.map(({ key, short, points }) => ({ key, short, points })),
     locked: now >= new Date(contest.locksAt), lockLabel: contestLockLabel(contest.locksAt),
   };

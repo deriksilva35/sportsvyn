@@ -101,11 +101,12 @@ const guessOf = (tb) => (tb ? `${tb.champ}-${tb.opp} · ${tb.total ?? tb.champ +
 
 /** One engine board -> the component's rows. Nothing is added that the engine did not send. */
 export function boardRowsOf(board) {
+  const noTb = board.rules?.tiebreak === 'none';           // a league with no tiebreak shows no title guess
   return board.rows.map((r) => ({
     handle: r.handle, entryId: r.entryId ?? null, bracketName: r.bracketName ?? null, primary: r.primary !== false,
     isYou: r.isYou, house: r.isHouse === true || r.house === true, rank: r.rank, points: r.points, maxLeft: r.maxLeft,
     champ: r.champion ? { name: r.champion.name ?? r.champion.abbr, abbr: r.champion.abbr ?? null, colors: r.champion.colors ?? null, out: r.champion.eliminated === true } : null,
-    guess: guessOf(r.tiebreak), href: r.href ?? null,
+    guess: noTb ? null : guessOf(r.tiebreak), href: r.href ?? null,
   }));
 }
 
@@ -128,10 +129,10 @@ export async function loadBoard(g, contest, leagueParam, now = new Date()) {
     if (b && !b.missing) standings[id == null ? 'sportsvyn' : `league-${id}`] = standingOf(b);
   }));
   return {
-    rows: boardRowsOf(board), total: board.field, locked, maxPoints: board.perfectScore ?? board.maxPoints, picked: board.scope,
+    rows: boardRowsOf(board), total: board.field, players: board.players, locked, maxPoints: board.perfectScore ?? board.maxPoints, picked: board.scope,
     me: board.you ? { rank: board.you.rank, points: board.you.points, maxLeft: board.you.maxLeft } : null,
     boards: buildBoardOptions(board.leagues, standings, '/bracket/cfp'),
-    rules: board.rules ? { label: rulesLabel(board.rules), tiebreak: tiebreakLabel(board.rules), maxEntries: board.rules.maxEntries } : null,
+    rules: board.rules ? { label: rulesLabel(board.rules), tiebreak: tiebreakLabel(board.rules), tiebreakKey: board.rules.tiebreak, maxEntries: board.rules.maxEntries } : null,
     chooser: await chooserFor(g, contest, board, now),
   };
 }
@@ -153,8 +154,8 @@ async function chooserFor(g, contest, board, now) {
 }
 
 /** The tree page's data: 'missing' | 'hidden' | { ...tree props }. */
-export async function loadTree(g, contest, handle, now = new Date(), entryId = null) {
-  const v = await entryView(g.uid, contest, handle, { now, entryId }).catch((e) => { console.error('[bracket] entryView', e?.message); return null; });
+export async function loadTree(g, contest, handle, now = new Date(), entryId = null, leagueId = null) {
+  const v = await entryView(g.uid, contest, handle, { now, entryId, leagueId }).catch((e) => { console.error('[bracket] entryView', e?.message); return null; });
   if (!v) return { kind: 'missing' };
   if (v.hidden) return { kind: 'hidden', handle: v.handle };
   const house = v.house === true || v.isHouse === true;
@@ -162,6 +163,7 @@ export async function loadTree(g, contest, handle, now = new Date(), entryId = n
     kind: 'ok', isYou: v.isYou, handle: v.handle, house, entryId: v.entryId ?? null, bracketName: v.bracketName ?? null,
     props: {
       shape: contest.shape, picks: v.picks, teams: teamsOf(contest), per: v.perSlot, points: v.points, maxLeft: v.maxLeft,
+      rulesLine: v.rules && v.league ? `Scored with ${v.league.name}'s rules: ${rulesLabel(v.rules)}` : null,
       champId: v.champion?.teamId ?? null, guess: guessOf(v.tiebreak ? { ...v.tiebreak, total: v.tiebreak.champ + v.tiebreak.opp } : null),
       whose: `${v.isYou ? 'YOUR BRACKET' : `${v.handle}${house ? ' · house' : ''}`.toUpperCase()}${v.bracketName && !(v.isYou && v.bracketName === 'My bracket') ? ` · ${v.bracketName.toUpperCase()}` : ''}`,
     },
