@@ -66,6 +66,11 @@ const eventPatterns = (id) => ({ exact: [`run-open:${id}`, `run-settled:${id}`],
 // hang off player_leagues / users), so a wipe never reaches them; this REFUSES if a future FK changes that.
 export const KEEP = /(^|\.)(player_leagues|player_league_\w+|league_\w+)$/;
 
+// ONE LEAGUE TABLE MAY HANG OFF contests: league_bracket_settings (migration 160) holds a league's bracket rules
+// keyed by (league, BRACKET contest). A wipe only ever takes a settled Run round (refusal() above), which has no
+// such row, and the league itself is never touched; the table is left out of the plan.
+export const LEAGUE_CHILD_OK = new Set(['public.league_bracket_settings']);
+
 /** Tables with a single-column FK to contests(id), read off the catalog. */
 export async function childTables(sql) {
   const rows = await sql.query(`
@@ -76,11 +81,11 @@ export async function childTables(sql) {
       JOIN pg_attribute a ON a.attrelid = k.conrelid AND a.attnum = k.conkey[1]
      WHERE k.contype = 'f' AND k.confrelid = 'public.contests'::regclass
      ORDER BY 1`);
-  const leagues = rows.filter((r) => KEEP.test(r.tbl));
+  const leagues = rows.filter((r) => KEEP.test(r.tbl) && !LEAGUE_CHILD_OK.has(r.tbl));
   if (leagues.length) throw new Error(`a league table now references contests (${leagues.map((r) => r.tbl).join(', ')}): a wipe would reach leagues; refused`);
   const multi = rows.filter((r) => r.width !== 1);
   if (multi.length) throw new Error(`multi-column FK to contests on ${multi.map((r) => r.tbl).join(', ')}; extend the script`);
-  return rows.map((r) => ({ table: r.tbl.replace(/^public\./, ''), qualified: r.tbl, col: r.col }));
+  return rows.filter((r) => !LEAGUE_CHILD_OK.has(r.tbl)).map((r) => ({ table: r.tbl.replace(/^public\./, ''), qualified: r.tbl, col: r.col }));
 }
 
 /**

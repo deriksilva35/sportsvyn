@@ -12,59 +12,71 @@ import { setLeagueRules, setLeagueEntries } from '@/lib/bracketGame/leagueRules'
 
 const SIGNED_OUT = { ok: false, reason: 'signed_out', line: 'Sign in to fill out your bracket.' };
 
-async function who() {
-  const session = await auth();
-  const userId = session?.user?.id ?? null;
-  if (userId == null) return { refusal: SIGNED_OUT };
-  const ageRefused = await ageGateRefusal(userId);
-  if (ageRefused) return { refusal: ageRefused };
-  return { uid: Number(userId) };
-}
-
 const refresh = (r) => { if (r?.ok) revalidatePath('/bracket/cfp'); return r; };
 
 /** @param {{ picks: Record<string, number>, tiebreak: { champ: number, opp: number } | null, entryId?: number | null }} input */
 export async function saveBracket({ picks, tiebreak, entryId = null } = {}) {
-  const w = await who(); if (w.refusal) return w.refusal;
-  return refresh(await saveBracketEntry(w.uid, { picks, tiebreak, entryId }));
+  const session = await auth();
+  const userId = session?.user?.id ?? null;
+  if (userId == null) return SIGNED_OUT;
+  const ageRefused = await ageGateRefusal(userId); if (ageRefused) return ageRefused;
+  return refresh(await saveBracketEntry(Number(userId), { picks, tiebreak, entryId }));
 }
 
 /** @param {{ name: string }} input */
 export async function createBracket({ name } = {}) {
-  const w = await who(); if (w.refusal) return w.refusal;
-  return refresh(await create(w.uid, name));
+  const session = await auth();
+  const userId = session?.user?.id ?? null;
+  if (userId == null) return SIGNED_OUT;
+  const ageRefused = await ageGateRefusal(userId); if (ageRefused) return ageRefused;
+  return refresh(await create(Number(userId), name));
 }
 
 /** @param {{ entryId: number, name: string }} input */
 export async function renameBracket({ entryId, name } = {}) {
-  const w = await who(); if (w.refusal) return w.refusal;
-  return refresh(await rename(w.uid, entryId, name));
+  const session = await auth();
+  const userId = session?.user?.id ?? null;
+  if (userId == null) return SIGNED_OUT;
+  const ageRefused = await ageGateRefusal(userId); if (ageRefused) return ageRefused;
+  return refresh(await rename(Number(userId), entryId, name));
 }
 
 /** @param {{ entryId: number }} input */
 export async function deleteBracket({ entryId } = {}) {
-  const w = await who(); if (w.refusal) return w.refusal;
-  return refresh(await remove(w.uid, entryId));
+  const session = await auth();
+  const userId = session?.user?.id ?? null;
+  if (userId == null) return SIGNED_OUT;
+  const ageRefused = await ageGateRefusal(userId); if (ageRefused) return ageRefused;
+  return refresh(await remove(Number(userId), entryId));
 }
 
 /** @param {{ entryId: number }} input */
 export async function setPrimaryBracket({ entryId } = {}) {
-  const w = await who(); if (w.refusal) return w.refusal;
-  return refresh(await primary(w.uid, entryId));
+  const session = await auth();
+  const userId = session?.user?.id ?? null;
+  if (userId == null) return SIGNED_OUT;
+  const ageRefused = await ageGateRefusal(userId); if (ageRefused) return ageRefused;
+  return refresh(await primary(Number(userId), entryId));
 }
 
 /** Owner only (re-checked on the row). @param {{ leagueId: number, rules: object }} input */
 export async function saveLeagueBracketRules({ leagueId, rules } = {}) {
-  const w = await who(); if (w.refusal) return w.refusal;
-  const r = await setLeagueRules(w.uid, leagueId, rules);
+  const session = await auth();
+  const userId = session?.user?.id ?? null;
+  if (userId == null) return SIGNED_OUT;
+  const ageRefused = await ageGateRefusal(userId); if (ageRefused) return ageRefused;
+  const r = await setLeagueRules(Number(userId), leagueId, rules);
   if (r.ok) { revalidatePath(`/leagues/${Number(leagueId)}/settings`); revalidatePath('/bracket/cfp/board'); }
   return r;
 }
 
 /** Members only. @param {{ leagueId: number, entryIds: number[] }} input */
 export async function saveLeagueBracketEntries({ leagueId, entryIds } = {}) {
-  const w = await who(); if (w.refusal) return w.refusal;
-  const r = await setLeagueEntries(w.uid, leagueId, entryIds);
+  const session = await auth();
+  const userId = session?.user?.id ?? null;
+  if (userId == null) return SIGNED_OUT;
+  const ageRefused = await ageGateRefusal(userId); if (ageRefused) return ageRefused;
+  const r = await setLeagueEntries(Number(userId), leagueId, entryIds);
   if (r.ok) revalidatePath('/bracket/cfp/board');
   return r;
 }
