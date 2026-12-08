@@ -8,7 +8,7 @@ import { auth } from '@/auth';
 import { cfpContext } from '@/lib/run/cfp';
 import { resolveShellMode } from '@/lib/shell/shell';
 import { shellSigninHref } from '@/lib/shell/signinHref';
-import { readViewerTz } from '@/lib/gridiron/serverTz';
+import { CONTEST_PAGE_TZ } from '@/lib/time/contestLock';
 
 // THE SAME GATE SERVES /run/nfl (run-nfl-1): `sport` picks the round and the flag
 // (RUN_CFP / RUN_NFL); the answer for a closed door is the same 404.
@@ -18,11 +18,11 @@ export async function cfpGate(path = '/run/cfp', { sport = 'cfb' } = {}) {
   const ctx = await cfpContext(uid, { now: new Date(), sport });
   if (!ctx.access.view) notFound();
   const shell = await resolveShellMode().catch(() => null);
-  const tz = await readViewerTz().catch(() => null);
   return {
     ...ctx,
     uid: uid == null ? null : Number(uid),
-    tz,
+    // THE PAGE'S ZONE IS PT for every reader (lib/time/contestLock.js CONTEST_PAGE_TZ): kickoffs read "5:00 PM PT".
+    tz: CONTEST_PAGE_TZ,
     preview: ctx.contest?.meta?.preview === true,
     signinHref: shellSigninHref(path, shell?.isShell ?? false),
   };
