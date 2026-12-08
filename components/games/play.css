@@ -18,14 +18,29 @@
 /* FEATURED (7 Dec 2026, lib/featured.js): pink chips under PLAY, above The Daily. The pink is the
    arcade's one pink, --arcade-live - no new colour. Side by side on desktop; they wrap to one per
    line at phone width. The whole chip is the link, never under 44px tall. */
-.pl-feat { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 16px 0; }
-.pl-feat-c { flex: 1 1 260px; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 10px;
-  padding: 8px 14px; border-radius: var(--tok-radius-md); background: var(--arcade-live); color: var(--arcade-on-primary); text-decoration: none; }
-.pl-feat-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.pl-feat-n { font: 400 12px var(--tok-font-num); letter-spacing: .04em; text-transform: uppercase; }
-.pl-feat-s { font: 500 13px var(--tok-font-body); overflow-wrap: anywhere; }
-.pl-feat-a { flex: 0 0 auto; font: 700 18px var(--tok-font-body); }
-.pl-feat-c:focus-visible { outline: 3px solid var(--tok-accent); outline-offset: 2px; }
+/* FEATURED (mock B, 8 Dec 2026): one event's header, one card per game; tokens only */
+.pl-fb { margin: 12px 16px 0; }
+.pl-fb-h { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.pl-fb-dot { width: 10px; height: 10px; border-radius: 5px; background: var(--arcade-live); flex: 0 0 auto; }
+.pl-fb-l { font: 400 10px var(--tok-font-num); color: var(--arcade-live); white-space: nowrap; min-width: 0; }
+.pl-fb-n { margin-left: auto; font: 400 11px var(--tok-font-body); color: var(--tok-muted); white-space: nowrap; }
+.pl-fb-g { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 720px) { .pl-fb-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pl-fb-c { display: flex; flex-direction: column; min-width: 0; border: 2px solid var(--arcade-live); border-radius: 18px; overflow: hidden;
+  text-decoration: none; color: var(--arcade-primary); background: var(--arcade-page); }
+.pl-fb-c:hover { color: var(--arcade-primary); }
+.pl-fb-c:focus-visible { outline: 3px solid var(--arcade-primary); outline-offset: 2px; }
+.pl-fb-bar { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--arcade-live); color: var(--arcade-on-primary); }
+.pl-fb-i { flex: 0 0 auto; }
+.pl-fb-name { font: 400 13px/1.15 var(--tok-font-num); min-width: 0; }
+.pl-fb-body { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; flex: 1 1 auto; }
+.pl-fb-s { font: 400 15px/1.4 var(--tok-font-body); }
+.pl-fb-row { display: flex; align-items: center; gap: 10px; margin-top: auto; }
+.pl-fb-d { font: 400 13px var(--tok-font-body); color: var(--tok-muted); min-width: 0; }
+.pl-fb-b { margin-left: auto; flex: 0 0 auto; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px;
+  font: 400 12px var(--tok-font-num); border-radius: 12px; padding: 0 14px; color: var(--arcade-primary); }
+.pl-fb-b--volt { background: var(--arcade-volt); }
+.pl-fb-b--outline { border: 2px solid var(--arcade-primary); padding: 0 12px; }
 
 /* section heads */
 .pl-sh { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 18px 16px 4px; }
