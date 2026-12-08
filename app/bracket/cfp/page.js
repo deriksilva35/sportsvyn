@@ -15,7 +15,7 @@
  * Picks while fewer than all the games are saved, Bracket once every game is (BracketViewToggle viewFor).
  */
 
-import { redirect } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
 import BracketHead from '@/components/bracketGame/BracketHead';
@@ -40,8 +40,12 @@ export default async function BracketPickPage({ searchParams }) {
   const contest = await readContest(now);
   if (contest && isLocked(contest, now)) redirect(g.uid != null ? '/bracket/cfp/me' : '/bracket/cfp/board');
   const q = (await searchParams) ?? {};
-  const wanted = parseEntryId(q.b);                                  // junk, arrays, 0, 1.5 -> null (the primary)
+  // ?b= IS STRICT: it must name one of the reader's own brackets; junk, someone else's, or any ?b= signed out is a 404.
+  const askedB = q.b !== undefined;
+  const wanted = parseEntryId(q.b);
+  if (askedB && (wanted == null || g.uid == null || !contest)) notFound();
   const data = contest ? await loadPick(g, contest, now, wanted) : null;
+  if (askedB && data?.current?.id !== wanted) notFound();
   const entryId = data?.current?.id ?? null;
   // A signed-in reader with no bracket yet still sees the switcher (their first save files 'My bracket').
   const brackets = data?.multi && g.uid != null && data.canEdit

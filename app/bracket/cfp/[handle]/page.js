@@ -24,8 +24,13 @@ export const metadata = { title: 'Bracket · The Bracket · CFP - Sportsvyn' };
 export default async function BracketTreePage({ params, searchParams }) {
   const { handle: raw } = await params;
   const sp = (await searchParams) ?? {};
+  // ?b= AND ?league= ARE STRICT: a malformed one, or a bracket the reader may not open (not theirs, not one a league
+  // they are in counts), is a 404 - never a quiet fallback to some other bracket.
+  const askedB = sp.b !== undefined;
   const wanted = parseEntryId(sp.b);
-  const leagueQ = typeof sp.league === 'string' ? sp.league : null;
+  const askedLeague = sp.league !== undefined;
+  const leagueQ = typeof sp.league === 'string' && /^[1-9]\d{0,9}$/.test(sp.league) ? sp.league : null;
+  if ((askedB && wanted == null) || (askedLeague && leagueQ == null)) notFound();
   const handle = decodeURIComponent(String(raw ?? '')).replace(/^@/, '');
   const g = await bracketGate(`/bracket/cfp/${encodeURIComponent(handle)}`);
   const me = handle.toLowerCase() === 'me';
@@ -36,8 +41,8 @@ export default async function BracketTreePage({ params, searchParams }) {
   const locked = isLocked(contest, now);
   const t = await loadTree(g, contest, handle, now, wanted, leagueQ);
   // /me with no bracket yet: before the lock go and fill one; after it there is nothing to show.
+  if (t.kind === 'missing' && (askedB || askedLeague || !me)) notFound();
   if (t.kind === 'missing' && me && !locked) redirect('/bracket/cfp');
-  if (t.kind === 'missing' && !me) notFound();
 
   const title = t.kind === 'ok' && t.isYou ? 'YOUR BRACKET' : t.kind === 'missing' ? 'NO BRACKET' : 'BRACKET';
   return (

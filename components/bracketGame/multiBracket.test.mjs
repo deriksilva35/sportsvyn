@@ -281,3 +281,13 @@ test('LEAGUE SETTINGS: an admin who can see but not enter (flag off) gets a read
   assert.equal(host.querySelector('[data-rules-save]'), null);
   assert.ok(host.querySelector('[data-rules-closed]'));
 });
+
+test('STRICT ?b= / ?league= (Derik, 8 Dec): the pick page and the tree page 404 instead of falling back', async () => {
+  const { readFileSync: rf } = await import('node:fs');
+  const pick = rf(new URL('../../app/bracket/cfp/page.js', import.meta.url), 'utf8');
+  assert.match(pick, /if \(askedB && \(wanted == null \|\| g\.uid == null \|\| !contest\)\) notFound\(\);/, 'junk or signed-out ?b: 404');
+  assert.match(pick, /if \(askedB && data\?\.current\?\.id !== wanted\) notFound\(\);/, 'a ?b that is not one of yours: 404');
+  const tree = rf(new URL('../../app/bracket/cfp/[handle]/page.js', import.meta.url), 'utf8');
+  assert.match(tree, /if \(\(askedB && wanted == null\) \|\| \(askedLeague && leagueQ == null\)\) notFound\(\);/);
+  assert.match(tree, /if \(t\.kind === 'missing' && \(askedB \|\| askedLeague \|\| !me\)\) notFound\(\);/, 'a bracket the reader may not open: 404, even under /me');
+});
