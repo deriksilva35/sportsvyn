@@ -5,12 +5,15 @@
  * admin account, or a house persona on a preview round, and a 404 for anyone
  * else. NEVER A 404 FOR "NO ROUND YET" once let in: the strip and the empty
  * six say when it opens.
+ *
+ * JOIN-FIRST (migration 162, mock Join4): ONE SIX PER CONTEST PER ROUND. ?league=<id> shows that league's six (a
+ * league the reader has not joined goes to its Join step); else the Sportsvyn six when they are in it; else their
+ * first league; else the contests hub (nothing is entered by opening a page). Without 162 it is today's screen.
  */
 
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
 import { runView } from '@/lib/run/entry';
-import { leaguesForBoard } from '@/lib/leagues/boardScope';
 import { runBoardOptions } from '@/lib/run/boardRanks';
 import { cfpStripFor, burnedList } from '@/lib/run/cfp';
 import { fiveSlots, cfpShort, roundTitle, CFP_SPORT } from '@/lib/run/cfpView';
@@ -20,9 +23,16 @@ import CfpHead from '@/components/run/cfp/CfpHead';
 import CfpFive from '@/components/run/cfp/CfpFive';
 import { joinedLeague } from '@/lib/leagues/gameHeadline';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { RunContestBar, RunLinkSwitch, RunCrewAsk, RunHub } from '@/components/run/cfp/RunContests';
+import { joinHref, ONE_SIX_LINE } from '@/lib/run/contestView';
 import { cfpGate } from './gate';
+import { runContests, crewAsk } from './contests';
+import { leaguesForBoard } from '@/lib/leagues/boardScope';
 import './cfp.css';
 import './boards.css';
+import '../../bracket/cfp/join.css';
+import './runjoin.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'The Run · CFP - Sportsvyn' };
@@ -35,12 +45,17 @@ export default async function CfpFivePage({ searchParams, sport = CFP_SPORT } = 
   const g = await cfpGate(sc.base, { sport });
   const now = new Date();
   const contest = g.contest;
-  const [view, strip, burned, leagues] = await Promise.all([
-    contest ? runView(g.uid, contest, { now }).catch(() => null) : null,
+  const jf = await runContests(g.uid, contest, sport, q.league, await leaguesForBoard(g.uid, 'run', sport));
+  if (jf.pick?.kind === 'join') redirect(joinHref(sc.base, jf.pick.leagueId));
+  // An OWN league six reads its own burn; a linked one (and the Sportsvyn six) the Sportsvyn burn.
+  const leagueId = jf.leagueId;
+  const ownLeague = leagueId != null && jf.linked === false ? leagueId : null;
+  const [view, strip, burned] = await Promise.all([
+    contest ? runView(g.uid, contest, { now, leagueId }).catch(() => null) : null,
     cfpStripFor(contest, { season: g.season ?? seasonNowFor(sport, now), tz: g.tz ?? undefined, sport }).catch(() => []),
-    burnedList(g.uid, contest, { now }).catch(() => []),
-    leaguesForBoard(g.uid, 'run', sport),
+    burnedList(g.uid, contest, { now, leagueId: ownLeague }).catch(() => []),
   ]);
+  const leagues = jf.leagues;
   const spec = runSport(sport);
   const slots = fiveSlots(view);
   const roundLabel = view?.contest ? roundTitle(view.contest, sport) : null;
@@ -51,6 +66,19 @@ export default async function CfpFivePage({ searchParams, sport = CFP_SPORT } = 
   // it is one of the reader's own leagues on this board - never from the id alone.
   // With no round yet the card has no button: the header says when it opens, the strip has the dates.
   const joined = joinedLeague(q.joined, leagues);
+  // THE HUB: join-first on, signed in or not, and in no contest this round - nothing to show a six for yet.
+  const hub = jf.on && contest && jf.pick == null;
+  const crews = hub ? [] : await crewAsk(g.uid, contest, sport, jf).catch((e) => { console.error('[run five] crew ask', e?.message); return []; });
+  const current = leagueId != null ? `league-${leagueId}` : 'sportsvyn';
+  const contestProps = jf.on && !hub ? { leagueId, joinFirst: true } : null;
+  const bar = jf.on && !hub && jf.entered.length ? (
+    <>
+      <RunContestBar base={sc.base} contestId={contest.id} entered={jf.entered} current={current} inSportsvyn={jf.sv} canEdit={canEnter}
+        leagues={jf.list} />
+      {leagueId != null ? <RunLinkSwitch contestId={contest.id} leagueId={leagueId} linked={jf.linked === true} inSportsvyn={jf.sv} canEdit={canEnter} /> : null}
+      {crews.length ? <RunCrewAsk contestId={contest.id} crews={crews} askKey={`run-crew-ask-${sport}-${contest.season_year}`} /> : null}
+    </>
+  ) : null;
 
   return (
     <div className="cfp" data-mode={g.access.mode} data-sport={sport}>
@@ -58,7 +86,7 @@ export default async function CfpFivePage({ searchParams, sport = CFP_SPORT } = 
       <div className="cf-wrap">
         <CfpHead tab="five" title="Your six" preview={g.preview} sport={sport}
           sub={view ? `${roundLabel ?? 'This round'} · ${spec.slots.map((s) => spec.slotLabel[s]).join(', ')}` : sc.opens} />
-        {joined && (
+        {joined && !jf.on && (
           <section className="cf-card" data-joined-league={joined.id} style={{ padding: '14px', margin: '0 0 14px' }}>
             <p className="cf-note" style={{ margin: '0 0 6px' }}><b>You&rsquo;re in {joined.name}.</b></p>
             <div className="cf-sec" style={{ margin: '0 0 4px' }}><h2>{sc.eyebrow}</h2></div>
@@ -68,11 +96,17 @@ export default async function CfpFivePage({ searchParams, sport = CFP_SPORT } = 
               : view ? <p className="cf-note" style={{ margin: 0 }}>This round is locked - your next six opens with the next round.</p> : null}
           </section>
         )}
-        {view ? (
-          <CfpFive contestId={view.contest.id} roundLabel={roundLabel} slots={slots} strip={strip} base={sc.base}
-            burned={burned.map((b) => ({ ...b, short: cfpShort(b.round, sport) }))} boards={boards} sport={sport}
-            canEnter={canEnter} signedIn={g.uid != null} signinHref={g.signinHref}
-            phase={view.phase} total={view.total} preview={g.preview} />
+        {hub ? (
+          <RunHub base={sc.base} contestId={contest.id} canEdit={g.access.enter && view?.phase === 'open'} signedIn={g.uid != null} signinHref={g.signinHref}
+            leagues={jf.list} />
+        ) : view ? (
+          <>
+            <CfpFive contestId={view.contest.id} roundLabel={roundLabel} slots={slots} strip={strip} base={sc.base}
+              burned={burned.map((b) => ({ ...b, short: cfpShort(b.round, sport) }))} boards={boards} sport={sport}
+              canEnter={canEnter} signedIn={g.uid != null} signinHref={g.signinHref}
+              phase={view.phase} total={view.total} preview={g.preview} contest={contestProps}>{bar}</CfpFive>
+            {leagueId != null ? <p className="rj-foot" data-one-six="1">{ONE_SIX_LINE}</p> : null}
+          </>
         ) : (
           <CfpFive strip={strip} slots={slots} boards={boards} canEnter={false} base={sc.base} sport={sport}
             signedIn={g.uid != null} signinHref={g.signinHref} />

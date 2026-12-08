@@ -8,6 +8,7 @@ import { RoundStrip, StatusBadge } from './CfpHead.js';
 import { CfpClearButton } from './CfpButtons.js';
 import RunMark from './RunMark.js';
 import BoardsControl from '../../boards/BoardsControl.js';
+import { sixHref, burnNames, BURN_SENTENCE } from '../../../lib/run/contestView.js';
 
 /**
  * @param slots    [{ slot, label, add, playerId, name, team, position, badge, warning, locked, points, gameLine }]
@@ -15,17 +16,22 @@ import BoardsControl from '../../boards/BoardsControl.js';
  * @param burned   [{ playerId, name, team, round, short }]
  * @param boards   buildBoardOptions(): [{ key, name, crew, href, standing }] - Sportsvyn, leagues, crews
  * @param canEnter the reader may change this five (signed in, let in, round open)
+ * @param contest  JOIN-FIRST (migration 162): { leagueId, joinFirst } - which contest's six this is; links and the
+ *                 remove button carry the league, and the burned line is THIS contest's. null = today's screen.
+ * @param children rendered between the boards control and the six (the contest bar, the switch)
  */
 export default function CfpFive({
   contestId = null, roundLabel = null, slots = [], strip = [], burned = [], boards = [],
   canEnter = false, signedIn = false, signinHref = '/signin', phase = 'open', total = null,
-  base = '/run/cfp', preview = false, sport = 'cfb',
+  base = '/run/cfp', preview = false, sport = 'cfb', contest = null, children = null,
 }) {
+  const league = contest?.leagueId ?? null;
   const filled = slots.filter((s) => s.playerId != null).length;
   return (
     <>
       <RoundStrip strip={strip} />
-      <BoardsControl boards={boards} currentKey="sportsvyn" sport={sport} signedIn={signedIn} signinHref={signinHref} />
+      <BoardsControl boards={boards} currentKey={league != null ? `league-${league}` : 'sportsvyn'} sport={sport} signedIn={signedIn} signinHref={signinHref} />
+      {children}
       <div className="cf-sec">
         <h2>{roundLabel ?? 'Your six'}</h2>
         <small>{phase === 'open' ? `${filled} of ${slots.length} set` : total != null ? `${total} pts` : null}</small>
@@ -47,7 +53,7 @@ export default function CfpFive({
             ) : (
               <div className="cf-who">
                 {canEnter && !s.locked
-                  ? <Link className="cf-add" href={`${base}/pick?slot=${s.slot}`}>{s.add}</Link>
+                  ? <Link className="cf-add" href={sixHref(base, { path: '/pick', slot: s.slot, league })}>{s.add}</Link>
                   : <b className="cf-hidden">{signedIn ? s.add.replace(/^\+ /, '') : 'Empty'}</b>}
               </div>
             )}
@@ -55,8 +61,8 @@ export default function CfpFive({
               {s.points != null && phase !== 'open' ? <span className="cf-pts">{s.points}</span> : null}
               {s.playerId != null && canEnter && !s.locked ? (
                 <>
-                  <Link className="cf-x" href={`${base}/pick?slot=${s.slot}`}>Swap</Link>
-                  <CfpClearButton contestId={contestId} slot={s.slot} />
+                  <Link className="cf-x" href={sixHref(base, { path: '/pick', slot: s.slot, league })}>Swap</Link>
+                  <CfpClearButton contestId={contestId} slot={s.slot} leagueId={league} />
                 </>
               ) : s.locked ? <span className="cf-lock">LOCKED</span> : null}
             </div>
@@ -68,11 +74,17 @@ export default function CfpFive({
         <p className="cf-note"><Link className="cf-btn wide" href={signinHref}>Sign in to set your six</Link></p>
       ) : null}
 
-      <p className="cf-note" data-burned={burned.length}>
-        <b>Burned so far:</b>{' '}
-        {burned.length ? `${burned.map((b) => `${b.name} (${b.short})`).join(', ')}.` : 'nobody yet.'}
-        {' '}A player is burned once his team kicks off - you cannot use him again this playoff.
-      </p>
+      {contest?.joinFirst ? (
+        <p className="cf-note" data-burned={burned.length} data-burn-contest={league ?? 'sportsvyn'}>
+          <b>Burned in this contest:</b> {burnNames(burned)} {BURN_SENTENCE}
+        </p>
+      ) : (
+        <p className="cf-note" data-burned={burned.length}>
+          <b>Burned so far:</b>{' '}
+          {burnNames(burned)}
+          {' '}A player is burned once his team kicks off - you cannot use him again this playoff.
+        </p>
+      )}
     </>
   );
 }

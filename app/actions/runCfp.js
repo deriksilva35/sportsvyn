@@ -6,6 +6,11 @@
 // the sport's own flag (RUN_CFP / RUN_NFL), read off the contest the pick names.
 // While it is off only the admin account, or a house persona on a preview round,
 // gets past cfpEntryAllowed - the flag closes the door, not only the Games row.
+//
+// JOIN-FIRST (migration 162): every write names its CONTEST - leagueId null is the Sportsvyn contest, a league id
+// is that league's six. A pick in the Sportsvyn contest needs the reader to be IN it (the "Yes" or an earlier six):
+// nothing ever lands in the Sportsvyn contest by itself. The contest moves (enter, the switch, Manage contests) are
+// lib/run/leagueSixes.js; this file is only the door.
 
 import { revalidatePath } from 'next/cache';
 import { auth } from '@/auth';
@@ -14,36 +19,96 @@ import { cfpEntryAllowed } from '@/lib/run/cfp';
 import { ageGateRefusal } from '@/lib/auth/ageGateDb';
 import { reasonLine } from '@/lib/run/cfpView';
 import { screenOf } from '@/lib/run/footballScreens';
+import { joinFirstOn, inSportsvyn, enterSportsvyn, enterLeague, setLinked, leaveLeagueRound } from '@/lib/run/leagueSixes';
+import { sql } from '@/lib/db';
 
 /** A refusal carries its own sentence, so the button prints the server's words. */
 const said = (r, sport = undefined) => (r?.ok ? r : { ...r, line: reasonLine(r, sport ? { sport } : {}) });
+const leagueOf = (v) => { const n = Number(v); return Number.isInteger(n) && n > 0 ? n : null; };
 
-export async function saveCfpPickAction(contestId, slot, player) {
+/** Signed in, past the age gate, let in on this contest's sport. -> { userId, gate } | { refused } */
+async function door(contestId) {
   const session = await auth();
   const userId = session?.user?.id ?? null;
-  if (userId == null) return said({ ok: false, reason: 'signed_out' });
-  const ageRefused = await ageGateRefusal(userId); if (ageRefused) return ageRefused;
+  if (userId == null) return { refused: said({ ok: false, reason: 'signed_out' }) };
+  const ageRefused = await ageGateRefusal(userId); if (ageRefused) return { refused: ageRefused };
   const gate = await cfpEntryAllowed(userId, contestId);
-  if (!gate.ok) return said(gate, gate.sport);
-  const r = await saveRunPick(Number(userId), Number(contestId), String(slot), {
+  if (!gate.ok) return { refused: said(gate, gate.sport) };
+  return { userId: Number(userId), gate };
+}
+
+/** The Sportsvyn six takes a pick only from a reader who is in the Sportsvyn contest (join-first). */
+async function sportsvynRefusal(userId, contestId, sport) {
+  if (!(await joinFirstOn(sport))) return null;
+  const [c] = await sql`SELECT id, sport, season_year, meta FROM contests WHERE id = ${Number(contestId)} AND game_type = 'run'`;
+  return (await inSportsvyn(userId, c)) ? null : 'not_in_sportsvyn';
+}
+
+export async function saveCfpPickAction(contestId, slot, player, leagueId = null) {
+  const d = await door(contestId); if (d.refused) return d.refused;
+  const { userId, gate } = d;
+  const lg = leagueOf(leagueId);
+  if (lg == null) { const no = await sportsvynRefusal(userId, contestId, gate.sport); if (no) return said({ ok: false, reason: no }, gate.sport); }
+  const r = await saveRunPick(userId, Number(contestId), String(slot), {
     playerId: String(player?.playerId), teamId: Number(player?.teamId),
     kind: String(player?.kind ?? player?.position ?? ''), position: player?.position ?? null,
     name: player?.name ?? null, team: player?.team ?? null,
-  });
+  }, { leagueId: lg });
   // The roster the button sends the reader back to must render the NEW pick, not a cached one.
   // PER SPORT: the CFP's roster is /run/cfp, the NFL's /run/nfl.
   if (r?.ok) revalidatePath(screenOf(gate.sport).base);
   return said(r, gate.sport);
 }
 
-export async function clearCfpPickAction(contestId, slot) {
-  const session = await auth();
-  const userId = session?.user?.id ?? null;
-  if (userId == null) return said({ ok: false, reason: 'signed_out' });
-  const ageRefused = await ageGateRefusal(userId); if (ageRefused) return ageRefused;
-  const gate = await cfpEntryAllowed(userId, contestId);
-  if (!gate.ok) return said(gate, gate.sport);
-  const r = await clearRunPick(Number(userId), Number(contestId), String(slot));
+export async function clearCfpPickAction(contestId, slot, leagueId = null) {
+  const d = await door(contestId); if (d.refused) return d.refused;
+  const { userId, gate } = d;
+  const r = await clearRunPick(userId, Number(contestId), String(slot), { leagueId: leagueOf(leagueId) });
   if (r?.ok) revalidatePath(screenOf(gate.sport).base);
   return said(r, gate.sport);
+}
+
+/**
+ * THE JOIN STEP (a league: "Add my six" / "Pick a different six", and "Also enter the Sportsvyn contest?") and the
+ * Sportsvyn ENTER (leagueId null). `sportsvyn` is the reader's Yes - never assumed.
+ */
+export async function enterRunContestAction(contestId, { leagueId = null, linked = false, sportsvyn = false } = {}) {
+  const d = await door(contestId); if (d.refused) return d.refused;
+  const { userId, gate } = d;
+  const lg = leagueOf(leagueId);
+  const r = lg == null
+    ? await enterSportsvyn(userId, Number(contestId))
+    : await enterLeague(userId, Number(contestId), lg, { linked: linked === true, sportsvyn: sportsvyn === true });
+  if (r?.ok) revalidatePath(screenOf(gate.sport).base);
+  return said(r, gate.sport);
+}
+
+/** "Same six as my Sportsvyn contest": ON points the league at the Sportsvyn six; OFF copies it and diverges. */
+export async function setRunLinkAction(contestId, leagueId, linked) {
+  const d = await door(contestId); if (d.refused) return d.refused;
+  const r = await setLinked(d.userId, Number(contestId), leagueOf(leagueId), linked === true);
+  if (r?.ok) revalidatePath(screenOf(d.gate.sport).base);
+  return said(r, d.gate.sport);
+}
+
+/**
+ * MANAGE CONTESTS and the first-six crew sheet: `on` / `off` are league ids. ON = linked when the reader is in the
+ * Sportsvyn contest (a crew's ON is "play this six there too"), else an own six; OFF takes the league out of this
+ * round (refused once one of its picks has kicked off). Stops at the first refusal and says it.
+ */
+export async function changeRunContestsAction(contestId, { on = [], off = [] } = {}) {
+  const d = await door(contestId); if (d.refused) return d.refused;
+  const { userId, gate } = d;
+  const [c] = await sql`SELECT id, sport, season_year, meta FROM contests WHERE id = ${Number(contestId)} AND game_type = 'run'`;
+  const sv = await inSportsvyn(userId, c);
+  for (const id of (on ?? []).map(leagueOf).filter((x) => x != null)) {
+    const r = await enterLeague(userId, Number(contestId), id, { linked: sv });
+    if (!r?.ok) return said(r, gate.sport);
+  }
+  for (const id of (off ?? []).map(leagueOf).filter((x) => x != null)) {
+    const r = await leaveLeagueRound(userId, Number(contestId), id);
+    if (!r?.ok) return said(r, gate.sport);
+  }
+  revalidatePath(screenOf(gate.sport).base);
+  return { ok: true };
 }

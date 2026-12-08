@@ -151,10 +151,17 @@ test('DEV: LEAGUES SURVIVE THE WIPE - the league, its members, its join code and
 
   const id = await previewRound('keep', dayAt(9));
   await sql`INSERT INTO contest_entries (contest_id, user_id, lineup, score) VALUES (${id}, ${friend}, '{"qb":{"playerId":"1","teamId":1,"name":"X"}}'::jsonb, 7)`;
+  // JOIN-FIRST (migration 162): the friend's LEAGUE six for the round is a contests child, so it goes with the round.
+  const [{ jf }] = await sql`SELECT to_regclass('public.run_league_sixes') IS NOT NULL AS jf`;
+  if (jf) await sql`INSERT INTO run_league_sixes (contest_id, user_id, league_id, linked, lineup) VALUES (${id}, ${friend}, ${leagueId}, false, '{"qb":{"playerId":"2","teamId":1,"name":"Y"}}'::jsonb)`;
   await sql`UPDATE contests SET settled = true WHERE id = ${id}`;
   const done = await wipe({ sql, contestId: id, home, target: 'dev', apply: true, log: quiet });
   assert.equal(done.ok, true);
   assert.equal((await countFor(id)).e, 0, 'the test round\'s picks are gone');
+  if (jf) {
+    assert.equal(done.counts.run_league_sixes ?? done.counts['public.run_league_sixes'], 1, 'the league six was in the plan');
+    assert.equal((await sql`SELECT count(*)::int AS n FROM run_league_sixes WHERE contest_id = ${id}`)[0].n, 0, 'and is gone');
+  }
   const after = (await sql`SELECT join_code, invite_token, (SELECT count(*)::int FROM league_members WHERE league_id = ${leagueId}) AS members FROM player_leagues WHERE id = ${leagueId}`)[0];
   assert.deepEqual(after, before, 'league, members, join code and invite token unchanged');
   assert.ok(!Object.keys(done.counts).some((t) => KEEP.test(t)), 'no league table in the plan');

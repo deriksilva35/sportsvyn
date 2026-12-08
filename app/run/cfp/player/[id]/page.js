@@ -20,6 +20,8 @@ import { dateTimeLabel, dateLabel } from '@/lib/time/display';
 import CfpHead from '@/components/run/cfp/CfpHead';
 import CfpPlayerCard from '@/components/run/cfp/CfpPlayerCard';
 import { cfpGate } from '../../gate';
+import { runContests } from '../../contests';
+import { sixHref } from '@/lib/run/contestView';
 import '../../cfp.css';
 
 export const dynamic = 'force-dynamic';
@@ -36,8 +38,10 @@ export default async function CfpPlayerPage({ params, searchParams, sport = CFP_
   const contest = g.contest;
   if (!contest) notFound();
   const tz = g.tz ?? null;
+  // JOIN-FIRST: the card's ADD is for the contest the picker was opened on (?league=).
+  const { leagueId } = await runContests(g.uid, contest, sport, q.league);
   const [view, matchRows, { card, statusAt }] = await Promise.all([
-    runView(g.uid, contest, { now }).catch(() => null),
+    runView(g.uid, contest, { now, leagueId }).catch(() => null),
     roundMatches(contest).catch(() => []),
     cfpPlayerCard(String(id), contest.season_year, sport).catch(() => ({ card: null, statusAt: null })),
   ]);
@@ -53,10 +57,10 @@ export default async function CfpPlayerPage({ params, searchParams, sport = CFP_
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
         <CfpHead tab="five" title={row.name} preview={g.preview} sport={sport} sub={[row.team, row.position].filter(Boolean).join(' · ')} />
-        <p className="cf-note"><Link href={`${sc.base}/pick${slot ? `?slot=${slot}` : ''}`}>&#8249; Pick a player</Link></p>
+        <p className="cf-note"><Link href={sixHref(sc.base, { path: '/pick', slot, league: leagueId })}>&#8249; Pick a player</Link></p>
         <CfpPlayerCard sport={sport} base={sc.base} row={{ ...row, slotLabel: row.slot ? spec.slotLabel[row.slot] : null }} card={card}
           statusAt={statusAt ? dateTimeLabel(statusAt, { tz, generic: true }) : null}
-          contestId={contest.id} tz={tz} canEnter={g.access.enter && view?.phase === 'open'} />
+          contestId={contest.id} leagueId={leagueId} tz={tz} canEnter={g.access.enter && view?.phase === 'open'} />
       </div>
       <SiteFooter />
     </div>
