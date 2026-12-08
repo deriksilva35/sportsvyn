@@ -69,7 +69,7 @@ export default function LeagueDangerSheet({ mode, leagueId, name }) {
             <p className="lv-note">{c.body}</p>
             {mode === 'delete' && (
               <>
-                <label className="lv-field" htmlFor={fieldId}>Type <b className="lv-danger-name">{name}</b> to confirm</label>
+                <label className="lv-note" htmlFor={fieldId}>Type <b className="lv-danger-name">{name}</b> to confirm.</label>
                 <input id={fieldId} className="lv-input" value={typed} autoComplete="off" autoCapitalize="off" spellCheck={false}
                   onChange={(e) => setTyped(e.target.value)} data-confirm-name />
               </>
