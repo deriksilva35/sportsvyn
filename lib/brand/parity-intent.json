@@ -278,12 +278,17 @@
     {
       "file": "components/games/play.css",
       "key": ".pl-fb-l { font }",
-      "after": "400 12px ?--font-jetbrains-mono,ui-monospace,monospace"
+      "after": "400 10px ?--font-jetbrains-mono,ui-monospace,monospace"
     },
     {
       "file": "components/games/play.css",
-      "key": ".pl-fb-l { letter-spacing }",
-      "after": ".02em"
+      "key": ".pl-fb-l { min-width }",
+      "after": "0"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-fb-l { white-space }",
+      "after": "nowrap"
     },
     {
       "file": "components/games/play.css",
@@ -293,7 +298,7 @@
     {
       "file": "components/games/play.css",
       "key": ".pl-fb-n { font }",
-      "after": "400 12px ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+      "after": "400 11px ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
     },
     {
       "file": "components/games/play.css",
@@ -302,8 +307,18 @@
     },
     {
       "file": "components/games/play.css",
+      "key": ".pl-fb-n { white-space }",
+      "after": "nowrap"
+    },
+    {
+      "file": "components/games/play.css",
       "key": ".pl-fb-name { font }",
-      "after": "400 15px/1.15 ?--font-jetbrains-mono,ui-monospace,monospace"
+      "after": "400 13px/1.15 ?--font-jetbrains-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "components/games/play.css",
+      "key": ".pl-fb-name { min-width }",
+      "after": "0"
     },
     {
       "file": "components/games/play.css",
