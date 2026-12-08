@@ -42,7 +42,7 @@ export default async function CfpLivePage({ searchParams, sport = CFP_SPORT }) {
   const current = contest ? roundKeyOf(contest, sport) : null;
   const entry = entryFromParam(q.entry);
   const live = contest
-    ? await cfpLive(contest, { viewerId: g.uid, memberIds, now }).catch(() => ({ rows: [], anyLive: false }))
+    ? await cfpLive(contest, { viewerId: g.uid, memberIds, now, leagueId: picked?.id ?? null }).catch(() => ({ rows: [], anyLive: false }))
     : { rows: [], anyLive: false };
   const roundLabel = contest ? roundTitle(contest, sport) : null;
 

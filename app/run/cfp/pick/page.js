@@ -18,6 +18,8 @@ import { dateTimeLabel, dateLabel } from '@/lib/time/display';
 import CfpHead from '@/components/run/cfp/CfpHead';
 import CfpPicker from '@/components/run/cfp/CfpPicker';
 import { cfpGate } from '../gate';
+import { runContests } from '../contests';
+import { sixHref } from '@/lib/run/contestView';
 import '../cfp.css';
 
 export const dynamic = 'force-dynamic';
@@ -31,8 +33,12 @@ export default async function CfpPickPage({ searchParams, sport = CFP_SPORT }) {
   const g = await cfpGate(`${sc.base}/pick${slot ? `?slot=${slot}` : ''}`, { sport });
   const now = new Date();
   const contest = g.contest;
+  // JOIN-FIRST: ?league= picks for that league's six (a league not joined, or no contest at all, falls back to the
+  // reader's default contest; the save action refuses a contest they are not in).
+  const jf = await runContests(g.uid, contest, sport, q.league);
+  const leagueId = jf.leagueId;
   const [view, matchRows] = await Promise.all([
-    contest ? runView(g.uid, contest, { now }).catch(() => null) : null,
+    contest ? runView(g.uid, contest, { now, leagueId }).catch(() => null) : null,
     contest ? roundMatches(contest).catch(() => []) : [],
   ]);
   const games = roundGames(matchRows);
@@ -56,13 +62,13 @@ export default async function CfpPickPage({ searchParams, sport = CFP_SPORT }) {
       <div className="cf-wrap">
         <CfpHead tab="five" title={slot ? addLabel(slot).replace(/^\+ /, '') : 'Pick a player'} preview={g.preview} sport={sport}
           sub={slot ? `This slot takes ${slotTakes(slot)}.` : 'Every player still alive this round.'} />
-        <p className="cf-note"><Link href={sc.base}>&#8249; Your six</Link></p>
+        <p className="cf-note"><Link href={sixHref(sc.base, { league: leagueId })}>&#8249; Your six</Link></p>
         {sealed ? (
           // A SEALED SLOT HAS NO PICKER: its player's team has kicked off, so
           // the engine refuses every swap into it (refuseReason 'game_started').
           <p className="cf-note" data-sealed={slot}>Your {label} is locked - {sealed.name ? `${sealed.name}'s` : 'his'} team has kicked off, so this slot can no longer change.</p>
         ) : view?.phase === 'open' || !view ? (
-          <CfpPicker sport={sport} base={sc.base} rows={rows} contestId={view?.contest?.id ?? null} slot={slot} slotLabel={label}
+          <CfpPicker sport={sport} base={sc.base} leagueId={leagueId} rows={rows} contestId={view?.contest?.id ?? null} slot={slot} slotLabel={label}
             teams={teams} days={days} canEnter={g.access.enter && view?.phase === 'open'} signinHref={g.signinHref} />
         ) : (
           <p className="cf-note">Every team in this round has kicked off. Your six is locked - follow it on Live.</p>

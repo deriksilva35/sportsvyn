@@ -13,7 +13,8 @@ import { saveCfpPickAction, clearCfpPickAction } from '@/app/actions/runCfp';
 const UNREACHABLE = 'That pick did not reach the server. Tap it again.';
 const DID_NOT_SAVE = 'That pick did not save.';
 
-export function CfpAddButton({ contestId, slot, player, disabled = false, label = 'ADD', after = '/run/cfp', wide = false }) {
+// leagueId: the CONTEST the pick is for (join-first) - null is the Sportsvyn contest, a league id its six.
+export function CfpAddButton({ contestId, slot, player, disabled = false, label = 'ADD', after = '/run/cfp', wide = false, leagueId = null }) {
   const router = useRouter();
   const [err, setErr] = useState(null);
   const [busy, start] = useTransition();
@@ -27,7 +28,7 @@ export function CfpAddButton({ contestId, slot, player, disabled = false, label 
     setErr(null);
     start(async () => {
       let r;
-      try { r = await saveCfpPickAction(contestId, slot, player); } catch { r = { ok: false, line: UNREACHABLE }; }
+      try { r = await saveCfpPickAction(contestId, slot, player, leagueId); } catch { r = { ok: false, line: UNREACHABLE }; }
       if (!r?.ok) { setErr(r?.line ?? DID_NOT_SAVE); return; }
       setSaved(true);
       router.push(after);
@@ -42,14 +43,14 @@ export function CfpAddButton({ contestId, slot, player, disabled = false, label 
   );
 }
 
-export function CfpClearButton({ contestId, slot }) {
+export function CfpClearButton({ contestId, slot, leagueId = null }) {
   const router = useRouter();
   const [err, setErr] = useState(null);
   const [busy, start] = useTransition();
   const clear = () => {
     start(async () => {
       let r;
-      try { r = await clearCfpPickAction(contestId, slot); } catch { r = { ok: false, line: UNREACHABLE }; }
+      try { r = await clearCfpPickAction(contestId, slot, leagueId); } catch { r = { ok: false, line: UNREACHABLE }; }
       if (!r?.ok) { setErr(r?.line ?? DID_NOT_SAVE); return; }
       router.refresh();
     });

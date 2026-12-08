@@ -14,10 +14,11 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import RunMark from './RunMark.js';
 import { CfpAddButton } from './CfpButtons.js';
+import { sixHref } from '../../../lib/run/contestView.js';
 
 export default function CfpPicker({
   rows = [], contestId = null, slot = null, slotLabel = null, teams = [], days = [],
-  canEnter = false, signinHref = '/signin', base = '/run/cfp', sport = 'cfb',
+  canEnter = false, signinHref = '/signin', base = '/run/cfp', sport = 'cfb', leagueId = null,
 }) {
   const [team, setTeam] = useState('all');
   const [day, setDay] = useState('all');
@@ -59,7 +60,7 @@ export default function CfpPicker({
             <div key={r.playerId} className={`cf-prow${gone ? ' gone' : ''}`} data-player={r.playerId}
               data-reason={r.reason ?? ''} data-tag={r.tag ?? ''}>
               {/* THE WHOLE ROW BODY IS ONE LINK to his card; ADD stays its sibling (no interactive inside a link). */}
-              <Link className="cf-rowlink" href={`${base}/player/${r.playerId}${slot ? `?slot=${slot}` : ''}`}>
+              <Link className="cf-rowlink" href={sixHref(base, { path: `/player/${r.playerId}`, slot, league: leagueId })}>
                 <RunMark team={r.team} sport={sport} size={28} />
                 <div className="cf-who">
                   <b className="nm">
@@ -81,7 +82,7 @@ export default function CfpPicker({
                 <span className="cf-chev" aria-hidden="true">&#8250;</span>
               </Link>
               {canEnter ? (
-                <CfpAddButton contestId={contestId} slot={r.slot} after={base} disabled={!r.canAdd}
+                <CfpAddButton contestId={contestId} slot={r.slot} after={sixHref(base, { league: leagueId })} leagueId={leagueId} disabled={!r.canAdd}
                   player={{ playerId: r.playerId, teamId: r.teamId, kind: r.kind, position: r.position, name: r.short, team: r.team }} />
               ) : null}
             </div>

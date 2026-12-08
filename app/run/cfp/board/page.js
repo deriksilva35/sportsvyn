@@ -1,10 +1,9 @@
 /**
  * /run/cfp/board?league=<id> - screen 4, the board.
  *
- * SPORTSVYN IS EVERYONE: every entry is on it automatically. A league chip is
- * the same standing filtered to that league's members - THE SAME SPINE AS THE
- * MLB RUN (lib/leagues/core, runLive with memberIds): one six a round, scored
- * in every league. House personas are tagged and never count for prizes.
+ * JOIN-FIRST (migration 162): the Sportsvyn board ranks the sixes in the Sportsvyn
+ * contest; a league chip ranks that league's own sixes (lib/run/leagueSixes.js) -
+ * one six per contest per round. Without 162 it is today's member filter. House personas are tagged and never count for prizes.
  * A PREVIEW round is its own board (runBoard's preview scope) and says so; it
  * never adds to the real totals.
  */
@@ -55,7 +54,8 @@ export default async function CfpBoardPage({ searchParams, sport = CFP_SPORT }) 
   if (missing) notFound();
   const joinedAt = picked ? await leagueMemberJoins(picked.id).catch((e) => { console.error("[run board] member joins", e?.message); return null; }) : null;
   const [live, done, tests] = await Promise.all([
-    runLive(season, { sport, preview: g.preview, memberIds, joinedAt, now })
+    // JOIN-FIRST: a league board ranks the league's own sixes (leagueId); joinedAt is a backstop only.
+    runLive(season, { sport, preview: g.preview, memberIds, joinedAt, now, leagueId: picked?.id ?? null })
       .catch(() => ({ rows: [], liveContestId: null, liveRound: null })),
     settledRounds(season, { sport }).catch(() => []),
     g.preview ? previewContestsOf(season, sport) : Promise.resolve([]),

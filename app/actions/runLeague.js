@@ -14,7 +14,6 @@ import { ageGateRefusal } from '@/lib/auth/ageGateDb';
 import { isFootballSport, screenOf } from '@/lib/run/footballScreens';
 import { seasonNowFor } from '@/lib/run/sports';
 import { currentRunRound } from '@/lib/run/create';
-import { boardLeagueHref } from '@/lib/run/leagueView';
 
 async function uid() {
   const session = await auth();
@@ -53,7 +52,8 @@ export async function joinRunLeagueAction(sport, code) {
     if (!res.ok) return res;
     const base = screenOf(sport).base;
     revalidatePath(`${base}/board`);
-    return { ...res, href: boardLeagueHref(base, res.leagueId) };
+    // JOIN-FIRST: a join lands on the league's Join step (pick its six), not the board - nothing is entered by joining.
+    return { ...res, href: `${base}/join?league=${encodeURIComponent(String(res.leagueId))}` };
   } catch {
     return { ok: false, reason: 'Could not join' };
   }

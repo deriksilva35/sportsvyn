@@ -7,6 +7,7 @@
 
 import { StatusBadge } from './CfpHead.js';
 import { CfpAddButton } from './CfpButtons.js';
+import { sixHref } from '../../../lib/run/contestView.js';
 import CfpGameLog from './CfpGameLog.js';
 import RunMark from './RunMark.js';
 import { dateLabel } from '@/lib/time/display';
@@ -20,7 +21,7 @@ import { availabilityLine, summaryLine } from '@/lib/run/footballAvailability';
  * @param base  the sport's route base ('/run/cfp'): where a saved ADD goes back to
  * @param tz    the reader's zone for the game dates (null = the ET fallback)
  */
-export default function CfpPlayerCard({ row, card = null, statusAt = null, contestId = null, canEnter = false, base = '/run/cfp', tz = null, sport = 'cfb' }) {
+export default function CfpPlayerCard({ row, card = null, statusAt = null, contestId = null, canEnter = false, base = '/run/cfp', tz = null, sport = 'cfb', leagueId = null }) {
   const tiles = card?.tiles ?? [];
   const last5 = Array.isArray(card?.last5) ? card.last5.slice(0, 5) : [];
   const season = Array.isArray(card?.season) ? card.season : last5;
@@ -63,7 +64,7 @@ export default function CfpPlayerCard({ row, card = null, statusAt = null, conte
 
       {canEnter ? (
         <p className="cf-note">
-          <CfpAddButton wide after={base} contestId={contestId} slot={row.slot} disabled={!row.canAdd}
+          <CfpAddButton wide after={sixHref(base, { league: leagueId })} leagueId={leagueId} contestId={contestId} slot={row.slot} disabled={!row.canAdd}
             label={row.slot ? `ADD AS ${String(row.slotLabel ?? row.slot).toUpperCase()}` : 'ADD'}
             player={{ playerId: row.playerId, teamId: row.teamId, kind: row.kind, position: row.position, name: row.short, team: row.team }} />
         </p>

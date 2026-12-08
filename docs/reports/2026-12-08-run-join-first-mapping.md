@@ -1,6 +1,9 @@
-# The Run join-first (Part B): how it is stored today and the proposed model. Mapping only, 8 Dec
+# The Run join-first (Part B): how it is stored today and the APPROVED model, 8 Dec
 
-Nothing here is built. No product code, no migration file and no PR. The SQL in section 2 is a proposal.
+Approved by Derik on 8 Dec with changes, and BUILT on branch run-join-first (migration 162). The approved changes:
+rulings 1-4 yes; NO BACKFILL (162 is the table and indexes only); crews are join-first too (first-six sheet + Manage
+contests); an EMPTY six is no entry anywhere; the joinedAt filter stays as a backstop only; a league delete/leave
+cascades its sixes. Section 2 shows the migration as built; sections 4-5 replace the backfill.
 
 ## 1. Today: sixes, burn, settle, house, boards, lock
 
@@ -59,6 +62,7 @@ CREATE TABLE IF NOT EXISTS run_league_sixes (
   submitted_at timestamptz,
   score        numeric,
   meta         jsonb   NOT NULL DEFAULT '{}'::jsonb,
+  left_at      timestamptz,                 -- left this contest: a tombstone the next round does not carry
   created_at   timestamptz NOT NULL DEFAULT now(),
   updated_at   timestamptz NOT NULL DEFAULT now(),
   UNIQUE (contest_id, user_id, league_id)
@@ -66,23 +70,6 @@ CREATE TABLE IF NOT EXISTS run_league_sixes (
 CREATE INDEX IF NOT EXISTS run_league_sixes_board_idx ON run_league_sixes (league_id, contest_id);
 CREATE INDEX IF NOT EXISTS run_league_sixes_user_idx  ON run_league_sixes (user_id, league_id);
 
--- BACKFILL: every existing six stays on every league board it is on today, as a LINKED row.
--- Football only (cfb, nfl). The MLB Run is over for the year and its boards stay on today's member filter.
-WITH rl AS (                                   -- the leagues on a Run board: lib/leagues/scope.js boardLeagues
-  SELECT l.id, s.sport FROM player_leagues l CROSS JOIN (VALUES ('cfb'), ('nfl')) s(sport)
-   WHERE to_jsonb(l)->>'scope' = 'crew'
-      OR (to_jsonb(l)->>'scope' IS NULL AND EXISTS (SELECT 1 FROM player_league_games g WHERE g.league_id = l.id AND g.game_type = 'daily'))
-      OR EXISTS (SELECT 1 FROM player_league_games g WHERE g.league_id = l.id AND g.game_type = 'run'
-                   AND (g.sport IS NULL OR g.sport = s.sport))
-)
-INSERT INTO run_league_sixes (contest_id, user_id, league_id, linked, submitted_at, created_at)
-SELECT e.contest_id, e.user_id, rl.id, true, e.submitted_at, e.created_at
-  FROM contest_entries e
-  JOIN contests c ON c.id = e.contest_id AND c.game_type = 'run' AND c.sport IN ('cfb', 'nfl')
-  JOIN rl ON rl.sport = c.sport
-  JOIN league_members m ON m.league_id = rl.id AND m.user_id = e.user_id
-  JOIN users u ON u.id = e.user_id AND u.is_house IS NOT TRUE           -- the house plays Sportsvyn only
-ON CONFLICT DO NOTHING;
 ```
 
 How the code uses it:
@@ -93,7 +80,9 @@ How the code uses it:
   stays linked, and an unlinked row starts empty with `submitted_at` NULL. An empty unlinked row is neither ranked
   nor settled, matching a Sportsvyn player with no row.
 - **League board.** It ranks only that league's rows. A linked row is scored from `contest_entries`, and an unlinked
-  row from its own lineup and score. The `joinedAt` rule stays.
+  row from its own lineup and score. House rows and left rows are never read. The `joinedAt` filter stays, as a
+  BACKSTOP ONLY: with no backfill, a league row exists only because the member entered, so it can no longer hide
+  anything the rows themselves would show. It is kept for the gap (no 162) and against a stray row.
 - **Sportsvyn board.** No change, because it is `contest_entries`.
 - **Settle.** It also scores the unlinked rows with the same `scoreRoster`.
 
@@ -122,31 +111,28 @@ How the code uses it:
   otherwise it is refused with `game_started`. If allowed, the row becomes `linked=true`, `lineup='{}'`. Earlier
   rounds keep their own rows. While linked, the entry uses the Sportsvyn burn.
 
-## 4. Existing entries: the backfill and the counts
+## 4. Existing entries: NO BACKFILL (approved)
 
-- **The rule.** Every existing football six stays in Sportsvyn (its `contest_entries` row is unchanged), and it gets
-  a linked row in every Run board league the user is a member of today. The house gets no league rows. The board's
-  `joinedAt` filter still hides rounds that locked before a member joined, so every board looks exactly as it does
-  today.
-- **At runtime.** A six written by legacy code in the gap after 162 is applied, during the probe's 30 s negative
-  cache, is adopted the same way. The window is taken from `schema_migrations.applied_at` for 162, plus 5 minutes.
-  The member must have joined the league before the row was written. A user who joins a league after that gets the
-  Join step and is never auto-added.
-- **DEV.** There are 0 football Run contests, so the backfill writes 0 rows.
-- **PROD (read-only SELECT, 8 Dec).** There are no CFP Run contests yet; Round 1 opens on 18 Dec. The only football
-  Run rounds are the NFL TEST rounds:
+- **The rule.** 162 creates the table and its indexes only. An existing football six stays a Sportsvyn six; it is on
+  no league board until its owner enters that league (Join step, Manage contests, or the first-six crew sheet). A six
+  written the old way in the gap is likewise a Sportsvyn six only.
+- **PROD (read-only SELECT, 8 Dec).** No CFP Run contests yet (Round 1 opens 18 Dec). The only football Run rounds are
+  the NFL TEST rounds 264 (5 sixes, 3 house) and 263 (3 sixes, all house). They get no league rows and are wiped as
+  planned (run-preview-wipe; run_league_sixes is in its FK walk), not by this PR and not on PROD by a session.
+- **DEV.** 0 football Run contests.
 
-  | contest | round | sixes | of which house |
-  |---|---|---|---|
-  | 264 | TEST RD 1 | 5 | 3 |
-  | 263 | TEST RD 2 | 3 | 3 |
+## 5. Crews, empty sixes, leaving
 
-  The backfill would write 8 linked rows (2 users, 5 leagues/crews), all on TEST rounds that will be wiped. There are
-  1 cfb and 2 nfl Run leagues, with 1 and 4 members.
-- **So for the CFP the backfill is effectively empty.** Every CFP six will be made under the new rules. That is the
-  case for landing this before 18 Dec.
+- **Crews are join-first.** A crew member's six is in no crew until they switch it on. When a member saves the FIRST
+  six of the season, a one-time sheet asks "Also play this six in: [crews]", one switch per crew, all OFF; ON writes a
+  linked row. The same choice stays on Your six under "In N contests · Manage ›" (Part A's BracketContests line).
+- **An EMPTY six is no entry.** The Sportsvyn opt-in is an empty `contest_entries` row. It is not ranked, not settled
+  as 0 (settle leaves it unscored), not on the live round, and not "has a six" on Play, featured, the unset/settle
+  pushes, status (swap) alerts or the morning email. Each reader has a test (lib/run/joinFirstRun.test.mjs).
+- **Leaving.** Leaving a league's contest mid-round sets `left_at` (refused once a pick has kicked off); the next
+  round does not carry it. Deleting a league, or a member leaving it, removes its rows by FK cascade.
 
-## Rulings needed from Derik
+## Rulings (all approved 8 Dec)
 
 1. A member who joins mid-tournament and picks a different six starts with an empty burn list in that league.
    Proposed: yes. The league is its own contest.
