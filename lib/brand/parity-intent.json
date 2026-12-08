@@ -1,184 +1,39 @@
 {
   "changes": [
     {
-      "file": "app/bracket/cfp/entries.css",
-      "key": ".bk-sw-acts { display }",
-      "after": null
+      "file": "app/leagues/leaguesV1.css",
+      "key": ".lv-btn--danger { background }",
+      "after": "transparent"
     },
     {
-      "file": "app/bracket/cfp/entries.css",
-      "key": ".bk-sw-acts { flex-wrap }",
-      "after": null
+      "file": "app/leagues/leaguesV1.css",
+      "key": ".lv-btn--danger { border-color }",
+      "after": "#b8410f"
     },
     {
-      "file": "app/bracket/cfp/entries.css",
-      "key": ".bk-sw-acts { gap }",
-      "after": null
+      "file": "app/leagues/leaguesV1.css",
+      "key": ".lv-btn--danger { color }",
+      "after": "#b8410f"
     },
     {
-      "file": "app/bracket/cfp/entries.css",
-      "key": ".bk-sw-acts { margin }",
-      "after": null
+      "file": "app/leagues/leaguesV1.css",
+      "key": ".lv-btn--danger:not(:disabled) { background }",
+      "after": "#b8410f"
     },
     {
-      "file": "app/bracket/cfp/entries.css",
-      "key": ".bk-sw-item.bad { color }",
-      "after": "#d6006f"
+      "file": "app/leagues/leaguesV1.css",
+      "key": ".lv-btn--danger:not(:disabled) { color }",
+      "after": "#0a0a0a"
     },
     {
-      "file": "app/bracket/cfp/entries.css",
-      "key": ".bk-sw-item[disabled] { color }",
-      "after": "#666666"
+      "file": "app/leagues/leaguesV1.css",
+      "key": ".lv-danger-name { color }",
+      "after": "#f5f5f2"
     },
     {
-      "file": "app/bracket/cfp/entries.css",
-      "key": ".bk-sw-item[disabled] { cursor }",
-      "after": "default"
-    },
-    {
-      "file": "app/bracket/cfp/entries.css",
-      "key": ".bk-sw-manage .bk-sw-item { display }",
-      "after": "block"
-    },
-    {
-      "file": "app/bracket/cfp/entries.css",
-      "key": ".bk-sw-manage .bk-sw-item { line-height }",
-      "after": "44px"
-    },
-    {
-      "file": "app/bracket/cfp/entries.css",
-      "key": ".bk-sw-manage .bk-sw-item { overflow }",
-      "after": "hidden"
-    },
-    {
-      "file": "app/bracket/cfp/entries.css",
-      "key": ".bk-sw-manage .bk-sw-item { text-overflow }",
-      "after": "ellipsis"
-    },
-    {
-      "file": "app/bracket/cfp/entries.css",
-      "key": ".bk-sw-manage .bk-sw-item { white-space }",
-      "after": "nowrap"
-    },
-    {
-      "file": "app/bracket/cfp/entries.css",
-      "key": ".bk-sw-manage { border-top }",
-      "after": "1.5px solid #e3e3e0"
-    },
-    {
-      "file": "app/bracket/cfp/entries.css",
-      "key": ".bk-sw-manage { margin-top }",
-      "after": "4px"
-    },
-    {
-      "file": "app/bracket/cfp/entries.css",
-      "key": ".bk-sw-manage { padding-top }",
-      "after": "4px"
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-line { background }",
-      "after": "none"
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-line { border }",
-      "after": "0"
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-line { color }",
-      "after": "#1a1650"
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-line { cursor }",
-      "after": "pointer"
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-line { display }",
-      "after": "block"
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-line { flex }",
-      "after": "1 1 100%"
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-line { font }",
-      "after": "500 13px ?--font-rubik,sans-serif"
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-line { margin }",
-      "after": "0"
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-line { min-height }",
-      "after": "44px"
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-line { padding }",
-      "after": "0"
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-line { text-align }",
-      "after": "left"
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-strip-txt b { color }",
-      "after": null
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-strip-txt { color }",
-      "after": null
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-strip-txt { flex }",
-      "after": null
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-strip-txt { font-size }",
-      "after": null
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-strip-txt { margin }",
-      "after": null
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-strip-txt { min-width }",
-      "after": null
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": "p.jf-line { align-items }",
-      "after": "center"
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": "p.jf-line { color }",
-      "after": "#666666"
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": "p.jf-line { cursor }",
-      "after": "default"
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": "p.jf-line { display }",
-      "after": "flex"
+      "file": "app/leagues/leaguesV1.css",
+      "key": ".lv-danger-name { overflow-wrap }",
+      "after": "anywhere"
     }
   ]
 }

@@ -18,6 +18,8 @@ import { createLeague, joinLeague, setLeaguePickFormat, undoPendingPickFormat } 
 import { joinByInvite, resetInvite } from '@/lib/leagues/invite';
 import { setMemberRole, removeMember, leaveLeague, setNotifyPrefs } from '@/lib/leagues/members';
 import { setBotsOn } from '@/lib/leagues/draftLink';
+import { deleteLeague } from '@/lib/leagues/leagueDelete';
+import { revalidatePath } from 'next/cache';
 import { ageGateRefusal } from '@/lib/auth/ageGateDb';
 
 async function uid() {
@@ -155,6 +157,19 @@ export async function leaveLeagueAction(leagueId) {
     return await leaveLeague(userId, Number(leagueId));
   } catch {
     return { ok: false, reason: 'Could not leave the league' };
+  }
+}
+
+/** Owner only (games leagues only): delete the league - the server re-checks owner, kind and the typed name. Entries stay. */
+export async function deleteLeagueAction(leagueId, typedName) {
+  const userId = await uid();
+  if (userId == null) return { ok: false, reason: 'Sign in first' };
+  try {
+    const res = await deleteLeague(userId, Number(leagueId), typedName);
+    if (res.ok) { revalidatePath('/leagues'); revalidatePath('/bracket/cfp/board'); revalidatePath('/bracket/cfp'); }
+    return res;
+  } catch {
+    return { ok: false, reason: 'Could not delete the league' };
   }
 }
 
