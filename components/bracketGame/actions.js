@@ -23,6 +23,11 @@ export const bracketActions = Object.freeze({
   makePrimary: (entryId) => wrap(A.setPrimaryBracket, { entryId }),
 });
 
+export const contestActions = Object.freeze({
+  enter: (input) => wrap(A.enterBracketContest, input),
+  change: (entryId, add = [], remove = []) => wrap(A.changeBracketContests, { entryId, add, remove }),
+});
+
 export const leagueBracketActions = Object.freeze({
   saveRules: (leagueId, rules) => wrap(A.saveLeagueBracketRules, { leagueId, rules }),
   saveEntries: (leagueId, entryIds) => wrap(A.saveLeagueBracketEntries, { leagueId, entryIds }),

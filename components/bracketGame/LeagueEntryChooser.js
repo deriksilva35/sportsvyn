@@ -1,7 +1,8 @@
 'use client';
 
 // components/bracketGame/LeagueEntryChooser.js - on /bracket/cfp/board?league=<id>, before the lock: which of
-// YOUR brackets count in this league (checkbox chips, up to the league's cap). Nothing chosen = your primary.
+// YOUR brackets play in this league (checkbox chips, up to the league's cap). JOIN-FIRST: only the ones checked
+// count here; nothing checked = none of yours plays in this league (no fallback to the primary).
 // The cap is enforced here for the feel of it and on the server (lib/bracketGame/leagueRules.js) for real.
 //
 // Props: leagueId, leagueName, cap, brackets [{ id, name, primary }], chosenIds [id], actions { saveEntries }.
@@ -32,7 +33,7 @@ export default function LeagueEntryChooser({ leagueId, leagueName = 'this league
     <section className="bk-lc" data-league-chooser={leagueId} aria-label={`Your brackets in ${leagueName}`}>
       <span className="bk-lbl">YOUR BRACKETS IN {String(leagueName).toUpperCase()}</span>
       <p className="bk-hint" style={{ marginTop: 4 }}>
-        Pick up to {cap} bracket{cap === 1 ? '' : 's'} to play here. Pick none and your primary plays.
+        Pick up to {cap} bracket{cap === 1 ? '' : 's'} to play here. Only the ones you pick count in this league.
       </p>
       <div className="bk-lc-chips" role="group" aria-label="Brackets that count">
         {brackets.map((b) => {
@@ -49,7 +50,7 @@ export default function LeagueEntryChooser({ leagueId, leagueName = 'this league
       {state.error ? <p className="cf-err" role="alert" data-chooser-error="1">{state.error}</p> : null}
       {state.ok ? <p className="bk-ok" data-chooser-saved="1">Saved.</p> : null}
       <button type="button" className="bk-save bk-lc-save" data-chooser-save="1" disabled={state.busy} onClick={save}>
-        {state.busy ? 'SAVING...' : sel.size ? `PLAY ${sel.size} IN THIS LEAGUE` : 'PLAY MY PRIMARY'}
+        {state.busy ? 'SAVING...' : sel.size ? `PLAY ${sel.size} IN THIS LEAGUE` : 'PLAY NONE HERE'}
       </button>
     </section>
   );

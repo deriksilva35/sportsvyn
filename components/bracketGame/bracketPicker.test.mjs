@@ -134,7 +134,7 @@ test('the champion and the tiebreak: the footer, the server words, what is sent'
   action.calls.length = 0;
   await click(h.querySelector('[data-save]'));
   assert.deepEqual(action.calls, [{ picks: CHALK, tiebreak: { champ: 31, opp: 24 } }]);
-  assert.match(h.querySelector('[data-saved]').textContent, /Your bracket is on the board/);
+  assert.match(h.querySelector('[data-saved]').textContent, /counts in every contest you entered it in/);
   assert.ok(nav.refreshes >= 1, 'the page refreshes after a save');
   // Before the title is picked the footer says how to set the champion.
   const none = await mount({ picks: {} });

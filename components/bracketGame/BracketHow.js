@@ -21,7 +21,7 @@ export function bracketRules(shape, { lockLabel = null } = {}) {
       `${lockLabel ? `Picks lock ${lockLabel}` : 'Picks lock when the first game kicks off'}. Until then you can change your bracket as often as you like; after it, nobody can. Other players' brackets stay hidden until the lock.`,
       'Your bracket counts on the board once all of it is picked and you have guessed the title game score.',
       'TIEBREAK: guess the title game score. Ties go to the closest total (31 + 24 = 55), then the closest winning margin. It only decides anything once the title game is final.',
-      'Every bracket is on the Sportsvyn board; a league or crew shows the same brackets filtered to its members. House entries (The_Chalk, The_Fade, The_Gut) play only on the Sportsvyn board, are marked, and never win prizes.',
+      'A bracket counts only in the contests you enter it in. The Sportsvyn contest is one you join, like a league: up to 5 brackets there, one public board. Each league sets how many brackets each member enters and how they score. House entries (The_Chalk, The_Fade, The_Gut) play only in the Sportsvyn contest, are marked, and never win prizes.',
     ],
   };
 }
