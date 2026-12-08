@@ -83,16 +83,17 @@ export default function BracketSwitcher({ brackets = [], currentId = null, max =
           {canEdit && !full ? (
             <li role="none"><button type="button" role="menuitem" className="bk-sw-item bk-sw-add" onClick={() => begin('new')}>+ New bracket</button></li>
           ) : null}
+          {canEdit && cur.id != null ? (
+            <li role="none" className="bk-sw-manage" data-switcher-manage="1">
+              <button type="button" role="menuitem" className="bk-sw-item" data-act="rename" onClick={() => begin('rename', cur.name)}>Rename {cur.name}</button>
+              {!cur.primary ? (
+                <button type="button" role="menuitem" className="bk-sw-item" data-act="primary" disabled={busy}
+                  onClick={() => { setOpen(false); run(() => actions.makePrimary(cur.id), () => router.refresh()); }}>★ Make {cur.name} primary</button>
+              ) : null}
+              <button type="button" role="menuitem" className="bk-sw-item bad" data-act="delete" onClick={() => begin('delete')}>Delete {cur.name}</button>
+            </li>
+          ) : null}
         </ul>
-      ) : null}
-
-      {canEdit && !mode && cur.id != null ? (
-        <div className="bk-sw-acts">
-          <button type="button" className="bk-sw-act" data-act="rename" onClick={() => begin('rename', cur.name)}>Rename</button>
-          {!cur.primary ? <button type="button" className="bk-sw-act" data-act="primary" disabled={busy}
-            onClick={() => run(() => actions.makePrimary(cur.id), () => router.refresh())}>★ Make primary</button> : null}
-          <button type="button" className="bk-sw-act bad" data-act="delete" onClick={() => begin('delete')}>Delete</button>
-        </div>
       ) : null}
 
       {mode === 'new' || mode === 'rename' ? (

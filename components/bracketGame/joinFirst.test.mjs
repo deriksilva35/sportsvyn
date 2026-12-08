@@ -138,7 +138,7 @@ test('JOIN2: after a save in the Sportsvyn contest, "use it in a league too?" - 
   const rec = recorder();
   const leagues = [{ ...LEAGUES[0], used: 1 }, { ...LEAGUES[1], used: 1 }];   // Silva Family: 1 of 1 - full
   const host = await mount(M.Contests, { entryId: 9, name: 'Chaos', inSportsvyn: true, leagueIds: [], sportsvyn: { used: 1, cap: 5 }, leagues, actions: { change: rec.r('change') } });
-  assert.match(host.querySelector('[data-playing-in]').textContent, /Playing in: Sportsvyn contest/);
+  assert.match(host.querySelector('[data-contests-line]').textContent, /^In 1 contest · Manage ›$/);
   await act(async () => { window.dispatchEvent(new window.CustomEvent('bk:saved', { detail: { entryId: 9 } })); });
   const sheet = host.querySelector('[data-contests-sheet="saved"]');
   assert.match(sheet.textContent, /✓ SAVED IN THE SPORTSVYN CONTESTUSE “CHAOS” IN A LEAGUE TOO\?/);
@@ -157,12 +157,12 @@ test('JOIN2: after a save in the Sportsvyn contest, "use it in a league too?" - 
   assert.equal(host.querySelector('[data-contests-sheet]'), null);
 });
 
-test('JOIN2: not asked for a bracket outside the Sportsvyn contest; the strip says "Not entered in any contest yet" and edits both ways', async () => {
+test('JOIN2: not asked for a bracket outside the Sportsvyn contest; the line says "Not in a contest yet · Manage ›" and edits both ways', async () => {
   const rec = recorder();
   const host = await mount(M.Contests, { entryId: 7, name: 'Chalk', inSportsvyn: false, leagueIds: [], sportsvyn: { used: 5, cap: 5 }, leagues: LEAGUES, actions: { change: rec.r('change') } });
   await act(async () => { window.dispatchEvent(new window.CustomEvent('bk:saved', { detail: { entryId: 7 } })); });
   assert.equal(host.querySelector('[data-contests-sheet]'), null);
-  assert.match(host.querySelector('[data-playing-in]').textContent, /Not entered in any contest yet/);
+  assert.match(host.querySelector('[data-contests-line]').textContent, /^Not in a contest yet · Manage ›$/);
   await click(host.querySelector('[data-contests-open]'));
   const sheet = host.querySelector('[data-contests-sheet="edit"]');
   assert.equal(sheet.querySelector('[data-contest-box="sv"] input').disabled, true, 'the Sportsvyn contest is full (5 of 5)');
@@ -220,4 +220,19 @@ test('SERVER-SAFE (dev shot, 9 Dec: /bracket/cfp 500\'d): no server page calls a
     assert.ok(src.startsWith("'use client'"), f);
     assert.doesNotMatch(src, /^export (const|function) /m, `${f}: only its default export`);
   }
+});
+
+test('CONTESTS LINE: "In N contests · Manage ›", singular for one, "Not in a contest yet" for none; it opens the sheet listing the contests', async () => {
+  const two = await mount(M.Contests, { entryId: 3, name: 'Chaos', inSportsvyn: true, leagueIds: [4], sportsvyn: { used: 1, cap: 5 }, leagues: LEAGUES });
+  assert.equal(two.querySelector('[data-contests-line]').textContent, 'In 2 contests · Manage ›');
+  assert.equal(two.querySelector('[data-playing-in]'), null, 'the old "Playing in:" block is gone');
+  await click(two.querySelector('[data-contests-open]'));
+  const sheet = two.querySelector('[data-contests-sheet="edit"]');
+  assert.match(sheet.textContent, /Sportsvyn contest/); assert.match(sheet.textContent, /Keeper league/);
+  for (const r of roots) act(() => r.unmount()); roots.clear();
+  const one = await mount(M.Contests, { entryId: 3, name: 'Chaos', inSportsvyn: true, leagueIds: [], sportsvyn: { used: 1, cap: 5 }, leagues: LEAGUES });
+  assert.equal(one.querySelector('[data-contests-line]').textContent, 'In 1 contest · Manage ›');
+  for (const r of roots) act(() => r.unmount()); roots.clear();
+  const none = await mount(M.Contests, { entryId: 3, name: 'Chaos', inSportsvyn: false, leagueIds: [], sportsvyn: { used: 1, cap: 5 }, leagues: LEAGUES });
+  assert.equal(none.querySelector('[data-contests-line]').textContent, 'Not in a contest yet · Manage ›');
 });
