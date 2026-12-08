@@ -177,3 +177,42 @@ test('YOUR SIX ON A LEAGUE: every link carries the league; the burned line is th
   assert.match(today, /Burned so far:/, 'without join-first the screen is today\'s');
   assert.match(today, /href="\/run\/cfp\/pick\?slot=qb"/);
 });
+
+test('THE SWITCH REPAINTS ON THE TAP: aria-checked flips at once, the page refreshes; a refusal flips it back with the line', async () => {
+  const sw = (h) => h.querySelector('[data-link-switch]');
+  const r0 = nav.refreshes;
+  const host = await mount(M.Link, { contestId: 7, leagueId: 4, linked: true, inSportsvyn: true });
+  assert.equal(sw(host).getAttribute('aria-checked'), 'true');
+  await click(sw(host));
+  assert.equal(sw(host).getAttribute('aria-checked'), 'false', 'off without a reload');
+  assert.match(host.textContent, /Off: this league has its own six/);
+  assert.equal(nav.refreshes, r0 + 1, 'and the page is asked for the new six');
+  // a refused relink (a locked slot differs): back to off, with the server's line
+  action.setReply({ ok: false, line: 'A game in this six has kicked off with a different player. You can relink next round.' });
+  const h2 = await mount(M.Link, { contestId: 7, leagueId: 4, linked: false, inSportsvyn: true });
+  await click(sw(h2));
+  assert.equal(sw(h2).getAttribute('aria-checked'), 'false', 'rolled back');
+  assert.match(h2.querySelector('[data-link-error]').textContent, /kicked off/);
+  assert.equal(nav.refreshes, r0 + 1, 'no refresh on a refusal');
+});
+
+test('THE SHEETS: switches move on the tap; a refused SAVE puts them back to what is saved, with the line', async () => {
+  action.setReply({ ok: false, line: 'Every team in this round has kicked off - join from the next round.' });
+  const entered = [{ key: 'sportsvyn', id: null, name: 'Sportsvyn contest' }, { key: 'league-4', id: 4, name: 'Keeper league', linked: true }];
+  const leagues = [{ id: 4, name: 'Keeper league', crew: false }, { id: 9, name: 'Work', crew: true }];
+  const host = await mount(M.Bar, { contestId: 7, entered, current: 'sportsvyn', leagues, inSportsvyn: true });
+  await click(host.querySelector('[data-contests-open]'));
+  await click(host.querySelector('[data-contest-switch="9"]'));
+  assert.equal(host.querySelector('[data-contest-switch="9"]').getAttribute('aria-checked'), 'true');
+  await click(host.querySelector('[data-contests-apply]'));
+  assert.equal(host.querySelector('[data-contest-switch="9"]').getAttribute('aria-checked'), 'false', 'rolled back');
+  assert.equal(host.querySelector('[data-contest-switch="4"]').getAttribute('aria-checked'), 'true');
+  assert.match(host.querySelector('[data-contests-error]').textContent, /kicked off/);
+  window.localStorage.clear();
+  const ask = await mount(M.Ask, { contestId: 7, crews: [{ id: 9, name: 'Work' }], askKey: 'k3' });
+  await click(ask.querySelector('[data-crew-switch="9"]'));
+  assert.equal(ask.querySelector('[data-crew-switch="9"]').getAttribute('aria-checked'), 'true');
+  await click(ask.querySelector('[data-crew-apply]'));
+  assert.equal(ask.querySelector('[data-crew-switch="9"]').getAttribute('aria-checked'), 'false');
+  assert.ok(ask.querySelector('[role="alert"]'), 'the line shows and the sheet stays');
+});

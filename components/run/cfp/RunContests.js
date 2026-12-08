@@ -57,7 +57,8 @@ export function RunContestBar({ base = '/run/cfp', contestId, entered = [], curr
     setBusy(true); setMsg(null);
     const r = await actions.change(contestId, { on, off }).catch(() => ({ ok: false, line: FAILED }));
     setBusy(false);
-    if (!r?.ok) { setMsg(r?.line ?? FAILED); return; }
+    // Refused: the switches go back to what is saved, with the server's line.
+    if (!r?.ok) { setSel(new Set(inIds)); setMsg(r?.line ?? FAILED); return; }
     setOpen(false);
     // A league just taken out may be the one on screen: back to the default contest.
     if (off.some((id) => current === `league-${id}`)) router.push(base); else router.refresh();
@@ -104,21 +105,26 @@ export function RunLinkSwitch({ contestId, leagueId, linked = true, inSportsvyn 
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
+  // OPTIMISTIC: the switch moves on the tap. The server's answer either confirms it (router.refresh() brings the
+  // page - the six, the burned line - in line) or rolls it back with the refusal line (game_started on a relink).
+  const [shown, setShown] = useState(linked);
+  const [seen, setSeen] = useState(linked);
+  if (seen !== linked) { setSeen(linked); setShown(linked); } // a fresh server value wins
   async function flip(next) {
     if (busy) return;
-    setBusy(true); setMsg(null);
+    setBusy(true); setMsg(null); setShown(next);
     const r = await actions.set(contestId, leagueId, next).catch(() => ({ ok: false, line: FAILED }));
     setBusy(false);
-    if (!r?.ok) { setMsg(r?.line ?? FAILED); return; }
+    if (!r?.ok) { setShown(linked); setMsg(r?.line ?? FAILED); return; }
     router.refresh();
   }
   return (
-    <section className="rj-link" data-link={linked ? 'on' : 'off'}>
+    <section className="rj-link" data-link={shown ? 'on' : 'off'}>
       <div className="rj-link-top">
         <b>Same six as my Sportsvyn contest</b>
-        <Switch on={linked && inSportsvyn} label="Same six as Sportsvyn" disabled={!canEdit || busy || !inSportsvyn} onChange={flip} data={{ 'data-link-switch': leagueId }} />
+        <Switch on={shown && inSportsvyn} label="Same six as Sportsvyn" disabled={!canEdit || busy || !inSportsvyn} onChange={flip} data={{ 'data-link-switch': leagueId }} />
       </div>
-      <p className="rj-link-l">{!inSportsvyn ? 'Enter the Sportsvyn contest to use the same six here.' : linked ? LINK_ON_LINE : LINK_OFF_LINE}</p>
+      <p className="rj-link-l">{!inSportsvyn ? 'Enter the Sportsvyn contest to use the same six here.' : shown ? LINK_ON_LINE : LINK_OFF_LINE}</p>
       {msg ? <p className="cf-err" role="alert" data-link-error="1">{msg}</p> : null}
     </section>
   );
@@ -148,7 +154,8 @@ export function RunCrewAsk({ contestId, crews = [], askKey, actions = { change: 
     setBusy(true); setMsg(null);
     const r = await actions.change(contestId, { on: [...sel], off: [] }).catch(() => ({ ok: false, line: FAILED }));
     setBusy(false);
-    if (!r?.ok) { setMsg(r?.line ?? FAILED); return; }
+    // Refused: the switches go back to what is saved (nothing), with the server's line.
+    if (!r?.ok) { setSel(new Set()); setMsg(r?.line ?? FAILED); return; }
     done(); router.refresh();
   }
   return (
