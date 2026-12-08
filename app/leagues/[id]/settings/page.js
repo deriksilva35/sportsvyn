@@ -17,7 +17,14 @@ import SiteFooter from '@/components/SiteFooter';
 import { resolveShellMode, simViewport } from '@/lib/shell/shell';
 import { requireSignInInShell } from '@/lib/shell/signedOut';
 import { leagueForOwnerSettings } from '@/lib/leagues/scopeSwitch';
-import { leagueScope } from '@/lib/leagues/scope';
+import { leagueScope, boardLeagues } from '@/lib/leagues/scope';
+import { bracketAccess } from '@/lib/bracketGame/flag';
+import { bracketContest } from '@/lib/bracketGame/contest';
+import { leagueRules } from '@/lib/bracketGame/leagueRules';
+import { entriesOn } from '@/lib/bracketGame/tables';
+import { contestLockLabel } from '@/lib/time/contestLock';
+import { cfbSeasonOf } from '@/lib/football/advance';
+import LeagueBracketSettings from '@/components/bracketGame/LeagueBracketSettings';
 import { gameName, scopeSwitchLabels, SCOPE_HELP } from '@/lib/leagues/leagueType';
 import { gamesFromRows } from '@/lib/leagues/settings';
 import ScopeSwitch from '@/components/leagues/ScopeSwitch';
@@ -27,6 +34,7 @@ import '../../leagues.css';
 import '../../leaguesV1.css';
 import '../../leagueBoard.css';
 import '../../leagueHome.css';
+import '../../../bracket/cfp/entries.css';
 
 export const dynamic = 'force-dynamic';
 const ROBOTS = Object.freeze({ index: false, follow: false });   // a league is private either way
@@ -52,6 +60,7 @@ export default async function LeagueSettingsPage({ params }) {
   // "League · The Run · NFL only": the league's own game(s), by name.
   const names = lg.gameRows.map((g) => gameName(g.game_type, g.sport));
   const own = names.length ? [...new Set(names)].join(' + ') : (gamesFromRows(lg.gameRows).join(' + ') || 'its game');
+  const bracket = await bracketSection(lg, uid).catch((e) => { console.error('[leagues/settings] bracket section', e?.message); return null; });
   return (
     <>
       <GlobalHeaderServer activeNav="leagues" />
@@ -66,6 +75,7 @@ export default async function LeagueSettingsPage({ params }) {
           <section className="lv-card" aria-label="Type">
             <ScopeSwitch leagueId={lg.id} scope={scope} labels={scopeSwitchLabels(own)} help={SCOPE_HELP} />
           </section>
+          {bracket ? <LeagueBracketSettings leagueId={lg.id} {...bracket} /> : null}
           <section className="lv-card" aria-label="Invite">
             <span className="lv-field">Invite</span>
             <div className="lv-card-top">
@@ -88,4 +98,23 @@ export default async function LeagueSettingsPage({ params }) {
       <SiteFooter />
     </>
   );
+}
+
+/**
+ * THE BRACKET SECTION: shown when this league would list on the bracket board (a crew, or a league that plays
+ * the bracket - lib/leagues/scope.js boardLeagues) and the bracket is open to this reader. null = no section.
+ */
+async function bracketSection(lg, uid) {
+  if (!boardLeagues([{ scope: lg.scope, gameRows: lg.gameRows }], 'bracket', 'cfb').length) return null;
+  const access = bracketAccess({ env: process.env, userId: uid });
+  if (!access.view) return null;
+  const now = new Date();
+  const contest = await bracketContest('cfb', cfbSeasonOf(now));
+  if (!contest) return null;
+  const ready = await entriesOn();
+  return {
+    ready, canEdit: access.enter, rules: await leagueRules(lg.id, contest.id, { present: ready }),
+    rounds: contest.shape.rounds.map(({ key, short, points }) => ({ key, short, points })),
+    locked: now >= new Date(contest.locksAt), lockLabel: contestLockLabel(contest.locksAt),
+  };
 }

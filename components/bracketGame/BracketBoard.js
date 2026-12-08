@@ -21,7 +21,14 @@ const ordinal = (n) => {
  * @param rows   [{ userId, handle, house, rank, points, maxLeft, champ: { name, out } | null, guess, href }]
  * @param me     the reader's own row (or null) - drives the tiles
  */
-export default function BracketBoard({ rows = [], me = null, boards = [], picked = null, viewerId = null, signinHref = '/signin', total = 0, locked = false, maxPoints = 0 }) {
+/** The board's tie sentence, from the board's own tiebreak (the Sportsvyn board, no rules, is the title rule). */
+export function tieSentence(key) {
+  if (key === 'none') return 'This league has no tiebreak: players tied on points share a rank.';
+  if (key === 'total') return 'Ties go to the closest title-game total; still tied, the rank is shared. Once the title game is final, the board sorts tied players by it.';
+  return 'Ties go to the closest total, then the closest margin; once the title game is final, the board sorts tied players by it.';
+}
+
+export default function BracketBoard({ rows = [], me = null, boards = [], picked = null, viewerId = null, signinHref = '/signin', total = 0, players = null, locked = false, maxPoints = 0, rules = null, chooser = null }) {
   const mine = (r) => r.isYou === true || (viewerId != null && r.userId != null && String(r.userId) === String(viewerId));
   return (
     <>
@@ -36,16 +43,18 @@ export default function BracketBoard({ rows = [], me = null, boards = [], picked
 
       <div className="cf-sec">
         <h2>{picked ? picked.name : 'Sportsvyn'}</h2>
-        <small>{total} playing</small>
+        <small data-count="1">{players ?? total} playing{players != null && total > players ? ` · ${total} brackets` : ''}</small>
       </div>
+      {rules ? <p className="bk-rules" data-rules="1"><b>{rules.label}</b><span> · Tiebreak: {rules.tiebreak}</span></p> : null}
+      {chooser}
       <div className="cf-card" data-board-rows={rows.length}>
         <div className="bk-rk hd"><span>#</span><span>PLAYER</span><span>CHAMP</span><span className="pt">PTS</span><span className="mx">MAX</span></div>
         {rows.length ? rows.map((r) => (
-          <div key={r.userId ?? r.handle} className={`bk-rk${mine(r) ? ' you' : ''}`} data-rank={r.rank} data-house={r.house ? '1' : '0'}>
+          <div key={r.entryId ?? r.userId ?? r.handle} className={`bk-rk${mine(r) ? ' you' : ''}`} data-rank={r.rank} data-house={r.house ? '1' : '0'} data-primary={r.primary === false ? '0' : '1'}>
             {r.href ? <Link className="bk-go" data-bracket-link href={r.href} aria-label={`${mine(r) ? 'Your' : `${r.handle}'s`} bracket`} /> : null}
             <span className="n">{r.rank ?? '–'}</span>
             <span className="who">
-              <em>{mine(r) ? 'You' : r.handle}{r.house ? <small> · house</small> : null}</em>
+              <em>{mine(r) ? 'You' : r.handle}{r.bracketName ? <span className="bk-bn"> · {r.bracketName}</span> : null}{r.house ? <small> · house</small> : null}</em>
               {r.guess ? <small data-guess="1">Title guess {r.guess}</small> : null}
             </span>
             <span className={`ch${r.champ?.out ? ' out' : ''}`}>{r.champ ? <BkMark team={r.champ} size={18} /> : null}{r.champ?.name ?? '–'}</span>
@@ -56,11 +65,12 @@ export default function BracketBoard({ rows = [], me = null, boards = [], picked
       </div>
       <p className="cf-note">
         {locked ? 'Tap a name to see their bracket. ' : 'Brackets are hidden until the lock; then tap a name to see theirs. '}
-        Under each name: their title-score guess and its total, {locked ? 'shown now that the picks are locked' : 'shown after the lock (before it, only yours)'}.
-        Ties go to the closest total, then the closest margin; once the title game is final, the board sorts tied players by it.
+        {rules?.tiebreakKey === 'none' ? null : <>Under each name: their title-score guess and its total, {locked ? 'shown now that the picks are locked' : 'shown after the lock (before it, only yours)'}.</>}
+        {' '}{tieSentence(rules?.tiebreakKey)}
       </p>
       <p className="cf-note">
-        Every bracket is on the Sportsvyn board; leagues and crews filter it. House entries play only on the Sportsvyn board,
+        Every bracket is on the Sportsvyn board, one row each; only your primary will count for prizes. Leagues and crews filter it
+        and score with their own rules. House entries play only on the Sportsvyn board,
         are marked, and never count for prizes.
       </p>
     </>

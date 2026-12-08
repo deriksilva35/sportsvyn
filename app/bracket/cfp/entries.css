@@ -1,0 +1,63 @@
+/* app/bracket/cfp/entries.css - many brackets per player (the switcher, the league entry chooser) and the
+   league's bracket rules (settings form, board rules line). A NEW stylesheet on purpose: bracket.css and the
+   league sheets are untouched. TOKENS ONLY (var(--arcade-*) on the Bracket's light pages, var(--tok-*) on
+   the league settings page), 44px targets. */
+
+/* ---- the switcher ---- */
+.bk-sw { margin: 12px 0 4px; }
+.bk-sw-row { display: flex; gap: 8px; align-items: stretch; }
+.bk-sw-btn { flex: 1 1 auto; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 14px; cursor: pointer; text-align: left;
+  font: 700 15px var(--font-rubik), sans-serif; color: var(--arcade-primary); background: var(--arcade-page); border: 2px solid var(--arcade-primary); border-radius: var(--arcade-radius-md); }
+.bk-sw-nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-sw-star { color: var(--arcade-coin); flex: 0 0 auto; }
+.bk-sw-caret { flex: 0 0 auto; color: var(--arcade-muted); }
+.bk-sw-new { flex: 0 0 auto; min-height: 48px; padding: 0 12px; cursor: pointer; white-space: nowrap;
+  font: 400 12px var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); background: var(--arcade-volt); border: 2px solid var(--arcade-primary); border-radius: var(--arcade-radius-md); }
+.bk-sw-new[disabled] { background: var(--arcade-surface-2); color: var(--arcade-muted); border-color: var(--arcade-line); cursor: not-allowed; }
+.bk-sw-menu { list-style: none; margin: 6px 0 0; padding: 4px; background: var(--arcade-page); border: 2px solid var(--arcade-primary); border-radius: var(--arcade-radius-md); box-shadow: var(--arcade-shadow-card); }
+.bk-sw-item { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 0 10px; box-sizing: border-box; cursor: pointer; text-decoration: none; text-align: left;
+  font: 500 14px var(--font-rubik), sans-serif; color: var(--arcade-ink); background: var(--arcade-page); border: 0; border-radius: 10px; }
+.bk-sw-item[aria-current='true'] { background: color-mix(in srgb, var(--arcade-volt) 40%, var(--arcade-page)); font-weight: 700; }
+.bk-sw-item small { flex: 0 0 auto; font-size: 11px; color: var(--arcade-muted); }
+.bk-sw-add { color: var(--arcade-primary); font-weight: 700; border-top: 1.5px solid var(--arcade-line); border-radius: 0 0 10px 10px; }
+.bk-sw-acts { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.bk-sw-act { min-height: 44px; padding: 0 12px; cursor: pointer; font: 500 13px var(--font-rubik), sans-serif; color: var(--arcade-primary); background: var(--arcade-page); border: 1.5px solid var(--arcade-line); border-radius: 99px; }
+.bk-sw-act.bad { color: var(--arcade-live); }
+.bk-sw-act[disabled] { color: var(--arcade-muted); cursor: default; }
+.bk-sw-sheet { margin: 10px 0 0; padding: 12px; background: var(--arcade-surface); border: 2px solid var(--arcade-primary); border-radius: var(--arcade-radius-md); display: flex; flex-direction: column; gap: 6px; }
+.bk-sw-in { width: 100%; box-sizing: border-box; min-height: 48px; padding: 8px 12px; font: 500 16px var(--font-rubik), sans-serif; color: var(--arcade-ink); background: var(--arcade-page); border: 2px solid var(--arcade-primary); border-radius: 10px; }
+.bk-sw-in[aria-invalid='true'] { border-color: var(--arcade-live); }
+.bk-sw-count { margin: 0; font-size: 11px; text-align: right; color: var(--arcade-muted); }
+.bk-sw-btns { display: flex; gap: 8px; align-items: stretch; }
+.bk-sw-go { flex: 1 1 auto; min-height: 48px; }
+.bk-sw-ask { margin: 0; font-size: 14px; line-height: 1.4; color: var(--arcade-ink); }
+
+/* ---- the board: a bracket's name, the league's rules, the entry chooser ---- */
+.bk-bn { font-weight: 500; color: var(--arcade-muted); }
+.bk-rules { margin: 0 0 8px; padding: 8px 12px; font-size: 13px; color: var(--arcade-ink); background: var(--arcade-surface-2); border-radius: var(--arcade-radius-md); }
+.bk-rules span { color: var(--arcade-muted); }
+.bk-lc { margin: 0 0 12px; padding: 12px; background: var(--arcade-surface); border: 2px solid var(--arcade-primary); border-radius: var(--arcade-radius-md); display: flex; flex-direction: column; gap: 8px; }
+.bk-lc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.bk-lc-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 8px; cursor: pointer; font: 500 13px var(--font-rubik), sans-serif;
+  color: var(--arcade-primary); background: var(--arcade-page); border: 2px solid var(--arcade-primary); border-radius: 99px; }
+.bk-lc-chip[aria-checked='true'] { background: var(--arcade-volt); font-weight: 700; }
+.bk-lc-chip[disabled] { color: var(--arcade-muted); border-color: var(--arcade-line); cursor: not-allowed; }
+.bk-lc-box { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; font-size: 13px; border: 2px solid var(--arcade-primary); border-radius: 6px; background: var(--arcade-page); }
+.bk-lc-save { margin-top: 2px; }
+
+/* ---- league settings: The Bracket section (the league sheets' --tok-* tokens) ---- */
+.lbs { gap: 12px; }
+.lbs-set { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.lbs-set[disabled] { opacity: .6; }
+.lbs-lg { padding: 0; font-family: var(--tok-font-num); font-size: 11px; text-transform: uppercase; color: var(--tok-muted); margin-bottom: 4px; }
+.lbs-row { display: flex; gap: 8px; }
+.lbs-num { flex: 1 1 0; min-height: 48px; cursor: pointer; font-family: var(--tok-font-num); font-size: 16px; color: var(--tok-ink); background: var(--tok-page); border: 1.5px solid var(--tok-line); border-radius: 12px; }
+.lbs-num[aria-checked='true'] { background: var(--tok-action); color: var(--tok-on-action); border-color: var(--tok-action); }
+.lbs-opt { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; cursor: pointer; }
+.lbs-opt input { margin-top: 4px; width: 20px; height: 20px; flex: 0 0 auto; }
+.lbs-opt span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lbs-opt b { font-size: 14px; color: var(--tok-ink); }
+.lbs-opt small { font-size: 12px; line-height: 1.35; color: var(--tok-muted); }
+.lbs-custom { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.lbs-pt { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 11px; color: var(--tok-muted); }
+.lbs-pt .lv-input { min-height: 44px; padding: 0 8px; text-align: center; }
