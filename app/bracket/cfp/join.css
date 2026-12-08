@@ -1,0 +1,78 @@
+/* app/bracket/cfp/join.css - JOIN-FIRST (mocks docs/design/mocks/join-first/Join1-3): the game page's contests
+   (ContestsHub), the pick-a-bracket step (EnterContest), the pick screen's "playing in" strip and its sheet
+   (BracketContests). A NEW stylesheet on purpose: bracket.css and entries.css are untouched. TOKENS ONLY
+   (var(--arcade-*), the white arcade theme), 44px+ targets. */
+
+.jf { display: flex; flex-direction: column; gap: 8px; padding: 0 0 8px; }
+.jf-lbl { margin: 14px 0 0; font: 400 11px var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-muted); letter-spacing: .02em; }
+.jf-lbl-ink { color: var(--arcade-primary); font-size: 12px; }
+.jf-foot { margin: 14px 0 0; font-size: 12px; line-height: 1.45; color: var(--arcade-muted); }
+
+/* the Sportsvyn contest card */
+.jf-sv { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 2px solid var(--arcade-primary); border-radius: 18px; background: var(--arcade-page); }
+.jf-sv-top { display: flex; align-items: center; gap: 8px; }
+.jf-sv-nm { font: 400 15px var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); }
+.jf-count { margin-left: auto; font-size: 12px; color: var(--arcade-muted); }
+.jf-sv-line { margin: 0; font-size: 14px; line-height: 1.4; color: var(--arcade-ink); }
+.jf-in { margin: 0; font-size: 13px; font-weight: 700; color: var(--arcade-up); }
+.jf-in a { color: var(--arcade-primary); }
+
+/* the big volt button (JOIN · FILL A BRACKET, CONTINUE, ADD TO n LEAGUES) */
+.jf-cta { display: flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 14px; box-sizing: border-box; cursor: pointer; text-align: center; text-decoration: none;
+  font: 400 14px var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); background: var(--arcade-volt); border: 0; border-radius: var(--arcade-radius-md); }
+.jf-cta[disabled] { background: var(--arcade-surface-2); color: var(--arcade-muted); cursor: not-allowed; }
+.jf-cta-2 { background: var(--arcade-page); border: 2px solid var(--arcade-primary); }
+
+/* YOUR LEAGUES */
+.jf-lgs { display: flex; flex-direction: column; gap: 8px; }
+.jf-lg { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--arcade-line); border-radius: var(--arcade-radius-md); background: var(--arcade-page); }
+.jf-lg-txt { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.jf-lg-txt b { font-size: 15px; color: var(--arcade-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jf-lg-txt small { font-size: 12px; color: var(--arcade-muted); }
+.jf-lg-join, .jf-lg-state, .jf-strip-btn { flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; box-sizing: border-box; cursor: pointer; text-decoration: none;
+  font: 700 13px var(--font-rubik), sans-serif; color: var(--arcade-primary); background: var(--arcade-page); border: 2px solid var(--arcade-primary); border-radius: 10px; }
+.jf-lg-state { color: var(--arcade-up); border-color: var(--arcade-up); }
+.jf-more { margin: 0; padding: 6px 2px; font-size: 14px; font-weight: 700; }
+.jf-more a { color: var(--arcade-primary); text-decoration: none; }
+.jf-none { margin: 0; font-size: 13px; color: var(--arcade-muted); }
+
+/* the pick-a-bracket step (Join3) */
+.jf-enter-hd { display: flex; flex-direction: column; gap: 4px; padding: 16px 0 12px; border-bottom: 1px solid var(--arcade-line); }
+.jf-ok { margin: 0; font: 400 10px var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-up); }
+.jf-h2 { margin: 0; font: 400 20px var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-primary); overflow-wrap: anywhere; }
+.jf-sub2 { margin: 0; font-size: 13px; color: var(--arcade-muted); }
+.jf-opts { display: flex; flex-direction: column; gap: 8px; }
+.jf-opt, .jf-chk { display: flex; gap: 12px; align-items: center; min-height: 44px; padding: 12px 14px; box-sizing: border-box; cursor: pointer;
+  border: 1px solid var(--arcade-line); border-radius: var(--arcade-radius-md); background: var(--arcade-page); }
+.jf-opt.on, .jf-chk.on { border: 2px solid var(--arcade-primary); background: color-mix(in srgb, var(--arcade-volt) 16%, var(--arcade-page)); }
+.jf-opt input, .jf-chk input { width: 22px; height: 22px; flex: 0 0 auto; margin: 0; accent-color: var(--arcade-primary); }
+.jf-opt span, .jf-chk span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.jf-opt b, .jf-chk b { font-size: 15px; color: var(--arcade-primary); }
+.jf-opt small, .jf-chk small { font-size: 12px; color: var(--arcade-muted); }
+.jf-chk:has(input:disabled) { cursor: not-allowed; opacity: .6; }
+.jf-name { display: flex; flex-direction: column; gap: 6px; }
+.jf-also { margin: 8px 0 0; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--arcade-surface-2); border-radius: var(--arcade-radius-md); }
+.jf-also-q { margin: 0; font-size: 15px; font-weight: 700; color: var(--arcade-primary); }
+.jf-also-l { margin: 0; font-size: 13px; line-height: 1.4; color: var(--arcade-muted); }
+.jf-also-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.jf-yn { min-height: 46px; cursor: pointer; font: 700 14px var(--font-rubik), sans-serif; color: var(--arcade-primary); background: var(--arcade-page); border: 2px solid var(--arcade-primary); border-radius: 12px; }
+.jf-yn.on { color: var(--arcade-on-primary); background: var(--arcade-primary); }
+.jf-go { margin-top: 8px; }
+.jf-full { margin: 12px 0 0; font-size: 14px; color: var(--arcade-ink); }
+
+/* the pick screen's strip + its sheet (Join2) */
+.jf-strip { margin: 10px 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.jf-strip-txt { flex: 1 1 200px; min-width: 0; margin: 0; font-size: 13px; color: var(--arcade-muted); }
+.jf-strip-txt b { color: var(--arcade-primary); }
+.jf-sheet { flex: 1 1 100%; display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 18px; background: var(--arcade-page);
+  border: 2px solid var(--arcade-primary); border-radius: 22px; box-shadow: var(--arcade-shadow-card); }
+.jf-grab { width: 40px; height: 5px; border-radius: 3px; background: var(--arcade-line); align-self: center; }
+.jf-h3 { margin: 0; font: 400 18px var(--font-rubik-mono), ui-monospace, monospace; line-height: 1.2; color: var(--arcade-primary); overflow-wrap: anywhere; }
+.jf-note { margin: 0; font-size: 12px; color: var(--arcade-muted); }
+.jf-note a { color: var(--arcade-primary); }
+.jf-skip { min-height: 44px; cursor: pointer; font: 400 14px var(--font-rubik), sans-serif; color: var(--arcade-muted); background: transparent; border: 0; }
+
+/* the board's JOIN line */
+.jf-boardjoin { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 10px 12px; font-size: 13px; color: var(--arcade-ink);
+  background: var(--arcade-surface-2); border-radius: var(--arcade-radius-md); }
+.jf-boardjoin span { flex: 1 1 auto; }

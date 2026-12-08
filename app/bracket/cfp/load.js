@@ -7,9 +7,9 @@
 import { sql } from '@/lib/db';
 import { bracketContest, myEntry } from '@/lib/bracketGame/contest';
 import { listBrackets, pickCurrent } from '@/lib/bracketGame/entries';
-import { MAX_BRACKETS } from '@/lib/bracketGame/names';
+import { MAX_BRACKETS, shownBracketName } from '@/lib/bracketGame/names';
 import { entriesOn } from '@/lib/bracketGame/tables';
-import { leagueChosen } from '@/lib/bracketGame/leagueRules';
+import { contestsFor } from '@/lib/bracketGame/placements';
 import { rulesLabel, tiebreakLabel } from '@/lib/bracketGame/scoring';
 import { bracketBoard, entryView } from '@/lib/bracketGame/board';
 import { entrants } from '@/lib/bracketGame/shape';
@@ -103,7 +103,7 @@ const guessOf = (tb) => (tb ? `${tb.champ}-${tb.opp} · ${tb.total ?? tb.champ +
 export function boardRowsOf(board) {
   const noTb = board.rules?.tiebreak === 'none';           // a league with no tiebreak shows no title guess
   return board.rows.map((r) => ({
-    handle: r.handle, entryId: r.entryId ?? null, bracketName: r.bracketName ?? null, primary: r.primary !== false,
+    handle: r.handle, entryId: r.entryId ?? null, bracketName: shownBracketName(r.bracketName, r.isHouse === true || r.house === true), primary: r.primary !== false,
     isYou: r.isYou, house: r.isHouse === true || r.house === true, rank: r.rank, points: r.points, maxLeft: r.maxLeft,
     champ: r.champion ? { name: r.champion.name ?? r.champion.abbr, abbr: r.champion.abbr ?? null, colors: r.champion.colors ?? null, out: r.champion.eliminated === true } : null,
     guess: noTb ? null : guessOf(r.tiebreak), href: r.href ?? null,
@@ -129,6 +129,10 @@ export async function loadBoard(g, contest, leagueParam, now = new Date()) {
     if (b && !b.missing) standings[id == null ? 'sportsvyn' : `league-${id}`] = standingOf(b);
   }));
   return {
+    // JOIN-FIRST: the reader has no bracket in THIS contest -> the board offers its JOIN (before the lock).
+    join: !locked && g.uid != null && g.access.enter && board.joined === false
+      ? { href: board.scope ? `/bracket/cfp/join?league=${board.scope.id}` : '/bracket/cfp/join?to=sportsvyn', name: board.scope?.name ?? 'the Sportsvyn contest' }
+      : null,
     rows: boardRowsOf(board), total: board.field, players: board.players, locked, maxPoints: board.perfectScore ?? board.maxPoints, picked: board.scope,
     me: board.you ? { rank: board.you.rank, points: board.you.points, maxLeft: board.you.maxLeft } : null,
     boards: buildBoardOptions(board.leagues, standings, '/bracket/cfp'),
@@ -138,19 +142,35 @@ export async function loadBoard(g, contest, leagueParam, now = new Date()) {
 }
 
 /**
- * THE LEAGUE ENTRY CHOOSER (before the lock, signed in, on a league board whose cap allows more than a
- * primary-only play and the reader has more than one bracket): which brackets count in this league.
+ * THE LEAGUE ENTRY CHOOSER (before the lock, signed in, on a league board, the reader has a bracket): which of
+ * their brackets play in this league - exactly the ones placed in it (join-first: none placed = none play).
  */
 async function chooserFor(g, contest, board, now) {
   if (!board.scope || g.uid == null || isLocked(contest, now) || !g.access.enter) return null;
   const present = await entriesOn().catch((e) => { console.error('[bracket] tables', e?.message); return false; });
   if (!present) return null;
   const brackets = await listBrackets(g.uid, contest, { present }).catch((e) => { console.error('[bracket] chooser list', e?.message); return []; });
-  if (brackets.length < 2 || board.rules.maxEntries < 2) return null;
-  const chosen = (await leagueChosen(board.scope.id, contest.id, { present }).catch((e) => { console.error('[bracket] chosen', e?.message); return []; }))
-    .filter((c) => c.userId === g.uid).map((c) => c.entryId);
-  const have = chosen.filter((id) => brackets.some((b) => b.id === id));
-  return { leagueId: board.scope.id, leagueName: board.scope.name, cap: board.rules.maxEntries, brackets: brackets.map(({ id, name, primary }) => ({ id, name, primary })), chosenIds: have };
+  if (!brackets.length) return null;
+  const lid = board.scope.id;
+  return {
+    leagueId: lid, leagueName: board.scope.name, cap: board.rules.maxEntries,
+    brackets: brackets.map(({ id, name, primary }) => ({ id, name, primary })),
+    chosenIds: brackets.filter((b) => b.leagueIds.includes(lid)).map((b) => b.id),
+  };
+}
+
+/**
+ * THE GAME PAGE'S CONTESTS (Join1) and the pick screen's "playing in" strip (Join2): the Sportsvyn contest and
+ * every league the reader is in that plays The Bracket, with entrants and how many of the reader's brackets
+ * each holds. Never throws: a failed read is an empty list (the page still draws the Sportsvyn card).
+ */
+export async function loadContests(g, contest) {
+  const multi = await entriesOn().catch((e) => { console.error('[bracket] tables', e?.message); return false; });
+  const c = await contestsFor(g.uid, contest, { present: multi }).catch((e) => {
+    console.error('[bracket] contests', e?.message);
+    return { sportsvyn: { cap: MAX_BRACKETS, used: 0, entrants: 0 }, leagues: [] };
+  });
+  return { ...c, multi, total: contest.shape.slots.length, locksLabel: lockLabel(contest) };
 }
 
 /** The tree page's data: 'missing' | 'hidden' | { ...tree props }. */
@@ -160,12 +180,20 @@ export async function loadTree(g, contest, handle, now = new Date(), entryId = n
   if (v.hidden) return { kind: 'hidden', handle: v.handle };
   const house = v.house === true || v.isHouse === true;
   return {
-    kind: 'ok', isYou: v.isYou, handle: v.handle, house, entryId: v.entryId ?? null, bracketName: v.bracketName ?? null,
+    // the PRINTED name: only one the player chose - never the house's, never the default 'My bracket'
+    kind: 'ok', isYou: v.isYou, handle: v.handle, house, entryId: v.entryId ?? null, bracketName: shownBracketName(v.bracketName, house),
     props: {
       shape: contest.shape, picks: v.picks, teams: teamsOf(contest), per: v.perSlot, points: v.points, maxLeft: v.maxLeft,
       rulesLine: v.rules && v.league ? `Scored with ${v.league.name}'s rules: ${rulesLabel(v.rules)}` : null,
       champId: v.champion?.teamId ?? null, guess: guessOf(v.tiebreak ? { ...v.tiebreak, total: v.tiebreak.champ + v.tiebreak.opp } : null),
-      whose: `${v.isYou ? 'YOUR BRACKET' : `${v.handle}${house ? ' · house' : ''}`.toUpperCase()}${v.bracketName && !(v.isYou && v.bracketName === 'My bracket') ? ` · ${v.bracketName.toUpperCase()}` : ''}`,
+      whose: `${v.isYou ? 'YOUR BRACKET' : `${v.handle}${house ? ' · house' : ''}`.toUpperCase()}${shownBracketName(v.bracketName, house) ? ` · ${v.bracketName.toUpperCase()}` : ''}`,
     },
   };
+}
+
+/** The reader's brackets for the pick-a-bracket step (Join3): listBrackets + the champion's name. Never throws. */
+export async function bracketsForStep(uid, contest, present) {
+  const teams = teamsOf(contest);
+  const list = await listBrackets(uid, contest, { present }).catch((e) => { console.error('[bracket] join list', e?.message); return []; });
+  return list.filter((b) => b.id != null).map((b) => ({ ...b, champ: b.champId != null ? teams[b.champId]?.name ?? null : null }));
 }

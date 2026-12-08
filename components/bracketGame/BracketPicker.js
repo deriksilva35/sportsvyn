@@ -79,6 +79,8 @@ export default function BracketPicker({
     if (r?.ok) {
       setState({ saving: false, ok: true, error: null });
       setWarn(null);
+      // BracketContests (join-first) listens: a save in the Sportsvyn contest may offer "use it in a league too?"
+      if (typeof window !== 'undefined') window.dispatchEvent(new window.CustomEvent('bk:saved', { detail: { entryId: r.entryId ?? entryId } }));
       router.refresh();
     } else setState({ saving: false, ok: null, error: r?.line ?? 'Could not save your bracket.' });
   }
@@ -176,7 +178,7 @@ export default function BracketPicker({
         </div>
 
         {state.error ? <p className="cf-err" role="alert" data-save-error="1">{state.error}</p> : null}
-        {state.ok ? <p className="bk-ok" data-saved="1">{complete ? 'Saved. Your bracket is on the board.' : `Saved · ${made} of ${total}. Finish the rest and the title score to count on the board.`}</p> : null}
+        {state.ok ? <p className="bk-ok" data-saved="1">{complete ? 'Saved. It counts in every contest you entered it in.' : `Saved · ${made} of ${total}. Finish the rest and the title score.`}</p> : null}
 
         {canEdit ? (
           <button type="button" className="bk-save" onClick={onSave} disabled={state.saving} data-save="1">

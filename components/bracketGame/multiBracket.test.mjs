@@ -174,9 +174,9 @@ test('LEAGUE ENTRY CHOOSER: checkbox chips up to the cap; the rest disable; it s
   assert.equal(chip(11).disabled, false, 'freed again');
 });
 
-test('LEAGUE ENTRY CHOOSER: nothing chosen reads "play my primary"; a refusal is shown', async () => {
+test('LEAGUE ENTRY CHOOSER: nothing chosen reads "play none here" (join-first: no fallback to the primary); a refusal is shown', async () => {
   const host = await mount(M.Chooser, { leagueId: 5, cap: 2, brackets: BR, chosenIds: [], actions: { saveEntries: async () => ({ ok: false, line: 'The bracket is locked.' }) } });
-  assert.match(host.querySelector('[data-chooser-save]').textContent, /PLAY MY PRIMARY/);
+  assert.match(host.querySelector('[data-chooser-save]').textContent, /PLAY NONE HERE/);
   await click(host.querySelector('[data-chooser-save]'));
   assert.match(host.querySelector('[data-chooser-error]').textContent, /locked/);
 });

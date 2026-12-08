@@ -10,6 +10,11 @@
  * primary) and survives the toggle; BracketSwitcher renames / deletes / makes primary / adds one. Before the
  * migration is applied the switcher is hidden and there is the one legacy bracket.
  *
+ * JOIN-FIRST (migration 161): a bracket plays only in the contests it was put in. A reader with NO bracket - signed
+ * out included - gets THE GAME PAGE here (ContestsHub, the same as /bracket/cfp/join): the Sportsvyn contest and
+ * their leagues, each joined on purpose. With a bracket, the strip under the switcher (BracketContests) says where
+ * it plays and edits that; after a save in the Sportsvyn contest it offers the reader's leagues too (Join2).
+ *
  * PICKS | BRACKET (7 Dec 2026): a signed-in reader with a saved entry gets a toggle under the tabs.
  * Bracket is their own tree (the /bracket/cfp/me view) with "Edit picks" back to Picks. No ?view:
  * Picks while fewer than all the games are saved, Bracket once every game is (BracketViewToggle viewFor).
@@ -23,13 +28,17 @@ import BracketPicker from '@/components/bracketGame/BracketPicker';
 import BracketTree from '@/components/bracketGame/BracketTree';
 import BracketViewToggle, { viewFor, viewHref } from '@/components/bracketGame/BracketViewToggle';
 import BracketSwitcher from '@/components/bracketGame/BracketSwitcher';
+import BracketContests from '@/components/bracketGame/BracketContests';
+import ContestsHub from '@/components/bracketGame/ContestsHub';
+import { hubHead } from '@/lib/bracketGame/hrefs';
 import { progress } from '@/lib/bracketGame/picks';
 import { parseEntryId } from '@/lib/bracketGame/hrefs';
 import { bracketGate } from './gate';
-import { readContest, isLocked, loadPick, loadTree } from './load';
+import { readContest, isLocked, loadPick, loadTree, loadContests } from './load';
 import '../../run/cfp/cfp.css';
 import './bracket.css';
 import './entries.css';
+import './join.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'The Bracket · CFP - Sportsvyn' };
@@ -46,6 +55,24 @@ export default async function BracketPickPage({ searchParams }) {
   if (askedB && (wanted == null || g.uid == null || !contest)) notFound();
   const data = contest ? await loadPick(g, contest, now, wanted) : null;
   if (askedB && data?.current?.id !== wanted) notFound();
+  // THE GAME PAGE: no bracket yet (or signed out) -> the contests to join, never an automatic entry.
+  const hub = data?.multi === true && !askedB && (g.uid == null || data.brackets.length === 0);
+  const contests = data?.multi === true && (hub || g.uid != null) ? await loadContests(g, contest) : null;
+  if (hub) {
+    const head = hubHead(contests.total, contests.locksLabel);
+    return (
+      <div className="cfp">
+        <GlobalHeaderServer activeNav="games" />
+        <div className="cf-wrap">
+          <BracketHead tab="bracket" title={head.title} sub={head.sub} adminOnly={g.adminOnly} />
+          <ContestsHub signedIn={g.uid != null} signinHref={g.signinHref} canEdit={data.canEdit} hasBrackets={false}
+            sportsvyn={contests.sportsvyn} leagues={contests.leagues} />
+        </div>
+        <SiteFooter />
+      </div>
+    );
+  }
+  const cur = data?.current ?? null;
   const entryId = data?.current?.id ?? null;
   // A signed-in reader with no bracket yet still sees the switcher (their first save files 'My bracket').
   const brackets = data?.multi && g.uid != null && data.canEdit
@@ -66,6 +93,10 @@ export default async function BracketPickPage({ searchParams }) {
         <BracketHead tab="bracket" title={showTree ? 'YOUR BRACKET' : 'FILL YOUR BRACKET'} adminOnly={g.adminOnly}
           sub={data ? `${showTree ? `${made} of ${total} picked` : `Pick all ${total} games`}. Locks ${data.locksLabel}` : 'Opens when the playoff field is set.'} />
         {brackets.length ? <BracketSwitcher brackets={brackets} currentId={entryId} max={data.max} view={q.view ?? null} canEdit={data.canEdit} /> : null}
+        {contests && cur?.id != null ? (
+          <BracketContests key={cur.id} entryId={cur.id} name={cur.name} inSportsvyn={cur.inSportsvyn === true} leagueIds={cur.leagueIds ?? []}
+            sportsvyn={contests.sportsvyn} leagues={contests.leagues} canEdit={data.canEdit} />
+        ) : null}
         {toggle ? <BracketViewToggle view={showTree ? 'bracket' : 'picks'} entryId={entryId} /> : null}
         {showTree ? (
           <BracketTree {...tree.props} editHref={data.canEdit ? viewHref('picks', entryId) : null} />

@@ -28,7 +28,7 @@ export function tieSentence(key) {
   return 'Ties go to the closest total, then the closest margin; once the title game is final, the board sorts tied players by it.';
 }
 
-export default function BracketBoard({ rows = [], me = null, boards = [], picked = null, viewerId = null, signinHref = '/signin', total = 0, players = null, locked = false, maxPoints = 0, rules = null, chooser = null }) {
+export default function BracketBoard({ rows = [], me = null, boards = [], picked = null, viewerId = null, signinHref = '/signin', total = 0, players = null, locked = false, maxPoints = 0, rules = null, chooser = null, join = null }) {
   const mine = (r) => r.isYou === true || (viewerId != null && r.userId != null && String(r.userId) === String(viewerId));
   return (
     <>
@@ -46,6 +46,12 @@ export default function BracketBoard({ rows = [], me = null, boards = [], picked
         <small data-count="1">{players ?? total} playing{players != null && total > players ? ` · ${total} brackets` : ''}</small>
       </div>
       {rules ? <p className="bk-rules" data-rules="1"><b>{rules.label}</b><span> · Tiebreak: {rules.tiebreak}</span></p> : null}
+      {join ? (
+        <p className="jf-boardjoin" data-board-join="1">
+          <span>None of your brackets is in {join.name} yet.</span>
+          <Link className="jf-strip-btn" href={join.href}>JOIN</Link>
+        </p>
+      ) : null}
       {chooser}
       <div className="cf-card" data-board-rows={rows.length}>
         <div className="bk-rk hd"><span>#</span><span>PLAYER</span><span>CHAMP</span><span className="pt">PTS</span><span className="mx">MAX</span></div>
@@ -61,7 +67,7 @@ export default function BracketBoard({ rows = [], me = null, boards = [], picked
             <span className="pt">{r.points}</span>
             <span className="mx">{r.maxLeft}</span>
           </div>
-        )) : <p className="cf-none">Nobody has a bracket yet.</p>}
+        )) : <p className="cf-none">No brackets in this contest yet.</p>}
       </div>
       <p className="cf-note">
         {locked ? 'Tap a name to see their bracket. ' : 'Brackets are hidden until the lock; then tap a name to see theirs. '}
@@ -69,8 +75,8 @@ export default function BracketBoard({ rows = [], me = null, boards = [], picked
         {' '}{tieSentence(rules?.tiebreakKey)}
       </p>
       <p className="cf-note">
-        Every bracket is on the Sportsvyn board, one row each; only your primary will count for prizes. Leagues and crews filter it
-        and score with their own rules. House entries play only on the Sportsvyn board,
+        A board ranks only the brackets entered in its contest, one row each. On the Sportsvyn board only your primary will count
+        for prizes; leagues and crews score with their own rules. House entries play only on the Sportsvyn board,
         are marked, and never count for prizes.
       </p>
     </>
