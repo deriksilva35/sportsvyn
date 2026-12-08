@@ -9,6 +9,7 @@
  */
 
 import { notFound } from 'next/navigation';
+import Link from 'next/link';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
 import LiveRefresh from '@/components/scores/LiveRefresh';
@@ -26,9 +27,13 @@ import { screenOf } from '@/lib/run/footballScreens';
 import { roundFromParam } from '@/lib/run/lineupView';
 import CfpHead from '@/components/run/cfp/CfpHead';
 import CfpBoard from '@/components/run/cfp/CfpBoard';
+import { joinFirstOn } from '@/lib/run/joinFirstProbe';
+import { myLeagueEntries, roundJoinable } from '@/lib/run/leagueSixes';
+import { notInRoundHref, NOT_IN_ROUND_LINE } from '@/lib/run/contestView';
 import { cfpGate } from '../gate';
 import '../cfp.css';
 import '../boards.css';
+import '../runjoin.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Board · The Run · CFP - Sportsvyn' };
@@ -69,6 +74,13 @@ export default async function CfpBoardPage({ searchParams, sport = CFP_SPORT }) 
     ?? roundColumnsFor(sport).map((c) => ({ ...c, short: cfpShort(c.round, sport) }));
   // ?round= is the round the row links open to; a value that is not a column is no choice.
   const round = roundFromParam(columns, q.round);
+  // JOIN-FIRST: a member of this league with no six this round gets ONE line at the top (to the join step); nobody
+  // else without a six is listed (the board reads only the league's own sixes).
+  const jfOn = await joinFirstOn(sport);
+  const notIn = picked && g.uid != null && g.contest && !g.contest.settled && jfOn
+    ? notInRoundHref(sc.base, { on: true, leagueId: picked.id, open: g.access?.enter !== false && await roundJoinable(g.contest.id, { now }).catch((e) => { console.error('[run board] joinable', e?.message); return false; }),
+      entry: (await myLeagueEntries(g.uid, g.contest).catch((e) => { console.error('[run board] my entries', e?.message); return new Map(); })).get(picked.id) })
+    : null;
   // A TEST run counts its own rounds (2 for NFL TEST), not the real four (3 Dec).
   const roundsLeft = g.preview && tests.length ? previewRoundsLeft(tests) : runSport(sport).rounds.length - done.length;
 
@@ -77,10 +89,11 @@ export default async function CfpBoardPage({ searchParams, sport = CFP_SPORT }) 
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
         <CfpHead tab="board" title="Board" preview={g.preview} sport={sport} sub="One six a round, on every board you are on." />
+        {notIn ? <Link className="rj-notin" href={notIn} data-not-in-round={picked.id}>{NOT_IN_ROUND_LINE}</Link> : null}
         {live.liveContestId != null ? <LiveRefresh everyMs={60_000} /> : null}
         <CfpBoard rows={live.rows} columns={columns} boards={boards} picked={picked} viewerId={g.uid}
           roundsLeft={roundsLeft} preview={g.preview} liveRound={live.liveRound} round={round} base={sc.base}
-          sport={sport} signinHref={g.signinHref} />
+          sport={sport} signinHref={g.signinHref} joinFirst={jfOn} />
       </div>
       <SiteFooter />
     </div>

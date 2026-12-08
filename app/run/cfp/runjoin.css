@@ -31,3 +31,7 @@
 .rj-in { font: 400 11px var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-up); }
 .rj-ask { margin: 10px 0; }
 .rj-foot { margin: 10px 0 0; font-size: 12px; line-height: 1.45; color: var(--arcade-muted); }
+
+/* League / crew board: the reader has no six this round - one line, to the join step. */
+.rj-notin { display: block; margin: 12px 0 4px; padding: 14px; min-height: 44px; border: 2px solid var(--arcade-primary); border-radius: var(--arcade-radius-md);
+  font: 700 15px var(--font-rubik), sans-serif; color: var(--arcade-primary); text-decoration: none; background: var(--arcade-surface-2); }

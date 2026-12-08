@@ -24,7 +24,7 @@ const cell = (c) => (c == null ? '–' : c.kind === 'set' ? 'set' : c.kind === '
  * @param roundsLeft rounds not yet settled
  * @param round      the round column picked (?round=), or null: row links open the lineup for it
  */
-export default function CfpBoard({ rows = [], columns = [], boards = [], picked = null, viewerId = null, roundsLeft = 0, preview = false, liveRound = null, round = null, base = '/run/cfp', sport = 'cfb', signinHref = '/signin' }) {
+export default function CfpBoard({ rows = [], columns = [], boards = [], picked = null, viewerId = null, roundsLeft = 0, preview = false, liveRound = null, round = null, base = '/run/cfp', sport = 'cfb', signinHref = '/signin', joinFirst = false }) {
   const me = rows.find((r) => String(r.userId) === String(viewerId)) ?? null;
   // A TEST run's heads are long ("TEST RD 1"): wider columns, however many there are.
   const gridVars = { '--cols': columns.length, '--cw': columns.some((c) => String(c.short).length > 4) ? '48px' : '38px' };
@@ -73,7 +73,8 @@ export default function CfpBoard({ rows = [], columns = [], boards = [], picked 
       </div>
       <p className="cf-note">Tap a name to open the live round and see any lineup. Tap a round to pick which one it opens to.</p>
       <p className="cf-note">
-        Every entry is on the Sportsvyn board automatically, and the same six scores in every league you are in.
+        {joinFirst ? 'One six per contest per round: this board ranks only the sixes entered in it. '
+          : 'Every entry is on the Sportsvyn board automatically, and the same six scores in every league you are in. '}
         Private leagues are members only. House entries play only on the Sportsvyn board, are marked, and never count for prizes.{preview ? ' Preview rounds never count toward The Run totals.' : ''}
       </p>
     </>
