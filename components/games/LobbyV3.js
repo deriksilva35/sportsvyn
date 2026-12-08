@@ -228,7 +228,7 @@ function PlayPane({ v, signedIn, signinHref }) {
       </div>
 
       {/* FEATURED (7 Dec 2026): under PLAY, above The Daily. Empty while every lobby flag is off. */}
-      <FeaturedRow items={v.featured ?? []} />
+      <FeaturedRow items={v.featured ?? []} label={v.featuredLabel} />
 
       <DailyBanner b={v.daily ?? null} signedIn={signedIn} signinHref={signinHref} now={now} tz={tz} />
 
