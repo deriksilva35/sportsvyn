@@ -28,6 +28,8 @@ import LeagueBracketSettings from '@/components/bracketGame/LeagueBracketSetting
 import { gameName, scopeSwitchLabels, SCOPE_HELP } from '@/lib/leagues/leagueType';
 import { gamesFromRows } from '@/lib/leagues/settings';
 import ScopeSwitch from '@/components/leagues/ScopeSwitch';
+import LeagueDangerSheet from '@/components/leagues/LeagueDangerSheet';
+import { canDelete } from '@/lib/leagues/leagueDeleteRules';
 import { ShareLinkButton } from '@/components/leagues/LeagueMembersControls';
 import '../../../games/games.css';
 import '../../leagues.css';
@@ -93,6 +95,14 @@ export default async function LeagueSettingsPage({ params }) {
             ))}
             <Link className="lv-btn lv-btn--quiet" href={`/leagues/${lg.id}?tab=members`}>Manage members</Link>
           </section>
+          {/* OWNER'S DELETE: a games league only - a fantasy (Fantrax keeper) league shows nothing and the server refuses. */}
+          {canDelete({ isOwner: true, kind: lg.kind }) ? (
+            <section className="lv-card" aria-label="Delete league">
+              <span className="lv-field">Delete league</span>
+              <p className="lv-note">Removes the league for everyone. Brackets and picks stay.</p>
+              <LeagueDangerSheet mode="delete" leagueId={lg.id} name={lg.name} />
+            </section>
+          ) : null}
         </div>
       </main>
       <SiteFooter />
