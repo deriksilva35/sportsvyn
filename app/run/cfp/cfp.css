@@ -28,7 +28,7 @@
 .cf-sub { margin: 0; font-size: 13px; opacity: .85; }
 .cf-tabs { display: flex; gap: 6px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
 .cf-tabs::-webkit-scrollbar { display: none; }
-.cf-tab { flex: 0 0 auto; font-weight: 700; font-size: 13px; padding: 7px 12px; border-radius: 99px; text-decoration: none; color: var(--arcade-on-primary); border: 1.5px solid color-mix(in srgb, var(--arcade-on-primary) 35%, transparent); }
+.cf-tab { flex: 0 0 auto; white-space: nowrap; font-weight: 700; font-size: 13px; padding: 7px 12px; border-radius: 99px; text-decoration: none; color: var(--arcade-on-primary); border: 1.5px solid color-mix(in srgb, var(--arcade-on-primary) 35%, transparent); }
 .cf-tab.on { background: var(--arcade-volt); color: var(--arcade-primary); border-color: var(--arcade-volt); }
 
 /* ---- round strip ---- */
@@ -39,6 +39,15 @@
 .cf-rd.on { background: var(--arcade-volt); border-color: var(--arcade-primary); }
 .cf-rd.on span { color: var(--arcade-primary); }
 .cf-rd.done { opacity: .6; }
+a.cf-rd { display: block; text-decoration: none; color: inherit; }
+.cf-rd.sel { border-color: var(--arcade-primary); box-shadow: 0 0 0 1.5px var(--arcade-primary); }
+.cf-rd.sel.done { opacity: 1; }
+
+/* ---- the Your-six bye strip: one line under the round chips; taps through to the Bracket tab ---- */
+.cf-bye { display: flex; align-items: center; gap: 8px; margin: -6px 0 14px; padding: 9px 12px; border-radius: var(--arcade-radius-md);
+  background: var(--arcade-surface); border: 1.5px solid var(--arcade-line); color: var(--arcade-ink); text-decoration: none; font-size: 13px; line-height: 1.3; font-weight: 700; }
+.cf-bye span { flex: 1 1 auto; min-width: 0; }
+.cf-bye i { flex: 0 0 auto; font-style: normal; font-size: 20px; line-height: 1; color: var(--arcade-primary); }
 
 /* ---- sections + cards ---- */
 .cf-sec { margin: 18px 0 8px; display: flex; align-items: baseline; gap: 8px; }
@@ -101,6 +110,9 @@
 .cf-prow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 14px; border-top: 1.5px solid var(--arcade-line); }
 .cf-prow:first-child { border-top: 0; }
 .cf-prow.gone { background: var(--arcade-surface-2); }
+.cf-prow.off { opacity: .62; }
+.cf-chip[data-off] { border-style: dashed; color: var(--arcade-muted); border-color: var(--arcade-line); }
+.cf-chip[data-off].on { color: var(--arcade-primary); border-color: var(--arcade-primary); }
 .cf-prow.gone .cf-who b, .cf-prow.gone .cf-who a.nm { color: var(--arcade-muted); }
 .cf-rowlink { display: flex; align-items: center; gap: 8px; min-width: 0; color: inherit; text-decoration: none; }
 .cf-rowlink .cf-who { flex: 1 1 auto; }

@@ -18,16 +18,18 @@ import { sixHref } from '../../../lib/run/contestView.js';
 
 export default function CfpPicker({
   rows = [], contestId = null, slot = null, slotLabel = null, teams = [], days = [],
-  canEnter = false, signinHref = '/signin', base = '/run/cfp', sport = 'cfb', leagueId = null,
+  canEnter = false, signinHref = '/signin', base = '/run/cfp', sport = 'cfb', leagueId = null, initialTeam = null,
 }) {
-  const [team, setTeam] = useState('all');
+  // ?team=<id> (tapping a club on the Bracket tab) opens the list filtered to that club.
+  const [team, setTeam] = useState(initialTeam != null ? String(initialTeam) : 'all');
   const [day, setDay] = useState('all');
-  const [playingOnly, setPlayingOnly] = useState(true);
+  // A club opened from the Bracket tab that is on a bye / out has nobody playing: start with the toggle OFF so its players show (tagged).
+  const [playingOnly, setPlayingOnly] = useState(!teams.find((t) => initialTeam != null && String(t.teamId) === String(initialTeam))?.off);
 
   const shown = useMemo(() => rows.filter((r) => (slot ? r.eligible : true)
     && (team === 'all' || String(r.teamId) === String(team))
     && (day === 'all' || r.day === day)
-    && (!playingOnly || r.playing || r.mine)), [rows, slot, team, day, playingOnly]);
+    && (!playingOnly || r.playing || r.mine)), [rows, slot, team, day, playingOnly]);   // ON hides bye / out players; OFF shows them tagged, greyed, last
 
   return (
     <div className="cf-picker" data-slot={slot ?? ''}>
@@ -35,7 +37,7 @@ export default function CfpPicker({
         <button type="button" className={`cf-chip${team === 'all' ? ' on' : ''}`} onClick={() => setTeam('all')}>All teams</button>
         {teams.map((t) => (
           <button key={t.teamId} type="button" className={`cf-chip${String(team) === String(t.teamId) ? ' on' : ''}`}
-            onClick={() => setTeam(String(t.teamId))} data-team={t.teamId}>{t.abbr}{t.seed ? ` · ${t.seed}` : ''}</button>
+            onClick={() => setTeam(String(t.teamId))} data-team={t.teamId} data-off={t.off ?? undefined}>{t.abbr}{t.seed ? ` · ${t.seed}` : ''}</button>
         ))}
       </div>
       {days.length > 1 ? (
@@ -57,7 +59,7 @@ export default function CfpPicker({
         {shown.length ? shown.map((r) => {
           const gone = r.mine || r.usedIn != null || !r.canAdd;
           return (
-            <div key={r.playerId} className={`cf-prow${gone ? ' gone' : ''}`} data-player={r.playerId}
+            <div key={r.playerId} className={`cf-prow${gone ? ' gone' : ''}${r.off ? ' off' : ''}`} data-player={r.playerId} data-off={r.off ?? undefined}
               data-reason={r.reason ?? ''} data-tag={r.tag ?? ''}>
               {/* THE WHOLE ROW BODY IS ONE LINK to his card; ADD stays its sibling (no interactive inside a link). */}
               <Link className="cf-rowlink" href={sixHref(base, { path: `/player/${r.playerId}`, slot, league: leagueId })}>

@@ -96,7 +96,7 @@ test('THE HEAD says NFL: eyebrow, aria label, the four tabs under /run/nfl; the 
   const cfp = html(M.CfpHead, {});
   assert.match(cfp, /THE RUN · CFP/);
   assert.deepEqual([...cfp.matchAll(/class="cf-tab[^"]*"[^>]*href="([^"]+)"/g)].map((m) => m[1]),
-    ['/run/cfp', '/run/cfp/live', '/run/cfp/board', '/run/cfp/how']);
+    ['/run/cfp', '/run/cfp/live', '/run/cfp/board', '/run/cfp/bracket', '/run/cfp/how']);   // the CFP alone has a Bracket tab
 });
 
 test('THE PICKER for the NFL: player links under /run/nfl, the bye club says why, the burn tags with its round', () => {

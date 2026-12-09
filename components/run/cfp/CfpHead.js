@@ -4,14 +4,16 @@
 import Link from 'next/link';
 import { screenOf } from '@/lib/run/footballScreens';
 
-// THE TABS, FOR ANY FOOTBALL SPORT: the CFP's own list below is `tabsFor('cfb')`;
-// the NFL's is the same four under /run/nfl.
+// THE TABS, FOR ANY FOOTBALL SPORT: the CFP's own list below is `tabsFor('cfb')`: Your six, Live, Board,
+// BRACKET, How it works. The NFL's is the same minus Bracket (no bracket shape for it) under /run/nfl.
+// The row scrolls sideways at phone width (.cf-tabs) and never wraps.
 export const tabsFor = (sport = 'cfb') => {
   const base = screenOf(sport).base;
   return [
     { key: 'five', label: 'Your six', href: base },
     { key: 'live', label: 'Live', href: `${base}/live` },
     { key: 'board', label: 'Board', href: `${base}/board` },
+    ...(sport === 'cfb' ? [{ key: 'bracket', label: 'Bracket', href: `${base}/bracket` }] : []),
     { key: 'how', label: 'How it works', href: `${base}/how` },
   ];
 };
@@ -37,15 +39,21 @@ export default function CfpHead({ tab = 'five', title = null, sub = null, previe
   );
 }
 
-/** The four rounds: RD1 / QF / SEMIS / FINAL with their dates. */
-export function RoundStrip({ strip = [] }) {
+/**
+ * The four rounds: RD1 / QF / SEMIS / FINAL with their dates. With `hrefFor` each chip is a link (the CFP's
+ * Your six and Bracket tab pick a round by it) and `selected` marks the one in view.
+ */
+export function RoundStrip({ strip = [], hrefFor = null, selected = null }) {
   return (
     <div className="cf-strip" aria-label="Rounds">
-      {strip.map((r) => (
-        <div key={r.round} className={`cf-rd ${r.state}`} data-round={r.round} data-state={r.state}>
-          <b>{r.short}</b><span>{r.dates}</span>
-        </div>
-      ))}
+      {strip.map((r) => {
+        const cls = `cf-rd ${r.state}${selected === r.round ? ' sel' : ''}`;
+        const body = <><b>{r.short}</b><span>{r.dates}</span></>;
+        return hrefFor
+          ? <Link key={r.round} href={hrefFor(r.round)} className={cls} data-round={r.round} data-state={r.state}
+              data-selected={selected === r.round ? '1' : undefined} aria-current={selected === r.round ? 'true' : undefined}>{body}</Link>
+          : <div key={r.round} className={cls} data-round={r.round} data-state={r.state}>{body}</div>;
+      })}
     </div>
   );
 }
