@@ -214,6 +214,6 @@ a.cf-rd { display: block; text-decoration: none; color: inherit; }
 .cf-code { font: 400 28px/1 var(--font-rubik-mono), ui-monospace, monospace; letter-spacing: .25em; text-align: center; color: var(--arcade-primary); background: var(--arcade-volt); border-radius: 12px; padding: 14px 0; margin: 0 0 12px; }
 .cf-filters { display: flex; align-items: flex-start; gap: 8px; margin: 0 0 8px; }
 .cf-filters .cf-chips { flex: 1 1 auto; min-width: 0; padding-bottom: 0; }
-@media (max-width: 719px) { .cf-filters .cf-chips { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); } }
+@media (max-width: 719px) { .cf-filters .cf-chips { -webkit-mask-image: linear-gradient(to right, var(--arcade-page) calc(100% - 24px), transparent); mask-image: linear-gradient(to right, var(--arcade-page) calc(100% - 24px), transparent); } }
 .cf-select { flex: 0 0 auto; font: 700 13px var(--font-rubik), sans-serif; padding: 7px 10px; border-radius: 99px; border: 1.5px solid var(--arcade-primary); background: var(--arcade-page); color: var(--arcade-primary); max-width: 140px; }
 .cf-toggles { display: flex; flex-wrap: wrap; gap: 4px 18px; }
