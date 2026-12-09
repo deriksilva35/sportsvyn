@@ -1,39 +1,169 @@
 {
   "changes": [
     {
-      "file": "app/leagues/leaguesV1.css",
-      "key": ".lv-btn--danger { background }",
-      "after": "transparent"
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye i { color }",
+      "after": "#1a1650"
     },
     {
-      "file": "app/leagues/leaguesV1.css",
-      "key": ".lv-btn--danger { border-color }",
-      "after": "#b8410f"
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye i { flex }",
+      "after": "0 0 auto"
     },
     {
-      "file": "app/leagues/leaguesV1.css",
-      "key": ".lv-btn--danger { color }",
-      "after": "#b8410f"
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye i { font-size }",
+      "after": "20px"
     },
     {
-      "file": "app/leagues/leaguesV1.css",
-      "key": ".lv-btn--danger:not(:disabled) { background }",
-      "after": "#b8410f"
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye i { font-style }",
+      "after": "normal"
     },
     {
-      "file": "app/leagues/leaguesV1.css",
-      "key": ".lv-btn--danger:not(:disabled) { color }",
-      "after": "#0a0a0a"
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye i { line-height }",
+      "after": "1"
     },
     {
-      "file": "app/leagues/leaguesV1.css",
-      "key": ".lv-danger-name { color }",
-      "after": "#f5f5f2"
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye span { flex }",
+      "after": "1 1 auto"
     },
     {
-      "file": "app/leagues/leaguesV1.css",
-      "key": ".lv-danger-name { overflow-wrap }",
-      "after": "anywhere"
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye span { min-width }",
+      "after": "0"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye { align-items }",
+      "after": "center"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye { background }",
+      "after": "#fafaf8"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye { border }",
+      "after": "1.5px solid #e3e3e0"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye { border-radius }",
+      "after": "14px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye { color }",
+      "after": "#0e0b2b"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye { display }",
+      "after": "flex"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye { font-size }",
+      "after": "13px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye { font-weight }",
+      "after": "700"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye { gap }",
+      "after": "8px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye { line-height }",
+      "after": "1.3"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye { margin }",
+      "after": "-6px 0 14px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye { padding }",
+      "after": "9px 12px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-bye { text-decoration }",
+      "after": "none"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-chip[data-off] { border-color }",
+      "after": "#e3e3e0"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-chip[data-off] { border-style }",
+      "after": "dashed"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-chip[data-off] { color }",
+      "after": "#666666"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-chip[data-off].on { border-color }",
+      "after": "#1a1650"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-chip[data-off].on { color }",
+      "after": "#1a1650"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-prow.off { opacity }",
+      "after": ".62"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rd.sel { border-color }",
+      "after": "#1a1650"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rd.sel { box-shadow }",
+      "after": "0 0 0 1.5px #1a1650"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rd.sel.done { opacity }",
+      "after": "1"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-tab { white-space }",
+      "after": "nowrap"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "a.cf-rd { color }",
+      "after": "inherit"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "a.cf-rd { display }",
+      "after": "block"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "a.cf-rd { text-decoration }",
+      "after": "none"
     }
   ]
 }
