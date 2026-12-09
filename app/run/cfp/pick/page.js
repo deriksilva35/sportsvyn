@@ -82,7 +82,7 @@ export default async function CfpPickPage({ searchParams, sport = CFP_SPORT }) {
           <p className="cf-note" data-sealed={slot}>Your {label} is locked - {sealed.name ? `${sealed.name}'s` : 'his'} team has kicked off, so this slot can no longer change.</p>
         ) : view?.phase === 'open' || !view ? (
           <CfpPicker sport={sport} base={sc.base} leagueId={leagueId} rows={rows} contestId={view?.contest?.id ?? null} slot={slot} slotLabel={label}
-            teams={teams} days={days} initialTeam={asked && teams.some((t) => String(t.teamId) === asked) ? asked : null} canEnter={g.access.enter && view?.phase === 'open'} signinHref={g.signinHref} />
+            teams={teams} days={days} offName={roundName(contest?.meta?.round)} uid={g.uid} initialTeam={asked && teams.some((t) => String(t.teamId) === asked) ? asked : null} canEnter={g.access.enter && view?.phase === 'open'} signinHref={g.signinHref} />
         ) : (
           <p className="cf-note">Every team in this round has kicked off. Your six is locked - follow it on Live.</p>
         )}

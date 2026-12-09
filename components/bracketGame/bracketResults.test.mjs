@@ -126,19 +126,19 @@ test('THE PLAYER LIST: Playing only ON hides bye / out players, OFF shows them t
   const rows = view.pickRows({ byClub: { [T(5)]: [P(1, 5, 'WR', 18)], [T(1)]: [P(4, 1, 'WR', 30)], [T(6)]: [P(5, 6, 'WR', 9)] } },
     { slot: 'wr1', clubs, games: [], now: new Date('2026-12-10T00:00:00Z'), sport: 'cfb', off: new Map([[String(T(1)), 'bye']]), offName: 'Rd 1' });
   const teams = [{ teamId: T(5), abbr: 'TEX', seed: 5 }, { teamId: T(6), abbr: 'BYU', seed: 6 }, { teamId: T(1), abbr: 'GA', seed: 1, off: 'bye' }];
-  const picker = (extra = {}) => html(CfpPicker, { rows, contestId: 9, slot: 'wr1', slotLabel: 'WR', teams, days: [], canEnter: true, ...extra });
+  const picker = (extra = {}) => html(CfpPicker, { rows, contestId: 9, slot: 'wr1', slotLabel: 'WR', teams, days: [], offName: 'Rd 1', canEnter: true, ...extra });
   // Playing only ON (the default): bye players are HIDDEN entirely
   const on = picker();
   assert.match(on, /type="checkbox"[^>]*checked=""/);
   assert.match(on, /data-player="1"/);
   assert.doesNotMatch(on, /data-player="4"/, 'the bye player is hidden');
-  assert.doesNotMatch(on, /Bye in Rd 1/);
+  assert.doesNotMatch(on, /cf-tag">Bye in Rd 1/);
   // Playing only OFF: shown, tagged, greyed, last
   const h = picker({ initialTeam: T(1) });
   assert.doesNotMatch(h, /type="checkbox"[^>]*checked=""/, 'a bye club opened from the bracket starts with the toggle off');
   assert.match(h, /class="cf-prow gone off" data-player="4" data-off="bye"[^>]*data-tag="Bye in Rd 1"/);
   assert.match(h, /<span class="cf-tag">Bye in Rd 1<\/span>/);
-  assert.match(h, /data-team="101" data-off="bye">GA \u00b7 1</);
+  assert.match(h, /<optgroup label="Bye in Rd 1" data-group="bye"><option value="101" selected="">GA \u00b7 1<\/option>/);
   const rowsAll = view.pickRows({ byClub: { [T(5)]: [P(1, 5, 'WR', 18)], [T(1)]: [P(4, 1, 'WR', 30)], [T(6)]: [P(5, 6, 'WR', 9)] } },
     { slot: 'wr1', clubs, games: [], now: new Date('2026-12-10T00:00:00Z'), sport: 'cfb', off: new Map([[String(T(1)), 'bye']]), offName: 'Rd 1' });
   assert.equal(rowsAll[rowsAll.length - 1].playerId, '4', 'sorted last');
@@ -147,5 +147,5 @@ test('THE PLAYER LIST: Playing only ON hides bye / out players, OFF shows them t
   assert.match(one, /data-player="1"/);
   assert.doesNotMatch(one, /data-player="4"/);
   assert.doesNotMatch(one, /data-player="5"/);
-  assert.match(one, /class="cf-chip on" data-team="105"/);
+  assert.match(one, /<option value="105" selected="">TEX/, 'the dropdown opens on the club');
 });

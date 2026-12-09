@@ -105,7 +105,7 @@ test('SCREEN 1 - your six: round strip, six slots, "+ Add a WR", burned note, bo
   assert.match(h, /href="\/run\/cfp\/pick\?slot=wr1">\+ Add a WR</);
   assert.match(h, />\+ Add an RB</);
   assert.match(h, /data-status="q">Q</, 'the picked Q wears his badge');
-  assert.match(h, /Questionable - ankle/);
+  assert.match(h, /Questionable · ankle/);
   assert.match(h, /data-game="1"[^>]*>Sat Dec 19 · 7:30 PM PT · @ TEN</, 'the game line sits under the name, Pacific day + clock');
   assert.doesNotMatch(h, /cf-lock/, 'no per-slot lock label while open');
   assert.match(h, /Burned so far:/);
@@ -144,14 +144,13 @@ test('SCREEN 2 - pick a player: team chips, Playing only ON, burned / in-your-fi
   const rows = rowsFor('wr2');
   const h = html(M.CfpPicker, { rows, contestId: 9, slot: 'wr2', teams: CLUBS, days: [], canEnter: true });
   assert.match(h, /type="checkbox"[^>]*checked=""/, 'Playing only is on by default');
-  assert.match(h, /data-team="10">OSU · 5</);
+  assert.match(h, /<option value="10">OSU · 5<\/option>/);
   // Playing only hides OUT (102) and the opted-out / started ones; the WR slot shows only WRs.
   assert.doesNotMatch(h, /data-player="102"/);
   assert.doesNotMatch(h, /data-player="100"/, 'a QB is not offered for a WR slot');
   assert.match(h, /data-player="104"[^>]*data-tag="In your six"/);
-  assert.match(h, /data-player="111"[^>]*data-tag="Used in RD1"/);
-  assert.match(h, /class="cf-prow gone" data-player="111"/);
-  assert.match(h, /Questionable - ankle/);
+  assert.doesNotMatch(h, /data-player="111"/, 'a used player is hidden by default');
+  assert.match(h, /Questionable · ankle/);
   // THE GAME LINE on every row: "vs OPP" at home, then the day, the PT clock, the average.
   assert.match(h, /data-game="1">[A-Z][a-z]{2} [A-Z][a-z]{2} \d+ \u00b7 \d+:\d\d (AM|PM) PT \u00b7 vs TEN</);
   assert.doesNotMatch(h, /PST|PDT/);
@@ -168,9 +167,18 @@ test('SCREEN 2 mounted: turning Playing only off shows OUT with its reason and a
   assert.match(out.textContent, /Out - he is not playing/);
   assert.equal(out.querySelector('button').disabled, true);
   // Team chip filters.
-  await act(async () => document.querySelector('[data-team="11"]').click());
-  assert.equal(document.querySelectorAll('[data-player]').length, 2);
-  await act(async () => document.querySelector('.cf-chip').click());
+  const sel = document.querySelector('[data-team-select]');
+  await act(async () => { Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set.call(sel, '11'); sel.dispatchEvent(new window.Event('change', { bubbles: true })); });
+  assert.equal(document.querySelectorAll('[data-player]').length, 1, 'the used player is hidden');
+  await act(async () => document.querySelector('[data-show-used]').click());
+  assert.equal(document.querySelectorAll('[data-player]').length, 2, 'Show used brings him back');
+  const used = document.querySelector('[data-player="111"]');
+  assert.match(used.textContent, /Used in RD1/);
+  assert.equal(used.querySelector('button').disabled, true, 'ADD stays disabled for a used player');
+  await act(async () => document.querySelector('[data-show-used]').click());
+  assert.match(window.location.search, /team=11/, '?team= follows the dropdown');
+  await act(async () => { Object.getOwnPropertyDescriptor(window.HTMLSelectElement.prototype, 'value').set.call(sel, 'all'); sel.dispatchEvent(new window.Event('change', { bubbles: true })); });
+  assert.doesNotMatch(window.location.search, /team=/);
   // ADD the Q.
   action.calls.length = 0;
   // A REFUSAL STAYS ON THE LIST: it prints the server's line, does not navigate, and the button is live again.

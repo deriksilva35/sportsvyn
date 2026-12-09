@@ -99,14 +99,32 @@ test('THE HEAD says NFL: eyebrow, aria label, the four tabs under /run/nfl; the 
     ['/run/cfp', '/run/cfp/live', '/run/cfp/board', '/run/cfp/bracket', '/run/cfp/how']);   // the CFP alone has a Bracket tab
 });
 
-test('THE PICKER for the NFL: player links under /run/nfl, the bye club says why, the burn tags with its round', () => {
+test('THE PICKER for the NFL: player links under /run/nfl, the bye club says why, the burn tags with its round', async () => {
   const rows = view.pickRows({ byClub: { ...POOL.byClub, 20: [P(200, 20, 'QB', 30)] } },
     { slot: 'qb', clubs: CLUBS, games: GAMES, now: NOW, sport: 'nfl', used: { 210: 'wild_card' } });
   const h = html(M.CfpPicker, { rows, contestId: 9, slot: 'qb', slotLabel: 'QB', teams: CLUBS.filter((c) => !c.bye), days: [], canEnter: true, base: '/run/nfl' });
-  assert.match(h, /href="\/run\/nfl\/player\/210\?slot=qb"/);
-  assert.doesNotMatch(h, /\/run\/cfp/);
-  assert.match(h, /data-player="210"[^>]*data-tag="Used in WC"/);
-  assert.match(h, /data-team="21">BUF · 3</);
+  assert.doesNotMatch(h, /data-player="210"/, 'a used player is hidden by default');
+  assert.match(h, /<option value="21">BUF · 3<\/option>/);
+  // SHOW USED, remembered per user on this device: he comes back greyed at his ranked place, tagged, ADD disabled.
+  window.localStorage.setItem('sv:run:showUsed:5', '1');
+  const root = createRoot(document.getElementById('root')); roots.add(root);
+  await act(async () => root.render(React.createElement(M.CfpPicker, { rows, contestId: 9, slot: 'qb', slotLabel: 'QB', teams: CLUBS.filter((c) => !c.bye), days: [], canEnter: true, base: '/run/nfl', uid: 5 })));
+  const used = document.querySelector('[data-player="210"]');
+  assert.ok(used, 'Show used was restored from storage');
+  assert.match(used.querySelector('a').getAttribute('href'), /^\/run\/nfl\/player\/210\?slot=qb/);
+  assert.equal(used.getAttribute('data-tag'), 'Used in WC');
+  assert.equal(used.querySelector('button').disabled, true);
+  assert.doesNotMatch(document.body.innerHTML, /\/run\/cfp/);
+  window.localStorage.removeItem('sv:run:showUsed:5');
+  // a throwing localStorage does not break the page
+  const real = Object.getOwnPropertyDescriptor(window, 'localStorage');
+  Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new Error('denied'); } });
+  try {
+    await act(async () => root.render(React.createElement(M.CfpPicker, { rows, contestId: 9, slot: 'qb', slotLabel: 'QB', teams: CLUBS.filter((c) => !c.bye), days: [], canEnter: true, base: '/run/nfl', uid: 6 })));
+    assert.equal(document.querySelector('[data-player="210"]'), null, 'default OFF when storage throws');
+    await act(async () => document.querySelector('[data-show-used]').click());
+    assert.ok(document.querySelector('[data-player="210"]'), 'the tap still works this visit');
+  } finally { Object.defineProperty(window, 'localStorage', real); }
   const bye = rows.find((r) => r.playerId === '200');
   assert.equal(bye.reason, 'club_has_bye');
   assert.match(bye.reasonLine, /1 seed in each conference/);
