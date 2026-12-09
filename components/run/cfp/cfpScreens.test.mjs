@@ -125,11 +125,19 @@ test('SCREEN 1 - your six: round strip, six slots, "+ Add a WR", burned note, bo
   assert.match(out, /Sign in to set your six/);
 });
 
-test('CfpHead: PREVIEW pill only on a preview round, and the four tabs', () => {
+test('CfpHead: PREVIEW pill only on a preview round, and the five tabs (Bracket between Board and How it works)', () => {
   assert.match(html(M.CfpHead, { preview: true }), /data-preview="1">PREVIEW</);
   assert.doesNotMatch(html(M.CfpHead, { preview: false }), /PREVIEW/);
   assert.deepEqual([...html(M.CfpHead, { tab: 'live' }).matchAll(/class="cf-tab[^"]*"[^>]*href="([^"]+)"/g)].map((m) => m[1]),
-    ['/run/cfp', '/run/cfp/live', '/run/cfp/board', '/run/cfp/how']);
+    ['/run/cfp', '/run/cfp/live', '/run/cfp/board', '/run/cfp/bracket', '/run/cfp/how']);
+  assert.deepEqual([...html(M.CfpHead, { tab: 'bracket' }).matchAll(/class="cf-tab[^"]*"[^>]*>([^<]+)</g)].map((m) => m[1]),
+    ['Your six', 'Live', 'Board', 'Bracket', 'How it works'], 'the label order');
+  assert.match(html(M.CfpHead, { tab: 'bracket' }), /class="cf-tab on" aria-current="page" href="\/run\/cfp\/bracket">Bracket</);
+  // The row scrolls sideways at 390px and never wraps: the CSS says so.
+  const css = readFileSync(path.join(__dirname, '../../../app/run/cfp/cfp.css'), 'utf8');
+  assert.match(css.match(/\.cf-tabs \{[^}]*\}/)[0], /overflow-x:\s*auto/);
+  assert.doesNotMatch(css.match(/\.cf-tabs \{[^}]*\}/)[0], /flex-wrap:\s*wrap/);
+  assert.match(css.match(/\.cf-tab \{[^}]*\}/)[0], /flex:\s*0 0 auto/);
 });
 
 test('SCREEN 2 - pick a player: team chips, Playing only ON, burned / in-your-five greyed + tagged, OUT says why, Q warns', () => {

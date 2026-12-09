@@ -13,6 +13,8 @@ import { sixHref, burnNames, BURN_SENTENCE } from '../../../lib/run/contestView.
 /**
  * @param slots    [{ slot, label, add, playerId, name, team, position, badge, warning, locked, points, gameLine }]
  * @param strip    roundStrip()
+ * @param roundNav the CFP's round chips as links: { hrefFor(round), selected } (null = plain chips)
+ * @param byeStrip the one-line strip under the chips: { text, href } (lib/run/cfpBracket.js roundStripText); null = none
  * @param burned   [{ playerId, name, team, round, short }]
  * @param boards   buildBoardOptions(): [{ key, name, crew, href, standing }] - Sportsvyn, leagues, crews
  * @param canEnter the reader may change this five (signed in, let in, round open)
@@ -23,13 +25,18 @@ import { sixHref, burnNames, BURN_SENTENCE } from '../../../lib/run/contestView.
 export default function CfpFive({
   contestId = null, roundLabel = null, slots = [], strip = [], burned = [], boards = [],
   canEnter = false, signedIn = false, signinHref = '/signin', phase = 'open', total = null,
-  base = '/run/cfp', preview = false, sport = 'cfb', contest = null, children = null,
+  base = '/run/cfp', preview = false, sport = 'cfb', contest = null, children = null, roundNav = null, byeStrip = null,
 }) {
   const league = contest?.leagueId ?? null;
   const filled = slots.filter((s) => s.playerId != null).length;
   return (
     <>
-      <RoundStrip strip={strip} />
+      <RoundStrip strip={strip} hrefFor={roundNav?.hrefFor ?? null} selected={roundNav?.selected ?? null} />
+      {byeStrip?.text ? (
+        <Link className="cf-bye" href={byeStrip.href} data-bye-strip="1" data-round={roundNav?.selected ?? ''}>
+          <span>{byeStrip.text}</span><i aria-hidden="true">&#8250;</i>
+        </Link>
+      ) : null}
       <BoardsControl boards={boards} currentKey={league != null ? `league-${league}` : 'sportsvyn'} sport={sport} signedIn={signedIn} signinHref={signinHref} />
       {children}
       <div className="cf-sec">

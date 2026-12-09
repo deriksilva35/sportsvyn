@@ -18,9 +18,7 @@
 - NFL TEST RD 1 (264) wiped on PROD (5 entries, 3 house; undo ~/undo/2026-12-08-run-preview-wipe-264-prod.jsonl).
 
 ## Held
-- NFL TEST RD 2 (263): Derik's GO to wipe, but run-preview-wipe REFUSES an unsettled round (3 house
-  entries, plays Dec 10-14). Ask Derik: wait to settle after PIT@JAX (Dec 14) then wipe, or add a
-  --unsettled override (small PR) and wipe now.
+- NFL TEST RD 2 (263): RULED: wait, wipe with the script as-is after it settles on Dec 14, post counts + the undo file. No override.
 
 ## QUEUE
 1) Thu Dec 10 12:00 PT: CFBD CFP listing check (cfb-advance pushes daily if none listed; manual
@@ -40,4 +38,4 @@
   featb, multibracket, joinfirst, standings, nudge, handoff8, handoff8b, tidy, leaguedel, runjoin.
 
 ## Next step
-Read this, ask Derik the 263 question, then watch Thu Dec 10's CFBD check.
+Read this, wipe 263 after it settles Dec 14, then watch Thu Dec 10's CFBD check.

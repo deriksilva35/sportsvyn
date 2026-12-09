@@ -16,6 +16,7 @@ import SiteFooter from '@/components/SiteFooter';
 import { runView } from '@/lib/run/entry';
 import { runBoardOptions } from '@/lib/run/boardRanks';
 import { cfpStripFor, burnedList } from '@/lib/run/cfp';
+import { readBracketModel, roundStripText } from '@/lib/run/cfpBracket';
 import { fiveSlots, cfpShort, roundTitle, CFP_SPORT } from '@/lib/run/cfpView';
 import { runSport, seasonNowFor } from '@/lib/run/sports';
 import { screenOf } from '@/lib/run/footballScreens';
@@ -50,11 +51,22 @@ export default async function CfpFivePage({ searchParams, sport = CFP_SPORT } = 
   // An OWN league six reads its own burn; a linked one (and the Sportsvyn six) the Sportsvyn burn.
   const leagueId = jf.leagueId;
   const ownLeague = leagueId != null && jf.linked === false ? leagueId : null;
-  const [view, strip, burned] = await Promise.all([
+  const [view, strip, burned, bracket] = await Promise.all([
     contest ? runView(g.uid, contest, { now, leagueId }).catch(() => null) : null,
     cfpStripFor(contest, { season: g.season ?? seasonNowFor(sport, now), tz: g.tz ?? undefined, sport }).catch(() => []),
     burnedList(g.uid, contest, { now, leagueId: ownLeague }).catch(() => []),
+    // THE BYE STRIP (CFP only): the stored seeds + the real results, so it reads before Rd 1 exists.
+    sport === 'cfb' ? readBracketModel(g.season ?? seasonNowFor(sport, now), { tz: g.tz ?? undefined }).catch((e) => { console.error('[run five] bracket', e?.message); return null; }) : null,
   ]);
+  // THE ROUND CHIP IN VIEW: ?round= (one of the four) else the round in play, else the first. The chips link to it.
+  const askedRound = runSport(sport).rounds.includes(String(q.round)) ? String(q.round) : null;
+  const selectedRound = askedRound ?? contest?.meta?.round ?? bracket?.model?.rounds.find((r) => r.state === 'on')?.key ?? runSport(sport).rounds[0];
+  const stripText = bracket?.model ? roundStripText(bracket.model, selectedRound) : null;
+  const byeStrip = stripText ? { text: stripText.text, href: `${sc.base}/bracket?round=${selectedRound}${leagueId != null ? `&league=${leagueId}` : ''}` } : null;
+  const roundNav = bracket?.model ? {
+    selected: selectedRound,
+    hrefFor: (r) => `${sc.base}?round=${r}${leagueId != null ? `&league=${leagueId}` : ''}`,
+  } : null;
   const leagues = jf.leagues;
   const spec = runSport(sport);
   const slots = fiveSlots(view);
@@ -104,11 +116,12 @@ export default async function CfpFivePage({ searchParams, sport = CFP_SPORT } = 
             <CfpFive contestId={view.contest.id} roundLabel={roundLabel} slots={slots} strip={strip} base={sc.base}
               burned={burned.map((b) => ({ ...b, short: cfpShort(b.round, sport) }))} boards={boards} sport={sport}
               canEnter={canEnter} signedIn={g.uid != null} signinHref={g.signinHref}
-              phase={view.phase} total={view.total} preview={g.preview} contest={contestProps}>{bar}</CfpFive>
+              phase={view.phase} total={view.total} preview={g.preview} contest={contestProps}
+              roundNav={roundNav} byeStrip={byeStrip}>{bar}</CfpFive>
             {leagueId != null ? <p className="rj-foot" data-one-six="1">{ONE_SIX_LINE}</p> : null}
           </>
         ) : (
-          <CfpFive strip={strip} slots={slots} boards={boards} canEnter={false} base={sc.base} sport={sport}
+          <CfpFive strip={strip} slots={slots} boards={boards} canEnter={false} base={sc.base} sport={sport} roundNav={roundNav} byeStrip={byeStrip}
             signedIn={g.uid != null} signinHref={g.signinHref} />
         )}
       </div>
