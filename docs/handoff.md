@@ -15,10 +15,12 @@
 - PROD test-league delete (Derik's GO): leagues 1, 3, 4, 17, 18 gone, 0 rows left each; undo
   docs/reports/2026-12-08-test-league-delete-undo.jsonl (184 rows, untracked - has members).
   KEPT 11 THE LONGEST YARD (fantasy, config 225) - NEVER delete. Derik's Sportsvyn placement intact.
-- NFL TEST RD 1 (264) wiped on PROD (5 entries, 3 house; undo ~/undo/2026-12-08-run-preview-wipe-264-prod.jsonl).
 
 ## Held
-- NFL TEST RD 2 (263): RULED: wait, wipe with the script as-is after it settles on Dec 14, post counts + the undo file. No override.
+- NFL TEST (264 RD 1, 263 RD 2): NO TEST ROUND IS WIPED until Derik says the test is done (Derik, 9 Dec;
+  cancels the Dec 14 wipe). 264 was wiped 8 Dec by mistake and RESTORED 9 Dec from
+  ~/undo/2026-12-08-run-preview-wipe-264-prod.jsonl (contest + 5 entries, same ids); RD 1 burns carry into RD 2.
+  Still owed from Dec 1: house RD 2 clashes (Chalk 293: 4 RD 1 players, Homer 296: 4) - clear + refile.
 
 ## QUEUE
 1) Thu Dec 10 12:00 PT: CFBD CFP listing check (cfb-advance pushes daily if none listed; manual
@@ -38,4 +40,4 @@
   featb, multibracket, joinfirst, standings, nudge, handoff8, handoff8b, tidy, leaguedel, runjoin.
 
 ## Next step
-Read this, wipe 263 after it settles Dec 14, then watch Thu Dec 10's CFBD check.
+Read this, do NOT wipe TEST rounds, then watch Thu Dec 10's CFBD check.
