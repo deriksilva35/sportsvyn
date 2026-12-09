@@ -89,6 +89,16 @@
       "file": "app/run/cfp/cfp.css",
       "key": ".cf-toggles { gap }",
       "after": "4px 18px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 719px) .cf-filters .cf-chips { -webkit-mask-image }",
+      "after": "linear-gradient(to right,#000 calc(100% - 24px),transparent)"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 719px) .cf-filters .cf-chips { mask-image }",
+      "after": "linear-gradient(to right,#000 calc(100% - 24px),transparent)"
     }
   ]
 }
