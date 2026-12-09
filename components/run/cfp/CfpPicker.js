@@ -34,7 +34,7 @@ export default function CfpPicker({
   const setShowUsed = (on) => { setChosen(on); writeShowUsed(uid, on); };
   const pickTeam = (v) => {
     setTeam(v);
-    try { window.history.replaceState(window.history.state, '', `${window.location.pathname}${withTeam(window.location.search, v)}${window.location.hash}`); } catch { /* the URL is a courtesy */ }
+    try { window.history.replaceState(window.history.state, '', `${window.location.pathname}${withTeam(window.location.search, v)}${window.location.hash}`); } catch (e) { console.warn('[picker] url', e?.message); }
   };
   const opts = useMemo(() => teamOptions(teams, { offName }), [teams, offName]);
   const nUsed = useMemo(() => rows.filter((r) => (slot ? r.eligible : true) && r.usedIn != null && !r.mine).length, [rows, slot]);
