@@ -23,12 +23,13 @@ export default function CfpPicker({
   // ?team=<id> (tapping a club on the Bracket tab) opens the list filtered to that club.
   const [team, setTeam] = useState(initialTeam != null ? String(initialTeam) : 'all');
   const [day, setDay] = useState('all');
-  const [playingOnly, setPlayingOnly] = useState(true);
+  // A club opened from the Bracket tab that is on a bye / out has nobody playing: start with the toggle OFF so its players show (tagged).
+  const [playingOnly, setPlayingOnly] = useState(!teams.find((t) => initialTeam != null && String(t.teamId) === String(initialTeam))?.off);
 
   const shown = useMemo(() => rows.filter((r) => (slot ? r.eligible : true)
     && (team === 'all' || String(r.teamId) === String(team))
     && (day === 'all' || r.day === day)
-    && (!playingOnly || r.playing || r.mine || r.off)), [rows, slot, team, day, playingOnly]);   // bye / out players always show, tagged and last
+    && (!playingOnly || r.playing || r.mine)), [rows, slot, team, day, playingOnly]);   // ON hides bye / out players; OFF shows them tagged, greyed, last
 
   return (
     <div className="cf-picker" data-slot={slot ?? ''}>

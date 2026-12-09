@@ -53,6 +53,8 @@ export default async function CfpPickPage({ searchParams, sport = CFP_SPORT }) {
   const pool = offPool ? { ...view.pool, byClub: { ...(view.pool?.byClub ?? {}), ...offPool.byClub } } : view?.pool;
   const rows = view ? pickRows(pool, {
     off: new Map(off.map((c) => [String(c.teamId), c.state])), offName: roundName(contest?.meta?.round),
+    pickRound: contest?.meta?.round ?? null,
+    teamNames: new Map([...(view.clubs ?? []), ...off].map((c) => [String(c.teamId), c.name ?? c.abbr])),
     slot, lineup: lineupOfView(view), used: view.used, clubs: view.clubs, games, now, sport,
     kickoffLabel: (iso) => dateTimeLabel(iso, { tz, generic: true }), dateOf: (iso) => dateLabel(iso, { tz, weekday: false }),
   }) : [];

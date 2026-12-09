@@ -15,7 +15,7 @@
 import { revalidatePath } from 'next/cache';
 import { auth } from '@/auth';
 import { saveRunPick, clearRunPick } from '@/lib/run/entry';
-import { cfpEntryAllowed } from '@/lib/run/cfp';
+import { cfpEntryAllowed, clubRefusalContext } from '@/lib/run/cfp';
 import { ageGateRefusal } from '@/lib/auth/ageGateDb';
 import { reasonLine } from '@/lib/run/cfpView';
 import { screenOf } from '@/lib/run/footballScreens';
@@ -23,7 +23,7 @@ import { joinFirstOn, inSportsvyn, enterSportsvyn, enterLeague, setLinked, leave
 import { sql } from '@/lib/db';
 
 /** A refusal carries its own sentence, so the button prints the server's words. */
-const said = (r, sport = undefined) => (r?.ok ? r : { ...r, line: reasonLine(r, sport ? { sport } : {}) });
+const said = (r, sport = undefined, ctx = {}) => (r?.ok ? r : { ...r, line: reasonLine(r, { ...(sport ? { sport } : {}), ...ctx }) });
 const leagueOf = (v) => { const n = Number(v); return Number.isInteger(n) && n > 0 ? n : null; };
 
 /** Signed in, past the age gate, let in on this contest's sport. -> { userId, gate } | { refused } */
@@ -57,7 +57,9 @@ export async function saveCfpPickAction(contestId, slot, player, leagueId = null
   // The roster the button sends the reader back to must render the NEW pick, not a cached one.
   // PER SPORT: the CFP's roster is /run/cfp, the NFL's /run/nfl.
   if (r?.ok) revalidatePath(screenOf(gate.sport).base);
-  return said(r, gate.sport);
+  // THE CFP NAMES THE CLUB in a bye / out refusal (the codes are unchanged).
+  const ctx = r?.ok ? {} : await clubRefusalContext(Number(contestId), player?.teamId, r?.reason);
+  return said(r, gate.sport, ctx);
 }
 
 export async function clearCfpPickAction(contestId, slot, leagueId = null) {

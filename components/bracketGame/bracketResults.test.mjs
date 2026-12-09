@@ -120,21 +120,30 @@ test('YOUR SIX: ONE strip under the round chips, saying who plays and who has th
   assert.doesNotMatch(html(CfpFive, { strip, slots: [], boards: [], base: '/run/nfl' }), /data-bye-strip/);
 });
 
-test('THE PLAYER LIST: bye and out players are shown tagged and greyed LAST; a club chip opens filtered to it (?team=)', () => {
+test('THE PLAYER LIST: Playing only ON hides bye / out players, OFF shows them tagged and greyed LAST; a club chip opens filtered to it (?team=)', () => {
   const P = (id, seed, pos, ppg) => ({ playerId: String(id), name: `P ${id}`, short: `P ${id}`, position: pos, kind: pos, teamId: T(seed), team: ABBR[seed - 1], seed, ppg, status: 'active' });
   const clubs = SEEDS.map((s) => ({ teamId: s.teamId, abbr: s.abbr, seed: s.seed, bye: s.seed <= 4 }));
   const rows = view.pickRows({ byClub: { [T(5)]: [P(1, 5, 'WR', 18)], [T(1)]: [P(4, 1, 'WR', 30)], [T(6)]: [P(5, 6, 'WR', 9)] } },
     { slot: 'wr1', clubs, games: [], now: new Date('2026-12-10T00:00:00Z'), sport: 'cfb', off: new Map([[String(T(1)), 'bye']]), offName: 'Rd 1' });
   const teams = [{ teamId: T(5), abbr: 'TEX', seed: 5 }, { teamId: T(6), abbr: 'BYU', seed: 6 }, { teamId: T(1), abbr: 'GA', seed: 1, off: 'bye' }];
-  const h = html(CfpPicker, { rows, contestId: 9, slot: 'wr1', slotLabel: 'WR', teams, days: [], canEnter: true });
-  // Playing only is ON, and the bye player is still listed - tagged, greyed, last
-  assert.match(h, /type="checkbox"[^>]*checked=""/);
+  const picker = (extra = {}) => html(CfpPicker, { rows, contestId: 9, slot: 'wr1', slotLabel: 'WR', teams, days: [], canEnter: true, ...extra });
+  // Playing only ON (the default): bye players are HIDDEN entirely
+  const on = picker();
+  assert.match(on, /type="checkbox"[^>]*checked=""/);
+  assert.match(on, /data-player="1"/);
+  assert.doesNotMatch(on, /data-player="4"/, 'the bye player is hidden');
+  assert.doesNotMatch(on, /Bye in Rd 1/);
+  // Playing only OFF: shown, tagged, greyed, last
+  const h = picker({ initialTeam: T(1) });
+  assert.doesNotMatch(h, /type="checkbox"[^>]*checked=""/, 'a bye club opened from the bracket starts with the toggle off');
   assert.match(h, /class="cf-prow gone off" data-player="4" data-off="bye"[^>]*data-tag="Bye in Rd 1"/);
   assert.match(h, /<span class="cf-tag">Bye in Rd 1<\/span>/);
-  assert.ok(h.indexOf('data-player="4"') > h.indexOf('data-player="1"') && h.indexOf('data-player="4"') > h.indexOf('data-player="5"'), 'sorted last');
-  assert.match(h, /data-team="101" data-off="bye">GA · 1</);
+  assert.match(h, /data-team="101" data-off="bye">GA \u00b7 1</);
+  const rowsAll = view.pickRows({ byClub: { [T(5)]: [P(1, 5, 'WR', 18)], [T(1)]: [P(4, 1, 'WR', 30)], [T(6)]: [P(5, 6, 'WR', 9)] } },
+    { slot: 'wr1', clubs, games: [], now: new Date('2026-12-10T00:00:00Z'), sport: 'cfb', off: new Map([[String(T(1)), 'bye']]), offName: 'Rd 1' });
+  assert.equal(rowsAll[rowsAll.length - 1].playerId, '4', 'sorted last');
   // tapping a club on the Bracket tab opens the list on that club
-  const one = html(CfpPicker, { rows, contestId: 9, slot: 'wr1', slotLabel: 'WR', teams, days: [], canEnter: true, initialTeam: T(5) });
+  const one = picker({ initialTeam: T(5) });
   assert.match(one, /data-player="1"/);
   assert.doesNotMatch(one, /data-player="4"/);
   assert.doesNotMatch(one, /data-player="5"/);
