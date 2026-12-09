@@ -10,14 +10,15 @@
 // greyed with its tag; an OUT / OPTED OUT row says why it cannot be added; a Q
 // row adds with its warning line showing.
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import RunMark from './RunMark.js';
 import { CfpAddButton } from './CfpButtons.js';
 import { sixHref } from '../../../lib/run/contestView.js';
+import { teamOptions, visibleRows, withTeam, readShowUsed, writeShowUsed, subscribeShowUsed } from '../../../lib/run/pickerFilter.js';
 
 export default function CfpPicker({
-  rows = [], contestId = null, slot = null, slotLabel = null, teams = [], days = [],
+  rows = [], contestId = null, slot = null, slotLabel = null, teams = [], days = [], offName = null, uid = null,
   canEnter = false, signinHref = '/signin', base = '/run/cfp', sport = 'cfb', leagueId = null, initialTeam = null,
 }) {
   // ?team=<id> (tapping a club on the Bracket tab) opens the list filtered to that club.
@@ -25,34 +26,55 @@ export default function CfpPicker({
   const [day, setDay] = useState('all');
   // A club opened from the Bracket tab that is on a bye / out has nobody playing: start with the toggle OFF so its players show (tagged).
   const [playingOnly, setPlayingOnly] = useState(!teams.find((t) => initialTeam != null && String(t.teamId) === String(initialTeam))?.off);
+  // SHOW USED: players burned in an earlier round are hidden by default. Server renders OFF; the reader's stored choice
+  // (per user, per device) is applied after mount.
+  const stored = useSyncExternalStore(subscribeShowUsed, () => readShowUsed(uid), () => false);
+  const [chosen, setChosen] = useState(null);   // this visit's tap wins even when storage refuses the write
+  const showUsed = chosen ?? stored;
+  const setShowUsed = (on) => { setChosen(on); writeShowUsed(uid, on); };
+  const pickTeam = (v) => {
+    setTeam(v);
+    try { window.history.replaceState(window.history.state, '', `${window.location.pathname}${withTeam(window.location.search, v)}${window.location.hash}`); } catch (e) { console.warn('[picker] url', e?.message); }
+  };
+  const opts = useMemo(() => teamOptions(teams, { offName }), [teams, offName]);
+  const nUsed = useMemo(() => rows.filter((r) => (slot ? r.eligible : true) && r.usedIn != null && !r.mine).length, [rows, slot]);
 
-  const shown = useMemo(() => rows.filter((r) => (slot ? r.eligible : true)
-    && (team === 'all' || String(r.teamId) === String(team))
-    && (day === 'all' || r.day === day)
-    && (!playingOnly || r.playing || r.mine)), [rows, slot, team, day, playingOnly]);   // ON hides bye / out players; OFF shows them tagged, greyed, last
+  // ON hides bye / out players; OFF shows them tagged, greyed, last. Used players: hidden, or at their ranked place when Show used is on.
+  const shown = useMemo(() => visibleRows(rows, { slot, team, day, playingOnly, showUsed }), [rows, slot, team, day, playingOnly, showUsed]);
 
   return (
     <div className="cf-picker" data-slot={slot ?? ''}>
-      <div className="cf-chips" aria-label="Teams">
-        <button type="button" className={`cf-chip${team === 'all' ? ' on' : ''}`} onClick={() => setTeam('all')}>All teams</button>
-        {teams.map((t) => (
-          <button key={t.teamId} type="button" className={`cf-chip${String(team) === String(t.teamId) ? ' on' : ''}`}
-            onClick={() => setTeam(String(t.teamId))} data-team={t.teamId} data-off={t.off ?? undefined}>{t.abbr}{t.seed ? ` · ${t.seed}` : ''}</button>
-        ))}
-      </div>
-      {days.length > 1 ? (
-        <div className="cf-chips" aria-label="Days">
-          <button type="button" className={`cf-chip${day === 'all' ? ' on' : ''}`} onClick={() => setDay('all')}>All days</button>
-          {days.map((d) => (
-            <button key={d.key} type="button" className={`cf-chip${day === d.key ? ' on' : ''}`}
-              onClick={() => setDay(d.key)} data-day={d.key}>{d.label}</button>
+      <div className="cf-filters">
+        <select className="cf-select" aria-label="Team" value={team} onChange={(e) => pickTeam(e.target.value)} data-team-select="1">
+          <option value="all">All teams</option>
+          {opts.playing.map((t) => <option key={t.teamId} value={String(t.teamId)}>{t.abbr}{t.seed ? ` · ${t.seed}` : ''}</option>)}
+          {opts.groups.map((g) => (
+            <optgroup key={g.key} label={g.label} data-group={g.key}>
+              {g.teams.map((t) => <option key={t.teamId} value={String(t.teamId)}>{t.abbr}{t.seed ? ` · ${t.seed}` : ''}</option>)}
+            </optgroup>
           ))}
-        </div>
-      ) : null}
+        </select>
+        {days.length > 1 ? (
+          <div className="cf-chips" aria-label="Days">
+            <button type="button" className={`cf-chip${day === 'all' ? ' on' : ''}`} onClick={() => setDay('all')}>All days</button>
+            {days.map((d) => (
+              <button key={d.key} type="button" className={`cf-chip${day === d.key ? ' on' : ''}`}
+                onClick={() => setDay(d.key)} data-day={d.key}>{d.label}</button>
+            ))}
+          </div>
+        ) : null}
+      </div>
+      <div className="cf-toggles">
       <label className="cf-toggle">
         <input type="checkbox" checked={playingOnly} onChange={(e) => setPlayingOnly(e.target.checked)} data-playing-only="1" />
         Playing only
       </label>
+      <label className="cf-toggle">
+        <input type="checkbox" checked={showUsed} data-show-used="1"
+          onChange={(e) => setShowUsed(e.target.checked)} />
+        Show used{nUsed ? ` (${nUsed})` : ''}
+      </label>
+      </div>
 
       {shown.length ? <p className="cf-note cf-hint" data-hint="1">Tap a name for his season and last 5</p> : null}
       <div className="cf-card">

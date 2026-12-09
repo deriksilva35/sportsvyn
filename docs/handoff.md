@@ -30,6 +30,8 @@
    board / invite read cleanup beyond #186.
 4) After the Dec 18 lock: follow-up #3 (email audience/stats, /you, admin under-count league-only
    bracket and Run players).
+5) January: nfl-advance unit install before the Jan 16 Wild Card - through a CrewOS install card Derik
+   approves, never by hand (no --install-units).
 
 ## CFP launch
 - Bracket lock + Run Rd 1: Fri Dec 18 5:00 PM PT.
