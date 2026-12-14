@@ -88,6 +88,7 @@ export async function joinInviteAction(key) {
 export async function resendInviteEmailAction(leagueId) {
   const userId = await uid();
   if (userId == null) return { ok: false, reason: 'Sign in first' };
+  const ageRefused = await ageGateRefusal(userId); if (ageRefused) return ageRefused;
   try {
     return await resendInviteEmail(userId, Number(leagueId));
   } catch (e) {
@@ -100,6 +101,7 @@ export async function resendInviteEmailAction(leagueId) {
 export async function inviteTextAction(leagueId) {
   const userId = await uid();
   if (userId == null) return { ok: false, reason: 'Sign in first' };
+  const ageRefused = await ageGateRefusal(userId); if (ageRefused) return ageRefused;
   try {
     return await inviteTextFor(userId, Number(leagueId));
   } catch (e) {
