@@ -5,7 +5,6 @@ import { launchSections, launchTable, LAUNCH_NOTICE, LAUNCH_ADDRESS } from '@/li
 export default function RulesLaunch() {
   return (
     <>
-      <p><b>How coins work</b></p>
       {launchSections().map((s) => (
         <section key={s.h}>
           <h2>{s.h}</h2>
