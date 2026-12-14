@@ -6,13 +6,13 @@
 //
 //   use one I have   (name, made of total, champ) - a bracket already in this contest is not offered
 //   make a new one   (name it, then pick the games)
-//   league only:     "Also enter it in the Sportsvyn contest?"  Yes, add it | No thanks
-//                    NOTHING IS PRESELECTED, and nothing goes to the Sportsvyn contest unless Yes is tapped.
-//                    Not asked for a bracket that is already there.
+//   league only:     every league entry also counts in the Sportsvyn contest (14 Dec, reversing the 7 Dec yes/no):
+//                    one line, "Counts on the Sportsvyn board too · earns coins" - or, when the Sportsvyn contest
+//                    is full for a bracket that is not in it, the line that says it counts in the league only.
 //   CONTINUE         -> the pick screen for that bracket
 //
 // The caps and every rule are the server's (lib/bracketGame/placements.js enterContest); this shows its sentence.
-// Props: target { kind: 'league' | 'sportsvyn', id, name, rulesLine, cap, used }, joined (came from a league join:
+// Props: target { kind: 'league' | 'sportsvyn', id, name, rulesLine, cap, used, sv: { cap, used } }, joined (came from a league join:
 //   "✓ YOU'RE IN"), brackets [{ id, name, made, total, champ, inSportsvyn, leagueIds }], total, actions { enter }
 
 import { useState } from 'react';
@@ -20,6 +20,7 @@ import { useRouter } from 'next/navigation';
 import { contestActions } from './actions.js';
 import { cleanBracketName, NAME_MAX } from '../../lib/bracketGame/names.js';
 import { bracketHref } from '../../lib/bracketGame/hrefs.js';
+import { COUNTS_LINE, svFullLine } from '../../lib/bracketGame/lines.js';
 
 export default function EnterContest({ target, joined = true, brackets = [], total = 11, actions = contestActions }) {
   const router = useRouter();
@@ -29,11 +30,11 @@ export default function EnterContest({ target, joined = true, brackets = [], tot
   const full = target.used >= target.cap;
   const [choice, setChoice] = useState(offer.length ? null : 'new');
   const [name, setName] = useState(brackets.length ? '' : 'My bracket');
-  const [also, setAlso] = useState(null);            // null = not answered (= no), true = Yes, false = No thanks
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const picked = offer.find((b) => b.id === choice) ?? null;
-  const askAlso = league && (choice === 'new' || (picked && !picked.inSportsvyn));
+  // a bracket that is not in the Sportsvyn contest yet goes there too - if the player has room
+  const svFull = league && target.sv && target.sv.used >= target.sv.cap && (choice === 'new' || (picked && !picked.inSportsvyn));
 
   async function go() {
     if (busy) return;
@@ -44,7 +45,6 @@ export default function EnterContest({ target, joined = true, brackets = [], tot
       leagueId: league ? target.id : null,
       entryId: choice === 'new' ? null : choice,
       name: choice === 'new' ? name : null,
-      alsoSportsvyn: askAlso && also === true,
     }).catch(() => ({ ok: false, line: 'Could not join. Try again.' }));
     setBusy(false);
     if (!r?.ok) { setMsg(r?.line ?? 'Could not join. Try again.'); return; }
@@ -84,22 +84,15 @@ export default function EnterContest({ target, joined = true, brackets = [], tot
             ) : null}
           </div>
 
-          {askAlso ? (
-            <div className="jf-also" data-also-sportsvyn="1">
-              <p className="jf-also-q">Also enter it in the Sportsvyn contest?</p>
-              <p className="jf-also-l">Free. The public board for everyone on Sportsvyn. Only if you say yes.</p>
-              <div className="jf-also-btns" role="group" aria-label="Also enter it in the Sportsvyn contest?">
-                <button type="button" className={`jf-yn${also === true ? ' on' : ''}`} aria-pressed={also === true} data-also="yes" onClick={() => setAlso(true)}>Yes, add it</button>
-                <button type="button" className={`jf-yn${also === false ? ' on' : ''}`} aria-pressed={also === false} data-also="no" onClick={() => setAlso(false)}>No thanks</button>
-              </div>
-            </div>
-          ) : null}
+          {league ? (svFull
+            ? <p className="jf-full" data-sv-full="1">{svFullLine(target.sv.cap)}</p>
+            : <p className="jf-counts jf-foot" data-counts-line="1">{COUNTS_LINE}</p>) : null}
 
           {msg ? <p className="cf-err" role="alert" data-enter-error="1">{msg}</p> : null}
           <button type="button" className="jf-cta jf-go" disabled={busy} onClick={go} data-continue="1">{busy ? 'SAVING...' : 'CONTINUE'}</button>
         </>
       )}
-      {league ? <p className="jf-foot">Nothing goes to the Sportsvyn contest unless you tap Yes. You can add or remove it there any time before the lock.</p> : null}
+      {league ? <p className="jf-foot">You can change where a bracket plays any time before the lock.</p> : null}
     </div>
   );
 }

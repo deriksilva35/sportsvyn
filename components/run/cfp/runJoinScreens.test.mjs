@@ -65,39 +65,39 @@ async function mount(C, props) {
 }
 const click = async (el) => { assert.ok(el, 'element exists'); await act(async () => { el.dispatchEvent(new window.MouseEvent('click', { bubbles: true })); }); };
 
-test('THE JOIN STEP: nothing preselected; Pick a different six + No -> an own six, no Sportsvyn', async () => {
+const COUNTS = 'Counts on the Sportsvyn board too · earns coins';
+
+test('THE JOIN STEP (14 Dec): "Same six as my Sportsvyn contest" is ON by default; no yes/no; the one line is there', async () => {
   const host = await mount(M.Join, { base: '/run/cfp', contestId: 7, league: { id: 4, name: 'Keeper league', crew: false }, inSportsvyn: false });
   assert.match(host.textContent, /✓ YOU’RE IN/); assert.match(host.textContent, /KEEPER LEAGUE/);
   assert.match(host.textContent, /YOUR SIX FOR THIS LEAGUE/);
-  assert.equal(host.querySelectorAll('input:checked').length, 0, 'no option preselected');
-  assert.equal(host.querySelectorAll('.jf-yn.on').length, 0, 'neither Yes nor No preselected');
-  assert.equal(host.querySelector('[data-join-go]').disabled, true);
-  await click(host.querySelector('[data-join-opt="own"] input'));
-  assert.equal(host.querySelector('[data-join-go]').disabled, true, 'the Sportsvyn question must be answered');
-  await click(host.querySelector('[data-sv-no]'));
+  assert.match(host.querySelector('[data-join-opt="linked"]').textContent, /Same six as my Sportsvyn contest/);
+  assert.equal(host.querySelector('[data-join-opt="linked"] input').checked, true, 'linked is the default');
+  assert.equal(host.querySelector('[data-join-go]').disabled, false, 'no question to answer first');
+  for (const sel of ['[data-also-sv]', '[data-sv-yes]', '[data-sv-no]', '.jf-yn', '.jf-also']) assert.equal(host.querySelector(sel), null, sel);
+  assert.doesNotMatch(host.textContent, /Also enter the Sportsvyn contest|Yes, enter it|No thanks|unless you tap Yes|needs the Sportsvyn contest/);
+  assert.equal(host.querySelector('[data-counts-line]').textContent, COUNTS);
   await click(host.querySelector('[data-join-go]'));
-  assert.deepEqual(action.calls, [{ enter: [7, { leagueId: 4, linked: false, sportsvyn: false }] }]);
+  assert.deepEqual(action.calls, [{ enter: [7, { leagueId: 4, linked: true }] }]);
   assert.deepEqual(nav.pushes, ['/run/cfp?league=4'], 'lands on Your six for the league');
 });
 
-test('THE JOIN STEP: Add my six + No says why and waits; + Yes sends both', async () => {
+test('THE JOIN STEP: "Pick a different six" still works and sends linked: false', async () => {
   const host = await mount(M.Join, { base: '/run/nfl', contestId: 8, league: { id: 5, name: 'Work', crew: true }, inSportsvyn: false });
-  await click(host.querySelector('[data-join-opt="linked"] input'));
-  await click(host.querySelector('[data-sv-no]'));
-  assert.match(host.querySelector('[data-join-line]').textContent, /needs the Sportsvyn contest/);
-  assert.equal(host.querySelector('[data-join-go]').disabled, true);
-  await click(host.querySelector('[data-sv-yes]'));
+  await click(host.querySelector('[data-join-opt="own"] input'));
+  assert.equal(host.querySelector('[data-join-opt="own"] input').checked, true);
+  assert.equal(host.querySelector('[data-counts-line]').textContent, COUNTS, 'the line stays: the league still counts there');
   await click(host.querySelector('[data-join-go]'));
-  assert.deepEqual(action.calls, [{ enter: [8, { leagueId: 5, linked: true, sportsvyn: true }] }]);
+  assert.deepEqual(action.calls, [{ enter: [8, { leagueId: 5, linked: false }] }]);
   assert.deepEqual(nav.pushes, ['/run/nfl?league=5']);
 });
 
-test('THE JOIN STEP for a reader already in the Sportsvyn contest: no opt-in question; a refusal prints the server line', async () => {
+test('THE JOIN STEP for a reader already in the Sportsvyn contest: the same step; a refusal prints the server line', async () => {
   action.setReply({ ok: false, line: 'Every team in this round has kicked off - join from the next round.' });
   const host = await mount(M.Join, { contestId: 9, league: { id: 6, name: 'Pals', crew: false }, inSportsvyn: true, svFilled: 4 });
   assert.equal(host.querySelector('[data-also-sv]'), null);
   assert.match(host.textContent, /4 of 6 set/);
-  await click(host.querySelector('[data-join-opt="linked"] input'));
+  assert.equal(host.querySelector('[data-counts-line]').textContent, COUNTS);
   await click(host.querySelector('[data-join-go]'));
   assert.match(host.querySelector('[data-join-error]').textContent, /kicked off/);
   assert.deepEqual(nav.pushes, []);
