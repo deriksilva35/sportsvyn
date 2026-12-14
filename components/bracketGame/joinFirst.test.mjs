@@ -89,48 +89,56 @@ const BR = [
 ];
 const TARGET = { kind: 'league', id: 4, name: 'Keeper league', rulesLine: 'Upset bonus · 2 brackets each', cap: 2, used: 1 };
 
-test('JOIN3: "YOU\'RE IN", the league\'s rules, a bracket of yours or a new one; the Sportsvyn question has NOTHING preselected', async () => {
+const COUNTS = 'Counts on the Sportsvyn board too · earns coins';
+const FULL_5 = 'Your Sportsvyn contest is full (5 brackets), so this one counts in the league only.';
+
+test('JOIN3 (14 Dec): "YOU\'RE IN", the league\'s rules, a bracket of yours or a new one; NO yes/no - one line says it counts on the Sportsvyn board too', async () => {
   const rec = recorder();
-  const host = await mount(M.Enter, { target: TARGET, brackets: BR, actions: { enter: rec.r('enter', { ok: true, entryId: 7 }) } });
+  const host = await mount(M.Enter, { target: { ...TARGET, sv: { cap: 5, used: 1 } }, brackets: BR, actions: { enter: rec.r('enter', { ok: true, entryId: 7 }) } });
   assert.match(host.textContent, /✓ YOU’RE IN/);
   assert.match(host.textContent, /KEEPER LEAGUENCAA Bracket Challenge · Upset bonus · 2 brackets each/);
   assert.match(host.querySelector('[data-use="7"]').textContent, /Use one I have: Chalk11 of 11 · champ Georgia/);
   assert.equal(host.querySelector('[data-use="9"]'), null, 'a bracket already in this league is not offered');
-  assert.equal(host.querySelector('[data-also-sportsvyn]'), null, 'nothing asked before a bracket is picked');
+  // the yes/no step is gone, before and after a bracket is picked
   await click(host.querySelector('[data-use="7"] input'));
-  const yn = [...host.querySelectorAll('[data-also]')];
-  assert.deepEqual(yn.map((b) => b.getAttribute('aria-pressed')), ['false', 'false'], 'neither Yes nor No is preselected');
+  for (const sel of ['[data-also-sportsvyn]', '[data-also]', '.jf-yn', '.jf-also']) assert.equal(host.querySelector(sel), null, sel);
+  assert.doesNotMatch(host.textContent, /Also enter|Yes, add it|No thanks|unless you tap Yes/);
+  assert.equal(host.querySelector('[data-counts-line]').textContent, COUNTS);
+  assert.equal(host.querySelector('[data-sv-full]'), null);
   await click(host.querySelector('[data-continue]'));
-  assert.deepEqual(rec.calls, [['enter', { leagueId: 4, entryId: 7, name: null, alsoSportsvyn: false }]], 'no answer = nothing goes to the Sportsvyn contest');
+  assert.deepEqual(rec.calls, [['enter', { leagueId: 4, entryId: 7, name: null }]], 'no answer to give: the server puts it in the Sportsvyn contest too');
   assert.deepEqual(nav.pushes, ['/bracket/cfp?b=7']);
 });
 
-test('JOIN3: Yes, add it sends alsoSportsvyn; a new bracket needs a good name; a server refusal is printed', async () => {
+test('JOIN3: the Sportsvyn contest full for a bracket that is not in it: the league-only line replaces the counts line', async () => {
+  const host = await mount(M.Enter, { target: { ...TARGET, sv: { cap: 5, used: 5 } }, brackets: BR });
+  await click(host.querySelector('[data-use="7"] input'));
+  assert.equal(host.querySelector('[data-sv-full]').textContent, FULL_5);
+  assert.equal(host.querySelector('[data-counts-line]'), null);
+  assert.ok(host.querySelector('[data-continue]'), 'it can still join the league');
+});
+
+test('JOIN3: a new bracket needs a good name; a server refusal is printed', async () => {
   const rec = recorder();
   const host = await mount(M.Enter, { target: TARGET, brackets: BR, actions: { enter: rec.r('enter', () => ({ ok: false, line: 'This league takes up to 2 brackets each.' })) } });
   await click(host.querySelector('[data-use="new"] input'));
-  await click(host.querySelector('[data-also="yes"]'));
-  assert.equal(host.querySelector('[data-also="yes"]').getAttribute('aria-pressed'), 'true');
   await click(host.querySelector('[data-continue]'));
   assert.equal(rec.calls.length, 0, 'an empty name is stopped on the screen');
   assert.match(host.querySelector('[data-enter-error]').textContent, /Give your bracket a name/);
   const input = host.querySelector('[data-new-name]');
   await act(async () => { Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(input, 'Upsets'); input.dispatchEvent(new window.Event('input', { bubbles: true })); });
   await click(host.querySelector('[data-continue]'));
-  assert.deepEqual(rec.calls, [['enter', { leagueId: 4, entryId: null, name: 'Upsets', alsoSportsvyn: true }]]);
+  assert.deepEqual(rec.calls, [['enter', { leagueId: 4, entryId: null, name: 'Upsets' }]]);
   assert.match(host.querySelector('[data-enter-error]').textContent, /up to 2 brackets each/);
   assert.deepEqual(nav.pushes, []);
 });
 
-test('JOIN3: a bracket already in the Sportsvyn contest is not asked about it; the Sportsvyn step never asks', async () => {
-  let host = await mount(M.Enter, { target: { ...TARGET, id: 6, used: 0 }, brackets: BR });
-  await click(host.querySelector('[data-use="9"] input'));
-  assert.equal(host.querySelector('[data-also-sportsvyn]'), null, 'Chaos is already there');
-  act(() => [...roots].forEach((r) => r.unmount())); roots.clear();
-  host = await mount(M.Enter, { target: { kind: 'sportsvyn', id: null, name: 'The Sportsvyn contest', cap: 5, used: 1 }, joined: false, brackets: BR });
+test('JOIN3: the Sportsvyn step has no counts line and no question', async () => {
+  const host = await mount(M.Enter, { target: { kind: 'sportsvyn', id: null, name: 'The Sportsvyn contest', cap: 5, used: 1 }, joined: false, brackets: BR });
   assert.equal(host.querySelector('[data-use="9"]'), null, 'already in the Sportsvyn contest');
   await click(host.querySelector('[data-use="7"] input'));
   assert.equal(host.querySelector('[data-also-sportsvyn]'), null);
+  assert.equal(host.querySelector('[data-counts-line]'), null);
   assert.doesNotMatch(host.textContent, /YOU’RE IN/);
 });
 
