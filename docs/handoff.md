@@ -1,45 +1,44 @@
-# Handoff - droplet session Tue 8 Dec 2026, written ~09:00Z
+# Handoff - droplet session Mon 14 Dec 2026, written ~21:20Z
 
 ## Main / live (merge commits, production READY)
-- #176 Play FEATURED B, #177 kickoffs in PT, #178 multiple brackets + league settings, #179 JOIN-FIRST
-  Part A, #181 league standings use the league's scoring, #182 bracket nudge reads best bracket,
-  #183 bracket page tidy (a6a5adf1), #185 owner Delete / member Leave league (7a7ae445),
-  #186 The Run JOIN-FIRST Part B (697514b2).
-- PROD migrations by crew-migrate, ledger checksum = merged file: 160, 161 bracket_placements,
-  162 run_league_sixes (08:40Z; table + board/user indexes + 3 cascade FKs, 0 rows, NO backfill).
-- Part B model: the Sportsvyn six = contest_entries; a league six = run_league_sixes row (linked
-  pointer, or its own six + burn). Crews/leagues join-first: one-time "Also play this six in" sheet
-  (default OFF), "In N contests · Manage ›", invite accept lands on the Run join step, board line
-  "You're not in this round · Add your six ›". Empty opt-in rows never ranked or counted.
-  joinedAt filter is a backstop only. Doc: docs/reports/2026-12-08-run-join-first-mapping.md.
-- PROD test-league delete (Derik's GO): leagues 1, 3, 4, 17, 18 gone, 0 rows left each; undo
-  docs/reports/2026-12-08-test-league-delete-undo.jsonl (184 rows, untracked - has members).
-  KEPT 11 THE LONGEST YARD (fantasy, config 225) - NEVER delete. Derik's Sportsvyn placement intact.
+- #190 house Run burn (own earlier picks), #191 Run picker tidy (team dropdown, Show used, injury dedupe),
+  #193 league invite email + settings "Send me the invite email" (3/league/24h, auth_throttle) / "Copy invite text",
+  #194 CFP promo email files + example images (public/email/cfp/*.png), #195 Run CFP card
+  "Locks at each kickoff · first game Fri 5:00 PM PT", #196 every league entry counts in the
+  Sportsvyn contest (reverses Dec 7 opt-in; join line "Counts on the Sportsvyn board too · earns coins").
+- #196 PROD backfill dry run: 0 to place (0 league placements, 0 run_league_sixes) - nothing to write.
+- Droplet release 97230073 (21:06Z, rollback 96effa0c). Deploy after lib/run|house|bracketGame|cron
+  merges, in quiet hours.
 
-## Held
-- NFL TEST (264 RD 1, 263 RD 2): NO TEST ROUND IS WIPED until Derik says the test is done (Derik, 9 Dec;
-  cancels the Dec 14 wipe). 264 was wiped 8 Dec by mistake and RESTORED 9 Dec from
-  ~/undo/2026-12-08-run-preview-wipe-264-prod.jsonl (contest + 5 entries, same ids); RD 1 burns carry into RD 2.
-  Still owed from Dec 1: house RD 2 clashes (Chalk 293: 4 RD 1 players, Homer 296: 4) - clear + refile.
+## Held / waiting on Derik
+- #114 coins (coins-drum-2, head 401bda31): CI green + preview READY -> Derik's GitHub review (migrations
+  163/164) -> merge -> CrewOS cards -> COINS=on + redeploy (COINS_DRAW stays off). Launch-mode /coins/rules
+  = "How coins work" (no placeholders). Special games (CFP bracket + Run CFP): participation no floor,
+  tiers need 10 non-house. OPEN: should the 3-week streak need 10 players? Cosmetic: duplicated heading.
+- CFP promo broadcast: tests sent (with images). Full send (359 recipients) on Derik's GO, by Wed 16 Dec
+  10 AM PT: `DATABASE_URL="$PROD_DATABASE_URL" node scripts/broadcast.mjs --file docs/email/cfp-promo-2026-12.html --send`
+  (coins version ONLY if COINS=on in production at send time). Derik to confirm images load (Gmail, iPhone Mail).
+- Invite email: Derik taps "Send me the invite email" on his league -> report the send (Run first-game line
+  not yet seen with real data).
+- NFL TEST (264 RD 1, 263 RD 2): NO TEST ROUND IS WIPED until Derik says the test is done.
 
 ## QUEUE
-1) Thu Dec 10 12:00 PT: CFBD CFP listing check (cfb-advance pushes daily if none listed; manual
-   fallback in CLAUDE.md "CFP: the two daily checks").
-2) RUN_CFP_LOBBY=on in Vercel production + redeploy when the Rd 1 push arrives (Derik's word).
-3) Deferred: creator auto-entry for a Run league (today they get the "Add your six" line); crew
-   board / invite read cleanup beyond #186.
-4) After the Dec 18 lock: follow-up #3 (email audience/stats, /you, admin under-count league-only
-   bracket and Run players).
+1) RUN_CFP_LOBBY=on in Vercel production + redeploy when the Rd 1 push arrives (Derik's word).
+2) After Rd 1: check house QF sixes have no repeats of their Rd 1 picks (#190).
+3) After the Dec 18 lock: lib/mlb/advanceKick.test.mjs flaked on CI for #193 ("doubleheader day" ->
+   'slate-not-done'), passes locally - likely a date dependency. Rerun once; escalate only on 2 fails
+   on the same head. Also follow-up #3 (email audience/stats, /you, admin counts).
+4) Deferred: creator auto-entry for a Run league; crew board/invite cleanup.
 5) January: nfl-advance unit install before the Jan 16 Wild Card - through a CrewOS install card Derik
    approves, never by hand (no --install-units).
 
 ## CFP launch
-- Bracket lock + Run Rd 1: Fri Dec 18 5:00 PM PT.
+- Bracket lock: Fri Dec 18 · 5:00 PM PT. The Run locks per player at kickoff; Rd 1 kickoffs (PT):
+  Fri 5:00 PM IU@BYU, Sat 9:00 AM IOWA@TENN, 12:30 PM BOIS@TEX, 4:30 PM TTU@MIA. No club cap.
 
 ## Carried
-- #162 dev/preview bind (not ours); #114 coins-drum-2 draft. nfl-advance units: install before Jan 16.
-- crewos local commit 1561e065; soul_refs PR; AASA device tests. Merged worktrees safe to remove:
-  featb, multibracket, joinfirst, standings, nudge, handoff8, handoff8b, tidy, leaguedel, runjoin.
+- #162 dev/preview bind (not ours). crewos local commit 1561e065; soul_refs PR; AASA device tests.
+- Worktrees safe to remove after merge: pickertidy, inviteemail, cfppromo, runlock, leaguecounts.
 
 ## Next step
-Read this, do NOT wipe TEST rounds, then watch Thu Dec 10's CFBD check.
+Read this. Get Derik's #114 review + streak answer; send the promo on his GO; report the invite send.
