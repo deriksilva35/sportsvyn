@@ -71,16 +71,16 @@ export async function clearCfpPickAction(contestId, slot, leagueId = null) {
 }
 
 /**
- * THE JOIN STEP (a league: "Add my six" / "Pick a different six", and "Also enter the Sportsvyn contest?") and the
- * Sportsvyn ENTER (leagueId null). `sportsvyn` is the reader's Yes - never assumed.
+ * THE JOIN STEP (a league: "Same six as my Sportsvyn contest" - the default - or "Pick a different six") and the
+ * Sportsvyn ENTER (leagueId null). A league entry also counts in the Sportsvyn contest (lib/run/leagueSixes.js).
  */
-export async function enterRunContestAction(contestId, { leagueId = null, linked = false, sportsvyn = false } = {}) {
+export async function enterRunContestAction(contestId, { leagueId = null, linked = true } = {}) {
   const d = await door(contestId); if (d.refused) return d.refused;
   const { userId, gate } = d;
   const lg = leagueOf(leagueId);
   const r = lg == null
     ? await enterSportsvyn(userId, Number(contestId))
-    : await enterLeague(userId, Number(contestId), lg, { linked: linked === true, sportsvyn: sportsvyn === true });
+    : await enterLeague(userId, Number(contestId), lg, { linked: linked !== false });
   if (r?.ok) revalidatePath(screenOf(gate.sport).base);
   return said(r, gate.sport);
 }
@@ -94,17 +94,15 @@ export async function setRunLinkAction(contestId, leagueId, linked) {
 }
 
 /**
- * MANAGE CONTESTS and the first-six crew sheet: `on` / `off` are league ids. ON = linked when the reader is in the
- * Sportsvyn contest (a crew's ON is "play this six there too"), else an own six; OFF takes the league out of this
+ * MANAGE CONTESTS and the first-six crew sheet: `on` / `off` are league ids. ON = linked (the Sportsvyn six; the reader
+ * gets an empty one when they have none); OFF takes the league out of this
  * round (refused once one of its picks has kicked off). Stops at the first refusal and says it.
  */
 export async function changeRunContestsAction(contestId, { on = [], off = [] } = {}) {
   const d = await door(contestId); if (d.refused) return d.refused;
   const { userId, gate } = d;
-  const [c] = await sql`SELECT id, sport, season_year, meta FROM contests WHERE id = ${Number(contestId)} AND game_type = 'run'`;
-  const sv = await inSportsvyn(userId, c);
   for (const id of (on ?? []).map(leagueOf).filter((x) => x != null)) {
-    const r = await enterLeague(userId, Number(contestId), id, { linked: sv });
+    const r = await enterLeague(userId, Number(contestId), id, { linked: true });
     if (!r?.ok) return said(r, gate.sport);
   }
   for (const id of (off ?? []).map(leagueOf).filter((x) => x != null)) {

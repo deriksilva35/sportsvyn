@@ -84,15 +84,16 @@ export async function saveLeagueBracketEntries({ leagueId, entryIds } = {}) {
 
 /**
  * JOIN A CONTEST (join-first): put a bracket - one of yours, or a new one named `name` - in a league's contest
- * (leagueId) or the Sportsvyn contest (leagueId null). alsoSportsvyn: Join3's "Yes, add it", only when tapped.
- * @param {{ leagueId?: number | null, entryId?: number | null, name?: string | null, alsoSportsvyn?: boolean }} input
+ * (leagueId) or the Sportsvyn contest (leagueId null). A league join also places it in the Sportsvyn contest when
+ * there is room (14 Dec); the answer carries svFull + a line when there was not.
+ * @param {{ leagueId?: number | null, entryId?: number | null, name?: string | null }} input
  */
-export async function enterBracketContest({ leagueId = null, entryId = null, name = null, alsoSportsvyn = false } = {}) {
+export async function enterBracketContest({ leagueId = null, entryId = null, name = null } = {}) {
   const session = await auth();
   const userId = session?.user?.id ?? null;
   if (userId == null) return SIGNED_OUT;
   const ageRefused = await ageGateRefusal(userId); if (ageRefused) return ageRefused;
-  const r = await enterContest(Number(userId), { leagueId, entryId, name, alsoSportsvyn: alsoSportsvyn === true });
+  const r = await enterContest(Number(userId), { leagueId, entryId, name });
   if (r.ok) { revalidatePath('/bracket/cfp'); revalidatePath('/bracket/cfp/board'); }
   return r;
 }

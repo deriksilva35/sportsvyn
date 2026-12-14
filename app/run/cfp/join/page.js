@@ -1,9 +1,8 @@
 /**
  * /run/cfp/join - JOIN-FIRST, THE RUN (mock Join4, Part A's Join3 pattern): where a league join lands.
  *
- *   ?league=<id>     YOUR SIX FOR THIS LEAGUE: "Add my six" (linked to the Sportsvyn six) or "Pick a different six"
- *                    (its own six and burned list), and - for a reader not in it - "Also enter the Sportsvyn contest?"
- *                    with nothing preselected. The league must be one of the reader's Run leagues (else 404). Already
+ *   ?league=<id>     YOUR SIX FOR THIS LEAGUE: "Same six as my Sportsvyn contest" (the default) or "Pick a different
+ *                    six" (its own six and burned list); every league entry also counts in the Sportsvyn contest. The league must be one of the reader's Run leagues (else 404). Already
  *                    in it this round -> Your six on that league.
  *   ?to=sportsvyn    ENTER the Sportsvyn contest (already in -> Your six).
  * Nothing is entered on render: every entry is a tap, a server action, the server's rule. Without migration 162 this

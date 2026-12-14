@@ -46,7 +46,7 @@ export default async function BracketJoinPage({ searchParams }) {
   if (askedLeague) {
     const lg = c.leagues.find((l) => String(l.id) === String(Array.isArray(q.league) ? q.league[0] : q.league));
     if (!lg) notFound();
-    step = { kind: 'league', id: lg.id, name: lg.crew ? `${lg.name} · Crew` : lg.name, rulesLine: lg.rulesLine, cap: lg.cap, used: lg.used };
+    step = { kind: 'league', id: lg.id, name: lg.crew ? `${lg.name} · Crew` : lg.name, rulesLine: lg.rulesLine, cap: lg.cap, used: lg.used, sv: { cap: c.sportsvyn.cap, used: c.sportsvyn.used } };
   } else if (toSv) {
     step = { kind: 'sportsvyn', id: null, name: 'The Sportsvyn contest', rulesLine: null, cap: c.sportsvyn.cap, used: c.sportsvyn.used };
   }

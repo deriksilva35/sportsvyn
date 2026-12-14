@@ -2,34 +2,31 @@
 
 // components/run/cfp/RunJoinStep.js - JOIN-FIRST, THE RUN: where a league join lands (/run/cfp/join?league=<id>).
 //
-//   YOUR SIX FOR THIS LEAGUE   Add my six (= "Same six as my Sportsvyn contest" ON) | Pick a different six (its own six,
-//                              its own burned list)
-//   Also enter the Sportsvyn contest?   only for a reader not in it; Yes | No, NOTHING preselected, nothing goes to the
-//                              Sportsvyn contest unless Yes. "Add my six" needs the Sportsvyn contest, so with No it
-//                              says so and waits for "Pick a different six".
+//   YOUR SIX FOR THIS LEAGUE   "Same six as my Sportsvyn contest" (ON, the default) | "Pick a different six" (its own
+//                              six, its own burned list). Every league entry also counts in the Sportsvyn contest
+//                              (14 Dec): a reader with no Sportsvyn six gets one, and this league's six is linked to it.
+//                              The 7 Dec yes/no step ("Also enter the Sportsvyn contest?") is gone: one line says so.
 //   CONTINUE                   -> enterRunContestAction -> Your six on this league.
 // RunSportsvynStep is the same step for the Sportsvyn contest alone (?to=sportsvyn).
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { enterRunContestAction } from '@/app/actions/runCfp';
-import { sixHref, joinState } from '../../../lib/run/contestView.js';
+import { sixHref, COUNTS_LINE } from '../../../lib/run/contestView.js';
 
 const FAILED = 'Could not save. Try again.';
 
 export default function RunJoinStep({ base = '/run/cfp', contestId, league, inSportsvyn = false, svFilled = 0, actions = { enter: enterRunContestAction } }) {
   const router = useRouter();
-  const [mode, setMode] = useState(null);
-  const [sv, setSv] = useState(null);
+  const [mode, setMode] = useState('linked');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
-  const st = joinState({ mode, sv, inSportsvyn });
   const name = league.crew ? `${league.name} · Crew` : league.name;
 
   async function go() {
-    if (busy || !st.go) return;
+    if (busy) return;
     setBusy(true); setMsg(null);
-    const r = await actions.enter(contestId, { leagueId: league.id, linked: mode === 'linked', sportsvyn: sv === true })
+    const r = await actions.enter(contestId, { leagueId: league.id, linked: mode === 'linked' })
       .catch(() => ({ ok: false, line: FAILED }));
     setBusy(false);
     if (!r?.ok) { setMsg(r?.line ?? FAILED); return; }
@@ -52,25 +49,15 @@ export default function RunJoinStep({ base = '/run/cfp', contestId, league, inSp
       </div>
       <p className="jf-lbl jf-lbl-ink">YOUR SIX FOR THIS LEAGUE</p>
       <div className="jf-opts">
-        {opt('linked', 'Add my six', inSportsvyn
-          ? `The six you play in the Sportsvyn contest${svFilled ? ` (${svFilled} of 6 set)` : ''}. Edits there show here too.`
-          : 'The six you play in the Sportsvyn contest. Needs the Sportsvyn contest.')}
+        {opt('linked', 'Same six as my Sportsvyn contest', inSportsvyn && svFilled
+          ? `${svFilled} of 6 set. Edits there show here too.`
+          : 'Your Sportsvyn six, played here too. Edits show in both.')}
         {opt('own', 'Pick a different six', 'A six just for this league, with its own burned list.')}
       </div>
-      {!inSportsvyn ? (
-        <div className="jf-also" data-also-sv="1">
-          <p className="jf-also-q">Also enter the Sportsvyn contest?</p>
-          <p className="jf-also-l">Free. The public board for everyone on Sportsvyn. Only if you say yes.</p>
-          <div className="jf-also-btns">
-            <button type="button" className={`jf-yn${sv === true ? ' on' : ''}`} aria-pressed={sv === true} onClick={() => { setSv(true); setMsg(null); }} data-sv-yes="1">Yes, enter it</button>
-            <button type="button" className={`jf-yn${sv === false ? ' on' : ''}`} aria-pressed={sv === false} onClick={() => { setSv(false); setMsg(null); }} data-sv-no="1">No thanks</button>
-          </div>
-        </div>
-      ) : null}
-      {st.line ? <p className="cf-err" data-join-line="1">{st.line}</p> : null}
+      <p className="jf-counts jf-foot" data-counts-line="1">{COUNTS_LINE}</p>
       {msg ? <p className="cf-err" role="alert" data-join-error="1">{msg}</p> : null}
-      <button type="button" className="jf-cta jf-go" disabled={busy || !st.go} onClick={go} data-join-go="1">{busy ? 'SAVING...' : 'CONTINUE'}</button>
-      <p className="jf-foot">Coming in from a league invite. Nothing goes to the Sportsvyn contest unless you tap Yes. Each contest keeps its own burned list.</p>
+      <button type="button" className="jf-cta jf-go" disabled={busy} onClick={go} data-join-go="1">{busy ? 'SAVING...' : 'CONTINUE'}</button>
+      <p className="jf-foot">Each contest keeps its own burned list.</p>
     </section>
   );
 }
