@@ -31,6 +31,7 @@ import ScopeSwitch from '@/components/leagues/ScopeSwitch';
 import LeagueDangerSheet from '@/components/leagues/LeagueDangerSheet';
 import { canDelete } from '@/lib/leagues/leagueDeleteRules';
 import { ShareLinkButton } from '@/components/leagues/LeagueMembersControls';
+import InviteEmailButtons from '@/components/leagues/InviteEmailButtons';
 import '../../../games/games.css';
 import '../../leagues.css';
 import '../../leaguesV1.css';
@@ -84,6 +85,8 @@ export default async function LeagueSettingsPage({ params }) {
               <span className="lv-card-name" data-join-code>{lg.join_code}</span>
               <ShareLinkButton name={lg.name} token={lg.invite_token} code={lg.join_code} />
             </div>
+            <p className="lv-note">The invite email is written to be forwarded: the link, the code and how each game plays.</p>
+            <InviteEmailButtons leagueId={lg.id} />
           </section>
           <section className="lv-card" aria-label="Members">
             <span className="lv-field">Members &middot; {lg.members.length}</span>

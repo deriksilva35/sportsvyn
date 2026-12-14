@@ -10,6 +10,7 @@
 import { revalidatePath } from 'next/cache';
 import { auth } from '@/auth';
 import { createRunLeague, joinLeague } from '@/lib/leagues/core';
+import { fireInviteEmail } from '@/lib/leagues/inviteEmailSend';
 import { ageGateRefusal } from '@/lib/auth/ageGateDb';
 import { isFootballSport, screenOf } from '@/lib/run/footballScreens';
 import { seasonNowFor } from '@/lib/run/sports';
@@ -35,7 +36,10 @@ export async function createRunLeagueAction(sport, name, scope = 'league') {
   const ageRefused = await ageGateRefusal(userId); if (ageRefused) return ageRefused;
   try {
     const res = await createRunLeague(userId, name, { sport, season: await seasonOf(sport) }, { scope });
-    if (res.ok) revalidatePath(`${screenOf(sport).base}/board`);
+    if (res.ok) {
+      revalidatePath(`${screenOf(sport).base}/board`);
+      await fireInviteEmail(res.leagueId);   // never throws, never blocks the create
+    }
     return res;
   } catch {
     return { ok: false, reason: 'Could not create the league' };
