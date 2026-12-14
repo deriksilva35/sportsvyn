@@ -35,7 +35,7 @@ function mine(draw, userId) {
 export default async function ResultsPage({ params }) {
   if (!coinsEnabled()) notFound();
   const { week: key } = await params;
-  const [session, isShell] = await Promise.all([auth().catch(() => null), resolveShellMode().catch(() => false)]);
+  const [session, isShell] = await Promise.all([auth().catch((e) => { console.error('[coins results] auth', e?.message); return null; }), resolveShellMode().catch((e) => { console.error('[coins results] shell', e?.message); return false; })]);
   const userId = session?.user?.id ?? null;
   let r; let preview = false; let checkHref = null; let weekId;
   if (key === 'dry-run') {

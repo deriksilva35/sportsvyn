@@ -24,7 +24,7 @@ export const metadata = { title: 'The Drum - Sportsvyn' };
 
 export default async function CoinsPage() {
   if (!coinsEnabled()) notFound();
-  const [session, isShell] = await Promise.all([auth().catch(() => null), resolveShellMode().catch(() => false)]);
+  const [session, isShell] = await Promise.all([auth().catch((e) => { console.error('[coins] auth', e?.message); return null; }), resolveShellMode().catch((e) => { console.error('[coins] shell', e?.message); return false; })]);
   const now = new Date();
   const view = await drumView({ userId: session?.user?.id ?? null, now });
   return (

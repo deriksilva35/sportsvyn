@@ -25,7 +25,7 @@ export async function POST(request) {
   const userId = session?.user?.id ?? null;
   if (userId == null) return Response.json({ error: 'unauthenticated' }, { status: 401 });
   const ageRefused = await ageGateResponse(userId); if (ageRefused) return ageRefused;
-  const body = await request.json().catch(() => ({}));
+  const body = await request.json().catch((e) => { console.error('[coins drop] body', e?.message); return {}; });
   const r = await dropCoins({ userId, body, db: sql });
   if (!r.ok) return Response.json({ error: r.error }, { status: r.status });
   return Response.json(r);

@@ -33,7 +33,7 @@ export default function DrumClient({ view, countdownText, signinHref = '/signin'
     setBusy(true); setError(null);
     const drops = Object.entries(plan).filter(([, q]) => q > 0).map(([prize_key, qty]) => ({ prize_key, qty }));
     const res = await fetch('/api/coins/drop', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ drops }) })
-      .then(async (r) => ({ status: r.status, body: await r.json().catch(() => ({})) })).catch(() => null);
+      .then(async (r) => ({ status: r.status, body: await r.json().catch((e) => { console.error('[coins] reply', e?.message); return {}; }) })).catch((e) => { console.error('[coins] drop', e?.message); return null; });
     setBusy(false);
     if (!res || res.status !== 200) { setError(res?.body?.error === 'not enough coins in hand' ? 'You do not have that many coins in hand any more.' : 'That did not drop. Try again.'); return; }
     setAdded((a) => { const n = { ...a }; for (const d of drops) n[d.prize_key] = (n[d.prize_key] ?? 0) + d.qty; return n; });
