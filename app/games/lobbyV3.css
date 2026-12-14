@@ -164,3 +164,17 @@
 :where(:root[data-theme="arcade"]) .gv-g[data-row="october"] .gv-ic, :where(:root[data-theme="arcade"]) .gv-g[data-row="run"] .gv-ic { background: var(--tok-up); border-color: var(--tok-up); color: var(--tok-page); }
 /* THE READER'S OWN ROW: a light volt tint with navy ink (volt grammar, batch 2 ruling). */
 :where(:root[data-theme="arcade"]) .gv-tr.you { background: color-mix(in srgb, var(--tok-action) 30%, var(--tok-page)); }
+
+/* LEAGUE INVITES AT THE TOP OF PLAY (league types, part 2; the locked LeagueInvite mock). A run-it-back
+   invite or a crew nudge: kicker, name, one line, a volt JOIN/Play and a quiet "Not this time". Colours are
+   --tok-* roles only. leaguesV1.css is NOT imported here (its .lv would restyle this page's <main>). */
+.lg-inv-list { display: flex; flex-direction: column; gap: 12px; padding: 8px 0; }
+.lg-inv { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1.5px solid var(--tok-ink); border-radius: 16px; background: var(--tok-page); color: var(--tok-ink); }
+.lg-inv-k { font-family: var(--tok-font-num); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--tok-muted); margin: 0; }
+.lg-inv-t { font-family: var(--tok-font-num); font-size: 15px; line-height: 1.2; text-transform: uppercase; }
+.lg-inv-b { font-size: 13px; line-height: 1.4; color: var(--tok-muted); margin: 0; }
+.lg-inv-err { font-size: 13px; color: var(--tok-down); margin: 0; }
+.lg-inv-act { display: flex; gap: 10px; }
+.lg-inv-btn { display: inline-flex; align-items: center; justify-content: center; flex: 1; min-height: 48px; padding: 0 12px; font-family: var(--tok-font-num); font-size: 11px; text-transform: uppercase; border-radius: var(--tok-radius-md); border: 1.5px solid var(--tok-line); background: var(--tok-page); color: var(--tok-ink); text-decoration: none; cursor: pointer; }
+.lg-inv-btn--primary { background: var(--tok-action); color: var(--tok-on-action); border-color: var(--tok-action); }
+.lg-inv-btn:disabled { opacity: .5; cursor: default; }

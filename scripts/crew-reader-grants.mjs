@@ -233,6 +233,8 @@ export const CREW_VIEWS = Object.freeze([
            LIMIT 50`,
   },
   {
+    // 30 Nov: a board lists only once now() > settles_at + 9 h (migration 154 carries the same SQL;
+    // scripts/crewReaderGrants.test.mjs holds the two equal). The settle jobs wait for settles_at.
     name: 'g4_board_unsettled',
     sql: `WITH b AS (
             SELECT c.id, c.game_type, c.sport, c.season_year, c.week, c.settles_at,
@@ -256,6 +258,7 @@ export const CREW_VIEWS = Object.freeze([
              AND terminal = games
              AND finals > 0
              AND last_final < now() - interval '6 hours'
+             AND (settles_at IS NULL OR now() > settles_at + interval '9 hours')
            ORDER BY last_final`,
   },
   {

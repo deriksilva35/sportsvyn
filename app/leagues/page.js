@@ -119,6 +119,7 @@ export default async function LeaguesPage({ searchParams }) {
                 line={inviteLine(invite.league)}
                 already={invite.already}
                 leagueId={invite.league.id}
+                landHref={invite.league.landHref ?? null}
                 refusal={invite.reason && !invite.already ? REFUSALS[invite.reason] ?? REFUSALS.failed : null}
               />
             )

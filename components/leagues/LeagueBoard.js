@@ -19,7 +19,8 @@
 
 import Link from 'next/link';
 import InviteSheet from '@/components/leagues/InviteSheet';
-import { ShareLinkButton, MemberMenu, NotifyToggles, LeaveLeagueButton } from '@/components/leagues/LeagueMembersControls';
+import LeagueDangerSheet from '@/components/leagues/LeagueDangerSheet';
+import { ShareLinkButton, MemberMenu, NotifyToggles } from '@/components/leagues/LeagueMembersControls';
 import { gameLabel, startLabel, rankPointsCopy, SPAN_LABEL, SCORING_LABEL } from '@/lib/leagues/settings';
 import { hasStarted } from '@/lib/leagues/describe';
 import { leagueHref, LEAGUE_TABS, pickemBoardLinks } from '@/lib/leagues/nav';
@@ -363,7 +364,7 @@ export default function LeagueBoard({ league, table, uid, tab = 'standings', rai
           <p className="lh-kicker">Notify me</p>
           <NotifyToggles leagueId={league.id} initial={league.notify} />
           <p className="lv-note">Saved now; each notification starts when it is switched on for everyone.</p>
-          {!isOwner && <div className="lh-leave-row"><LeaveLeagueButton leagueId={league.id} name={league.name} /></div>}
+          {!isOwner && <div className="lh-leave-row"><LeagueDangerSheet mode="leave" leagueId={league.id} name={league.name} /></div>}
         </section>
       )}
 

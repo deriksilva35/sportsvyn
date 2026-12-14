@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Bracket · CFP - fill your bracket</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&amp;family=Rubik+Mono+One&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1A1650}a:hover{color:#000}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Rubik, sans-serif; color: #1A1650; display: flex; flex-direction: column; overflow: hidden">
+  <div style="background: #1A1650; color: #FFFFFF; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; gap: 6px">
+      <span style="font-family: 'Rubik Mono One', sans-serif; font-size: 10px; background: #D4FF00; color: #1A1650; border-radius: 99px; padding: 5px 10px">THE BRACKET · CFP</span>
+    </div>
+    <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 22px">FILL YOUR BRACKET</div>
+    <div style="font-size: 13px; opacity: 0.85">Pick all 11 games. Locks Fri Dec 18 · 5:00 PM PT</div>
+    <div style="display: flex; align-items: center; gap: 10px; margin-top: 2px">
+      <div style="flex: 1; height: 8px; background: rgba(255,255,255,0.18); border-radius: 4px; overflow: hidden"><div style="width: 55%; height: 8px; background: #D4FF00"></div></div>
+      <span style="font-size: 12px; font-weight: 700">6 of 11</span>
+    </div>
+  </div>
+
+  <div style="padding: 12px 16px 0; display: flex; gap: 6px">
+    <button type="button" aria-pressed="false" style="font-family: Rubik, sans-serif; font-size: 13px; border: 2px solid #1A1650; background: #FFFFFF; color: #1A1650; border-radius: 99px; padding: 0 12px; min-height: 44px">First round ✓</button>
+    <button type="button" aria-pressed="true" style="font-family: Rubik, sans-serif; font-size: 13px; font-weight: 700; border: 2px solid #1A1650; background: #D4FF00; color: #1A1650; border-radius: 99px; padding: 0 12px; min-height: 44px">Quarters</button>
+    <button type="button" aria-pressed="false" style="font-family: Rubik, sans-serif; font-size: 13px; border: 2px solid #1A1650; background: #FFFFFF; color: #1A1650; border-radius: 99px; padding: 0 12px; min-height: 44px">Semis</button>
+    <button type="button" aria-pressed="false" style="font-family: Rubik, sans-serif; font-size: 13px; border: 2px solid #1A1650; background: #FFFFFF; color: #1A1650; border-radius: 99px; padding: 0 12px; min-height: 44px">Title</button>
+  </div>
+
+  <div style="margin: 14px 16px 6px; display: flex; align-items: baseline">
+    <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 13px">QUARTERFINALS</div>
+    <div style="margin-left: auto; font-size: 12px; color: #55557A">20 pts each</div>
+  </div>
+
+  <div style="margin: 0 16px; display: flex; flex-direction: column; gap: 10px">
+    <sc-for list="{{games}}" as="g" hint-placeholder-count="4">
+      <div style="border: 1px solid #D6D6E4; border-radius: 14px; overflow: hidden">
+        <div style="display: flex; padding: 6px 12px; background: #F2F2F7; font-size: 11px; color: #55557A">
+          <span>{{g.bowl}}</span><span style="margin-left: auto">{{g.when}}</span>
+        </div>
+        <button type="button" style="width: 100%; display: flex; align-items: center; gap: 10px; border: 0; border-bottom: 1px solid #E6E6EE; background: {{g.aBg}}; padding: 0 12px; min-height: 46px; font-family: Rubik, sans-serif; color: #1A1650; text-align: left">
+          <span style="font-family: 'Rubik Mono One', sans-serif; font-size: 11px; width: 22px">{{g.aSeed}}</span>
+          <span style="font-size: 15px; font-weight: {{g.aW}}; flex: 1">{{g.a}}</span>
+          <span style="font-size: 12px; font-weight: 700">{{g.aMark}}</span>
+        </button>
+        <button type="button" style="width: 100%; display: flex; align-items: center; gap: 10px; border: 0; background: {{g.bBg}}; padding: 0 12px; min-height: 46px; font-family: Rubik, sans-serif; color: #1A1650; text-align: left">
+          <span style="font-family: 'Rubik Mono One', sans-serif; font-size: 11px; width: 22px">{{g.bSeed}}</span>
+          <span style="font-size: 15px; font-weight: {{g.bW}}; flex: 1">{{g.b}}</span>
+          <span style="font-size: 12px; font-weight: 700">{{g.bMark}}</span>
+        </button>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="margin-top: auto; border-top: 1px solid #E6E6EE; padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 10px; background: #FFFFFF">
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-family: 'Rubik Mono One', sans-serif; font-size: 9px; color: #55557A">YOUR CHAMPION</span>
+      <span style="font-size: 14px; font-weight: 700; color: #55557A">Pick the title game to set it</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-family: 'Rubik Mono One', sans-serif; font-size: 9px; color: #55557A">TIEBREAK · GUESS THE TITLE GAME SCORE</span>
+      <div style="display: grid; grid-template-columns: minmax(0, 1fr) 64px 14px 64px minmax(0, 1fr); gap: 6px; align-items: center">
+        <span style="font-size: 13px; font-weight: 700; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Your champ</span>
+        <label style="display: block"><span style="position: absolute; left: -9999px">Your champion's points</span><input type="text" inputmode="numeric" placeholder="31" style="width: 100%; box-sizing: border-box; font-family: 'Rubik Mono One', sans-serif; font-size: 16px; text-align: center; color: #1A1650; border: 2px solid #1A1650; border-radius: 10px; padding: 8px 4px"></label>
+        <span style="text-align: center; font-weight: 700">&#8211;</span>
+        <label style="display: block"><span style="position: absolute; left: -9999px">Opponent's points</span><input type="text" inputmode="numeric" placeholder="24" style="width: 100%; box-sizing: border-box; font-family: 'Rubik Mono One', sans-serif; font-size: 16px; text-align: center; color: #1A1650; border: 2px solid #1A1650; border-radius: 10px; padding: 8px 4px"></label>
+        <span style="font-size: 13px; color: #55557A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Opponent</span>
+      </div>
+      <span style="font-size: 12px; color: #55557A">Ties go to the closest total (31 + 24 = 55). Still tied: closest winning margin.</span>
+    </div>
+    <button type="button" style="font-family: 'Rubik Mono One', sans-serif; font-size: 14px; border: 0; background: #D4FF00; color: #1A1650; border-radius: 14px; min-height: 52px">SAVE · 6 OF 11</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const raw = [
+      { bowl: 'Quarterfinal · [Bowl]', when: 'Dec 31', aSeed: '1', a: '[#1 seed]', bSeed: '8', b: '[#8 seed] · your pick', pick: 'a' },
+      { bowl: 'Quarterfinal · [Bowl]', when: 'Jan 1', aSeed: '4', a: '[#4 seed]', bSeed: '12', b: '[#12 seed] · your pick', pick: 'b' },
+      { bowl: 'Quarterfinal · [Bowl]', when: 'Jan 1', aSeed: '2', a: '[#2 seed]', bSeed: '7', b: '[#7 seed] · your pick', pick: null },
+      { bowl: 'Quarterfinal · [Bowl]', when: 'Dec 30', aSeed: '3', a: '[#3 seed]', bSeed: '6', b: '[#6 seed] · your pick', pick: null }
+    ];
+    const games = raw.map(g => ({ ...g,
+      aBg: g.pick === 'a' ? '#F7FFD6' : '#FFFFFF', bBg: g.pick === 'b' ? '#F7FFD6' : '#FFFFFF',
+      aW: g.pick === 'a' ? 700 : 500, bW: g.pick === 'b' ? 700 : 500,
+      aMark: g.pick === 'a' ? 'YOUR PICK' : '', bMark: g.pick === 'b' ? 'YOUR PICK' : '' }));
+    return { games };
+  }
+}
+</script>
+</body>
+</html>

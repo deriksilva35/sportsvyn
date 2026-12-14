@@ -5,6 +5,7 @@
  * ?league=<id> picks one of the reader's own; anything else is Everyone.
  */
 
+import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { auth } from '@/auth';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
@@ -17,7 +18,9 @@ import YouCard from '@/components/boards/YouCard';
 import LiveRefresh from '@/components/scores/LiveRefresh';
 import { usedPlayers } from '@/lib/run/pool';
 import { roundPips } from '@/lib/run/rules';
-import { myLeagues, leagueMemberIds, leagueDetail } from '@/lib/leagues/core';
+import { leagueDetail } from '@/lib/leagues/core';
+import { boardScope } from '@/lib/leagues/boardScope';
+import { chipLabel } from '@/lib/leagues/scope';
 import { joinHref } from '@/lib/leagues/code';
 import { resolveShellMode } from '@/lib/shell/shell';
 import { shellSigninHref } from '@/lib/shell/signinHref';
@@ -39,12 +42,11 @@ export default async function RunBoardPage({ searchParams }) {
 
   const shell = await resolveShellMode().catch(() => null);
   const signinHref = shellSigninHref('/run/board', shell?.isShell ?? false);
-  const leagues = uid == null ? [] : await myLeagues(Number(uid)).catch(() => []);
   const wanted = q?.league ? String(q.league) : null;
-  const picked = leagues.find((l) => String(l.id) === wanted) ?? null;
+  const { leagues, picked, memberIds, missing } = await boardScope(uid, wanted, { game: 'run', sport: 'mlb' });
+  if (missing) notFound();
 
-  const [memberIds, rows, used, series, done, detail] = await Promise.all([
-    picked ? leagueMemberIds(picked.id).catch(() => []) : Promise.resolve(null),
+  const [rows, used, series, done, detail] = await Promise.all([
     Promise.resolve(null),
     uid == null ? Promise.resolve(new Map()) : usedPlayers(Number(uid), season).catch(() => new Map()),
     seriesFor(null, season).catch(() => []),
@@ -120,7 +122,7 @@ export default async function RunBoardPage({ searchParams }) {
         <div className="rn-lgs">
           {leagues.map((l) => (
             <Link key={l.id} className={`rn-lg${picked && picked.id === l.id ? ' on' : ''}`}
-              href={`/run/board?league=${l.id}`}>{l.name}</Link>
+              href={`/run/board?league=${l.id}`}>{chipLabel(l)}</Link>
           ))}
           <Link className={`rn-lg${picked ? '' : ' on'}`} href="/run/board">Everyone</Link>
           {/* A NEW LEAGUE IS MADE ON /leagues/new (Derik, fri-2): the board's

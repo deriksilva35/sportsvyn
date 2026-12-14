@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Bracket · CFP - your bracket</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&amp;family=Rubik+Mono+One&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1A1650}a:hover{color:#000}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Rubik, sans-serif; color: #1A1650; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #E6E6EE">
+    <a href="BracketPick.dc.html" style="font-size: 14px; color: #55557A; text-decoration: none">&#8592; Edit picks</a>
+    <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 12px; margin-left: auto">YOUR BRACKET</div>
+  </div>
+
+  <div style="margin: 14px 16px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <div style="background: #F2F2F7; border-radius: 14px; padding: 12px">
+      <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 9px; color: #55557A">POINTS</div>
+      <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 22px; margin-top: 4px">30</div>
+    </div>
+    <div style="background: #F2F2F7; border-radius: 14px; padding: 12px">
+      <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 9px; color: #55557A">MAX LEFT</div>
+      <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 22px; margin-top: 4px">250</div>
+    </div>
+    <div style="background: #1A1650; color: #FFFFFF; border-radius: 14px; padding: 12px">
+      <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 9px; color: #D4FF00">CHAMP</div>
+      <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 14px; margin-top: 8px">[#1 SEED]</div>
+    </div>
+  </div>
+
+  <div style="margin: 14px 8px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; font-family: 'Rubik Mono One', sans-serif; font-size: 8px; color: #55557A; text-align: center">
+    <span>FIRST · 10</span><span>QUARTERS · 20</span><span>SEMIS · 40</span><span>TITLE · 80</span>
+  </div>
+
+  <div style="margin: 8px 8px 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex: 1">
+    <div style="display: flex; flex-direction: column; justify-content: space-around; gap: 6px">
+      <sc-for list="{{r1}}" as="t" hint-placeholder-count="8">
+        <div style="font-size: 11px; padding: 6px; border-radius: 8px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; text-decoration: {{t.strike}}; font-weight: {{t.w}}">{{t.name}}</div>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: space-around; gap: 6px">
+      <sc-for list="{{r2}}" as="t" hint-placeholder-count="8">
+        <div style="font-size: 11px; padding: 6px; border-radius: 8px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; text-decoration: {{t.strike}}; font-weight: {{t.w}}">{{t.name}}</div>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: space-around; gap: 6px">
+      <sc-for list="{{r3}}" as="t" hint-placeholder-count="4">
+        <div style="font-size: 11px; padding: 6px; border-radius: 8px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-weight: {{t.w}}">{{t.name}}</div>
+      </sc-for>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: space-around; gap: 6px">
+      <sc-for list="{{r4}}" as="t" hint-placeholder-count="2">
+        <div style="font-size: 11px; padding: 6px; border-radius: 8px; border: 1px solid {{t.bd}}; background: {{t.bg}}; color: {{t.fg}}; font-weight: {{t.w}}">{{t.name}}</div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="margin: 10px 16px 0; display: flex; gap: 14px; font-size: 11px; color: #55557A">
+    <span><span style="display: inline-block; width: 10px; height: 10px; background: #F7FFD6; border: 1px solid #1A1650; border-radius: 2px; vertical-align: -1px"></span> right</span>
+    <span><span style="display: inline-block; width: 10px; height: 10px; background: #FFFFFF; border: 1px solid #B23A3A; border-radius: 2px; vertical-align: -1px"></span> wrong / out</span>
+    <span><span style="display: inline-block; width: 10px; height: 10px; background: #FFFFFF; border: 1px solid #D6D6E4; border-radius: 2px; vertical-align: -1px"></span> still alive</span>
+  </div>
+
+  <div style="margin: 10px 16px 16px; font-size: 12px; color: #55557A; line-height: 1.45">Shown after the first round: 3 of 4 right. Seeds 1-4 start in the quarters. A team you had going further that's already out can't score for you.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = s => ({
+      right: { bg: '#F7FFD6', bd: '#1A1650', fg: '#1A1650', w: 700, strike: 'none' },
+      wrong: { bg: '#FFFFFF', bd: '#B23A3A', fg: '#B23A3A', w: 500, strike: 'line-through' },
+      open:  { bg: '#FFFFFF', bd: '#D6D6E4', fg: '#1A1650', w: 500, strike: 'none' },
+      dead:  { bg: '#FFFFFF', bd: '#B23A3A', fg: '#B23A3A', w: 500, strike: 'none' },
+      bye:   { bg: '#F2F2F7', bd: '#F2F2F7', fg: '#55557A', w: 500, strike: 'none' }
+    })[s];
+    const r1 = [['8 [Team]','right'],['5 [Team]','wrong'],['7 [Team]','right'],['6 [Team]','right']].map(([name,s]) => ({ name, ...st(s) }));
+    const r2 = [['1 [Team]','open'],['8 [Team]','open'],['4 [Team]','open'],['12 out','dead'],['2 [Team]','open'],['7 [Team]','open'],['3 [Team]','open'],['6 [Team]','open']].map(([name,s]) => ({ name, ...st(s) }));
+    const r3 = [['1 [Team]','open'],['4 [Team]','open'],['2 [Team]','open'],['6 [Team]','open']].map(([name,s]) => ({ name, ...st(s) }));
+    const r4 = [['1 [Team]','open'],['2 [Team]','open']].map(([name,s]) => ({ name, ...st(s) }));
+    return { r1, r2, r3, r4 };
+  }
+}
+</script>
+</body>
+</html>

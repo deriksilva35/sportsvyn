@@ -1,60 +1,45 @@
-# Handoff - droplet relays Tue 20 Oct 2026, end of day (written 21 Oct ~05:30Z)
+# Handoff - droplet session Tue 8 Dec 2026, written ~09:00Z
 
-## Main
-- main 861a08fa (#17 fx-happy, after #16 crew/register-v1). 35d65286 (#15) was green on its own
-  run 39541460091. The run for 861a08fa was still PENDING (runner queue) at 05:25Z.
-- wed-0: main went red after #14 (wed-1b) because its 2 parity-intent entries went stale on merge.
-  Not a race. Fixed by #15 ({"changes": []}). "Up to date before merging" would not catch this,
-  so it was not turned on. The gh account is admin and could turn it on if asked.
-  4f8c13a5's red was a different test: lib/six/replay.test before() called fetchNbaTeams with no
-  BDL key in CI. It passed on the next run. FLAKY, unfixed.
+## Main / live (merge commits, production READY)
+- #176 Play FEATURED B, #177 kickoffs in PT, #178 multiple brackets + league settings, #179 JOIN-FIRST
+  Part A, #181 league standings use the league's scoring, #182 bracket nudge reads best bracket,
+  #183 bracket page tidy (a6a5adf1), #185 owner Delete / member Leave league (7a7ae445),
+  #186 The Run JOIN-FIRST Part B (697514b2).
+- PROD migrations by crew-migrate, ledger checksum = merged file: 160, 161 bracket_placements,
+  162 run_league_sixes (08:40Z; table + board/user indexes + 3 cascade FKs, 0 rows, NO backfill).
+- Part B model: the Sportsvyn six = contest_entries; a league six = run_league_sixes row (linked
+  pointer, or its own six + burn). Crews/leagues join-first: one-time "Also play this six in" sheet
+  (default OFF), "In N contests · Manage ›", invite accept lands on the Run join step, board line
+  "You're not in this round · Add your six ›". Empty opt-in rows never ranked or counted.
+  joinedAt filter is a backstop only. Doc: docs/reports/2026-12-08-run-join-first-mapping.md.
+- PROD test-league delete (Derik's GO): leagues 1, 3, 4, 17, 18 gone, 0 rows left each; undo
+  docs/reports/2026-12-08-test-league-delete-undo.jsonl (184 rows, untracked - has members).
+  KEPT 11 THE LONGEST YARD (fantasy, config 225) - NEVER delete. Derik's Sportsvyn placement intact.
 
-## PRs
-- crew-1 #13 merged 4f8c13a5. wed-1b #14 merged 57bd3267 (prod READY). wed-0 #15 merged 35d65286.
-- tue-2 #10 OPEN: CI green on bb4e7307. The builder died mid-work, so check the branch before trusting it.
-- tue-4 + tue-5 #9 OPEN: CI FAILED on 2a97c5fe. The builder died; partial work is in
-  .claude/worktrees/agent-a9996f541cb374d97.
-- wed-1 NOT STARTED: the spec never reached this session.
+## Held
+- NFL TEST (264 RD 1, 263 RD 2): NO TEST ROUND IS WIPED until Derik says the test is done (Derik, 9 Dec;
+  cancels the Dec 14 wipe). 264 was wiped 8 Dec by mistake and RESTORED 9 Dec from
+  ~/undo/2026-12-08-run-preview-wipe-264-prod.jsonl (contest + 5 entries, same ids); RD 1 burns carry into RD 2.
+  Still owed from Dec 1: house RD 2 clashes (Chalk 293: 4 RD 1 players, Homer 296: 4) - clear + refile.
 
-## Tue 20 Oct numbers (PT day 07:00Z-07:00Z, read at 05:20Z, so the last ~1.7h is missing)
-- Played anything (Daily, contest entries of any game type, survivor, puzzle):
-  - A 43: 1 played (EPL Weekly 5).
-  - B 253: 0 played.
-- Site-wide signed-in players by game: Daily 3, Pick'em 5, Draft 5, Weekly 4, October 3, Run 3,
-  Draft game 2, EPL5 2, Six 1.
-- Since 15:00Z: 2 new accounts. Guest Daily: 3 starts, 0 finished, 0 claims.
-- NBA room 101: settled (FINAL, 2 games). 2 humans drafted, each in their own room with 3 bots.
-  - user 1 (sportsvyn_og): 4th of 4 with 93 (bots 135 / 117 / 107).
-  - user 373: 2nd with 134.
-- app_errors since 07:00Z: none.
+## QUEUE
+1) Thu Dec 10 12:00 PT: CFBD CFP listing check (cfb-advance pushes daily if none listed; manual
+   fallback in CLAUDE.md "CFP: the two daily checks").
+2) RUN_CFP_LOBBY=on in Vercel production + redeploy when the Rd 1 push arrives (Derik's word).
+3) Deferred: creator auto-entry for a Run league (today they get the "Add your six" line); crew
+   board / invite read cleanup beyond #186.
+4) After the Dec 18 lock: follow-up #3 (email audience/stats, /you, admin under-count league-only
+   bracket and Run players).
+5) January: nfl-advance unit install before the Jan 16 Wild Card - through a CrewOS install card Derik
+   approves, never by hand (no --install-units).
 
-## Wed 21 Oct
-- 6 AM PT preview: will NOT run (tue-4 #9 not merged).
-- 8 AM email: runs on the existing cron 0 15 * * * = 8 AM PDT.
-- NBA room 102: opened 04:33:48Z. 11 games, 4 drafters x 3 picks (G, F, UTIL), locks 23:00Z
-  (4:00 PM PT). It is in the OLD shape because wed-1 was not built.
-- The email lists room 102 under free to play as "Primetime Draft" -> /draft/game, using the generic
-  draft-game tile. There is no NBA Draft tile (that is wed-1).
-- wed-1 blocker: stored NBA positions are G/F/C only. The 7+ PG/SG/SF/PF/C shape needs another
-  positions source, or G/G/F/F/C.
+## CFP launch
+- Bracket lock + Run Rd 1: Fri Dec 18 5:00 PM PT.
 
-## PR WORKFLOW (tue-2, standing)
-- Every change lands via a PR into main. The GitHub check "SPORTSVŶN test suite" IS the full suite
-  (no separate local full run); locally run touched tests + eslint while building.
-- Merge on green CI + Vercel preview READY for the PR head, merge commit, no rebase; no admin
-  bypass unless a relay says "bypass OK". Then wait for production READY on the merge commit.
-- Reconciled with "THE SUITE IS THE WHOLE SUITE" in CLAUDE.md: the CI run is that suite, pre-merge.
-
-## Queue
-1. wed-1 once Derik re-sends the spec: room sizes, Tonight tab, game-time flag, email tile.
-2. tue-4/5 (#9): fix CI, then finish rate limit + 429 retry, opened/clicked store + daily summary.
-3. tue-2 (#10): verify the branch (Scores full week, Daily /wk + backfill, PR WORKFLOW rule in
-   CLAUDE.md + this file), then merge on green + READY preview.
-4. Flaky six/replay BDL hook. Coins + Drum still HELD (branch coins-drum). Mon 26 Oct CFB re-score.
-
-## Rules met today
-- Reset parity-intent.json right after any merge that declared entries (third time: #12, #15).
-- PR into main; "SPORTSVŶN test suite" green + Vercel READY; merge commit; no bypass.
+## Carried
+- #162 dev/preview bind (not ours); #114 coins-drum-2 draft. nfl-advance units: install before Jan 16.
+- crewos local commit 1561e065; soul_refs PR; AASA device tests. Merged worktrees safe to remove:
+  featb, multibracket, joinfirst, standings, nudge, handoff8, handoff8b, tidy, leaguedel, runjoin.
 
 ## Next step
-Ask Derik for the wed-1 spec. Until it arrives, fix #9's CI.
+Read this, do NOT wipe TEST rounds, then watch Thu Dec 10's CFBD check.

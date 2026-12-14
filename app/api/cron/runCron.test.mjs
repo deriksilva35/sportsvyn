@@ -80,11 +80,14 @@ test('run-open FIRES FROM THE JOB THAT OPENS THE ROUND, not from a clock', () =>
   const s = src('app/api/cron/run-settle/route.js');
   // One job, both halves: the thing that notices a round is decided is the
   // only thing that knows when the next one's morning is.
-  assert.match(s, /settleDueRun\(\)/);
+  assert.match(s, /settleDueRun\(\{ sport, now \}\)/);   // per sport (lib/run/sports.js)
   assert.match(s, /ensureRunRounds\(/);
   assert.match(s, /notifyEvent\(`run-open:\$\{o\.id\}`/);
   // Only on rounds THIS firing created - not on every round that exists.
-  assert.match(s, /\.filter\(\(x\) => x\.created\)/);
+  assert.match(s, /\.filter\(\(x\) => x\.created && /);
+  // ... and never the bulk open for a football round that is not LISTED (RUN_CFP_LOBBY / RUN_NFL_LOBBY,
+  // 3 Dec): open by link is shared by hand, never announced - and a closed door would be a 404.
+  assert.match(s, /!isFootballSport\(x\.sport\) \|\| footballLobbyOn\(x\.sport\)/);
   // The settled result is per reader; the open is bulk.
   assert.match(s, /notifyPersonalized\(`run-settled:\$\{r\.contestId\}`/);
   assert.match(s, /\.filter\(\(x\) => x\.settled\)/);

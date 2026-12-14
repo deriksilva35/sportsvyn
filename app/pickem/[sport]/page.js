@@ -103,7 +103,11 @@ export default async function PickemSportPage({ params, searchParams }) {
   const sportSwitch = <SportSwitch boards={boards} sport={sport} />;
   // AGAINST THE SPREAD (S3): ?league= picks one of the reader's own leagues; if it
   // scores this board against the spread, the sheet shows the frozen lines.
-  const atsScope = view.phase === 'living' && sp.league != null ? await boardScope(uid, sp.league).catch(() => null) : null;
+  // A ?league= that is not on THIS board's list (a crew, or a league that plays Pick'em for this sport) is
+  // no board at all: 404, checked here at the top so it is a real status, not a streamed one.
+  const leagueScope = sp.league != null ? await boardScope(uid, sp.league, { game: 'pickem', sport }) : null;
+  if (leagueScope?.missing) notFound();
+  const atsScope = view.phase === 'living' ? leagueScope : null;
   const ats = Boolean(atsScope?.picked) && view.contest?.locksAt != null && formatAt(atsScope.picked, view.contest.locksAt) === 'ats';
   const hasHandle = await userHasHandle(uid, sql);
   // THE SEASON LINE (v2 reader ruling b). One call to the table the lobby
@@ -183,7 +187,7 @@ async function PickemSettled({ sport, view, uid, now, league, dest }) {
   // league filters the board's LEADERBOARD, which only the settled grade
   // screen has - a living board has no field table to filter, so it draws no
   // chips (a control that goes nowhere is worse than none).
-  const scope = await boardScope(uid, league);
+  const scope = await boardScope(uid, league, { game: 'pickem', sport });
   const chips = leagueChips(dest, scope.leagues, scope.picked);
   const leaderboard = await pickemBoardLeaderboard(view.contest.id, uid, { limit: 5, memberIds: scope.memberIds, leagueRow: scope.picked });
   // NULL WHEN THE NEXT BOARD ALREADY EXISTS (relay 4 item 2). boardPlan now

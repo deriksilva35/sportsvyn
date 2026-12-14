@@ -36,6 +36,7 @@ const MAP = {
   '@/lib/shell/shell': 'shell',
 };
 registerHooks({ resolve(spec, ctx, next) {
+  if (spec === './core.js' && String(ctx.parentURL).endsWith('/lib/leagues/boardScope.js')) return { url: pathToFileURL(F('leagues')).href, shortCircuit: true };
   if (MAP[spec]) return { url: pathToFileURL(F(MAP[spec])).href, shortCircuit: true };
   if (spec.endsWith('.css')) return { url: pathToFileURL(F('css')).href, shortCircuit: true };
   return next(spec, ctx);
@@ -80,7 +81,7 @@ before(async () => {
     "export async function leagueDetail(){return {id:1,name:'Silva Family',join_code:'HTR4MK'};}",
   ].join('\n') + '\n');
   writeFileSync(F('shell'), 'export async function resolveShellMode() { return { isShell: false }; }\n');
-  writeFileSync(F('nav'), 'export function useRouter() { return { push() {}, refresh() {} }; }\nexport function useSearchParams() { return new URLSearchParams(); }\n');
+  writeFileSync(F('nav'), 'export function useRouter() { return { push() {}, refresh() {} }; }\nexport function useSearchParams() { return new URLSearchParams(); }\nexport function notFound() { throw new Error("NEXT_NOT_FOUND"); }\n');
   writeFileSync(F('lgactions'), 'export async function joinLeagueAction() { return { ok: true, leagueId: 1 }; }\nexport async function createLeagueAction() { return { ok: true, leagueId: 2, joinCode: "ABC234" }; }\n');
   writeFileSync(F('series'), "export async function seriesFor(){return [{winner:7,teams:[{id:7,abbreviation:'LAD'},{id:8,abbreviation:'MIL'}]},{winner:null,teams:[{id:9,abbreviation:'TOR'},{id:10,abbreviation:'SEA'}]}];}\n");
   React = await import('react');
@@ -107,7 +108,7 @@ const render = async (q = {}) => renderToStaticMarkup(await Page({ searchParams:
 test('FRAME 3 - THE BOARD: four round columns and a total', async () => {
   authStub.setUid(9);
   boardStub.setRows(ROWS);
-  leaguesStub.setMine([{ id: 1, name: 'Silva Family' }, { id: 2, name: 'CSM Office' }]);
+  leaguesStub.setMine([{ id: 1, name: 'Silva Family', games: ['run'], gameRows: [{ game_type: 'run', sport: 'mlb' }] }, { id: 2, name: 'CSM Office', games: ['run'], gameRows: [{ game_type: 'run', sport: 'mlb' }] }]);
   const h = await render({ league: '1' });
   assert.match(h, /Silva Family · 5 playing/);
   // THE HYBRID "YOU" CARD (components/boards/YouCard.js): rank, total, how far back.
@@ -122,7 +123,7 @@ test('FRAME 3 - THE BOARD: four round columns and a total', async () => {
 test('A ROUND CELL HAS THREE STATES, and the mock draws all three', async () => {
   authStub.setUid(9);
   boardStub.setRows(ROWS);
-  leaguesStub.setMine([{ id: 1, name: 'Silva Family' }]);
+  leaguesStub.setMine([{ id: 1, name: 'Silva Family', games: ['run'], gameRows: [{ game_type: 'run', sport: 'mlb' }] }]);
   const h = await render({ league: '1' });
   // A NUMBER once settled, "set" while committed but unplayed, "DNF" where
   // the nine were never set, and a dash where the round has not opened.
@@ -136,10 +137,28 @@ test('A ROUND CELL HAS THREE STATES, and the mock draws all three', async () => 
   assert.equal([...h.matchAll(/<span class="h"> · house<\/span>/g)].length, 2);
 });
 
+test('?league= that is not on the MLB Run board is a 404: non-member, other game, signed out; a crew is on it', async () => {
+  authStub.setUid(9);
+  boardStub.setRows(ROWS);
+  leaguesStub.setMine([
+    { id: 1, name: 'Silva Family', games: ['run'], gameRows: [{ game_type: 'run', sport: 'mlb' }] },
+    { id: 3, name: 'NFL Run', games: ['run'], gameRows: [{ game_type: 'run', sport: 'nfl' }] },
+    { id: 4, name: 'Office', games: ['daily'], gameRows: [{ game_type: 'daily', sport: 'all' }] },
+  ]);
+  await assert.rejects(() => render({ league: '9999' }), /NEXT_NOT_FOUND/, 'not a member');
+  await assert.rejects(() => render({ league: '3' }), /NEXT_NOT_FOUND/, 'the NFL Run league is not on the MLB Run board');
+  const h = await render({});
+  assert.doesNotMatch(h, /NFL Run/);
+  assert.match(h, /Office · Crew<\/a>/, 'a null-scope daily league is a crew: on every board, tagged');
+  assert.match(await render({ league: '4' }), /Office · Crew/);
+  authStub.setUid(null);
+  await assert.rejects(() => render({ league: '1' }), /NEXT_NOT_FOUND/, 'signed out');
+});
+
 test('LEAGUE CHIPS, including Everyone, and the invite link', async () => {
   authStub.setUid(9);
   boardStub.setRows(ROWS);
-  leaguesStub.setMine([{ id: 1, name: 'Silva Family' }, { id: 2, name: 'CSM Office' }]);
+  leaguesStub.setMine([{ id: 1, name: 'Silva Family', games: ['run'], gameRows: [{ game_type: 'run', sport: 'mlb' }] }, { id: 2, name: 'CSM Office', games: ['run'], gameRows: [{ game_type: 'run', sport: 'mlb' }] }]);
   const picked = await render({ league: '1' });
   assert.match(picked, /class="rn-lg on" href="\/run\/board\?league=1">Silva Family<\/a>/);
   assert.match(picked, /class="rn-lg" href="\/run\/board\?league=2">CSM Office<\/a>/);

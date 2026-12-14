@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Run it back - owner</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&amp;family=Rubik+Mono+One&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1A1650}a:hover{color:#000}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Rubik, sans-serif; color: #1A1650; display: flex; flex-direction: column; overflow: hidden">
+  <div style="background: #1A1650; color: #FFFFFF; padding: 20px 16px 22px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; gap: 6px">
+      <span style="font-family: 'Rubik Mono One', sans-serif; font-size: 10px; background: #D4FF00; color: #1A1650; border-radius: 99px; padding: 5px 10px">THE RUN · CFP</span>
+      <span style="font-family: 'Rubik Mono One', sans-serif; font-size: 10px; border: 1px solid #D4FF00; color: #D4FF00; border-radius: 99px; padding: 4px 10px">FINAL</span>
+    </div>
+    <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 22px">KEEPER LEAGUE</div>
+    <div style="font-size: 14px; opacity: 0.8">12 players · champion @[handle]</div>
+  </div>
+
+  <div style="margin: 16px 16px 0; display: flex; flex-direction: column">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+      <div style="display: grid; grid-template-columns: 28px minmax(0, 1fr) 64px; gap: 8px; align-items: center; padding: 11px 0; border-bottom: 1px solid #E6E6EE; background: {{r.bg}}">
+        <span style="font-weight: 700">{{r.rank}}</span>
+        <span style="font-size: 15px; font-weight: 700">{{r.name}}</span>
+        <span style="text-align: right; font-size: 15px; font-weight: 700">{{r.total}}</span>
+      </div>
+    </sc-for>
+    <a href="Board.dc.html" style="font-size: 13px; padding: 12px 0; color: #55557A">See all 12 &#8594;</a>
+  </div>
+
+  <div style="margin: 8px 16px 0; border: 2px solid #1A1650; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+    <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 10px; color: #55557A">NEXT UP · NFL PLAYOFFS · LOCKS SAT JAN 9</div>
+    <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 20px; line-height: 1.15">RUN IT BACK</div>
+    <div style="font-size: 14px; line-height: 1.45">Start Keeper league for The Run · NFL. All 11 members get an invite. Only the ones who tap join are in.</div>
+    <button type="button" style="font-family: 'Rubik Mono One', sans-serif; font-size: 14px; border: 0; background: #D4FF00; color: #1A1650; border-radius: 14px; min-height: 52px">RUN IT BACK · NFL</button>
+    <button type="button" style="font-family: Rubik, sans-serif; font-size: 13px; border: 0; background: transparent; color: #55557A; min-height: 44px">Make it a crew instead (every game)</button>
+  </div>
+
+  <div style="margin: auto 16px 16px; font-size: 12px; color: #55557A; line-height: 1.45">Owner only. Shows when the league's game ends, and on the league page any time another game is open. The CFP league stays as it was; the NFL one is new.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const rows = [
+      { rank: '1', name: '@[handle]', total: '412.6' },
+      { rank: '2', name: 'You', total: '398.1', you: true },
+      { rank: '3', name: '@[handle]', total: '371.0' }
+    ].map(r => ({ ...r, bg: r.you ? '#F7FFD6' : 'transparent' }));
+    return { rows };
+  }
+}
+</script>
+</body>
+</html>

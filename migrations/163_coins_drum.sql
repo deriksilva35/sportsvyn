@@ -1,4 +1,4 @@
--- 152_coins_drum.sql - COINS + THE DRUM, the weekly drawing (coins-2, Rules v0.1;
+-- 163_coins_drum.sql - COINS + THE DRUM, the weekly drawing (coins-2, Rules v0.1;
 -- spec docs/design/coins-drum-spec.md).
 --
 -- A WEEK opens Tue 09:00:00 PT and closes the next Tue 08:59:59 PT (the Close);

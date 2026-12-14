@@ -215,7 +215,7 @@ test('EVERY LISTED REGISTRY GAME APPEARS, and the flagged ones (Survivor, Game D
   const { gameGroups, introLine } = await import('../../../lib/games/howItWorks.js');
   const off = listedGames(PLAY_REGISTRY, { SURVIVOR: '', DRAFT_GAME_BOARDS: '' });
   const keys = gameGroups(off, new Date('2026-10-04T16:00:00Z')).flatMap((g) => g.games.map((x) => x.key));
-  const FLAGGED = ['nfl-survivor', 'nfl-draft-game', 'nba-draft-game', 'nba-nightly-draft'];
+  const FLAGGED = ['nfl-survivor', 'nfl-draft-game', 'nba-draft-game', 'nba-nightly-draft', 'cfb-run', 'nfl-run', 'cfb-bracket'];
   const want = PLAY_REGISTRY.filter((e) => !FLAGGED.includes(e.key)).map((e) => e.key);
   assert.deepEqual([...keys].sort(), [...want].sort(), 'every registry game but the flagged ones');
   assert.ok(!keys.includes('nfl-survivor'), 'Survivor is pulled, so it is not listed');
@@ -233,6 +233,16 @@ test('EVERY LISTED REGISTRY GAME APPEARS, and the flagged ones (Survivor, Game D
   // The NBA Nightly Draft (tue-6) behind NBA_NIGHTLY_DRAFT.
   assert.ok(!keys.includes('nba-nightly-draft'));
   assert.ok(listedGames(PLAY_REGISTRY, { NBA_NIGHTLY_DRAFT: 'on' }).some((e) => e.key === 'nba-nightly-draft'));
+  // The Run · CFP: RUN_CFP opens it by link; only RUN_CFP_LOBBY (with it) lists it (3 Dec). Only 'on'.
+  assert.ok(!keys.includes('cfb-run'));
+  assert.ok(!listedGames(PLAY_REGISTRY, { RUN_CFP: 'on' }).some((e) => e.key === 'cfb-run'), 'open by link is not listed');
+  assert.ok(listedGames(PLAY_REGISTRY, { RUN_CFP: 'on', RUN_CFP_LOBBY: 'on' }).some((e) => e.key === 'cfb-run'));
+  assert.ok(!listedGames(PLAY_REGISTRY, { RUN_CFP: 'on', RUN_CFP_LOBBY: 'true' }).some((e) => e.key === 'cfb-run'));
+  // The Run · NFL the same on its own pair, and the CFP's flags do not list it.
+  assert.ok(!keys.includes('nfl-run'));
+  assert.ok(!listedGames(PLAY_REGISTRY, { RUN_NFL: 'on' }).some((e) => e.key === 'nfl-run'));
+  assert.ok(listedGames(PLAY_REGISTRY, { RUN_NFL: 'on', RUN_NFL_LOBBY: 'on' }).some((e) => e.key === 'nfl-run'));
+  assert.ok(!listedGames(PLAY_REGISTRY, { RUN_CFP: 'on', RUN_CFP_LOBBY: 'on' }).some((e) => e.key === 'nfl-run'));
   // Each row carries the registry's own words, never a blank.
   for (const g of gameGroups(off).flatMap((x) => x.games)) {
     const e = PLAY_REGISTRY.find((r) => r.key === g.key);

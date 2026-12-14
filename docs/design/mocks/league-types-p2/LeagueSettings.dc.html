@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>League settings - owner switch</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&amp;family=Rubik+Mono+One&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1A1650}a:hover{color:#000}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Rubik, sans-serif; color: #1A1650; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #E6E6EE">
+    <a href="LeagueCrew.dc.html" style="font-size: 14px; color: #55557A; text-decoration: none">&#8592; Keeper league</a>
+    <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 12px; margin-left: auto">SETTINGS</div>
+  </div>
+
+  <div style="padding: 16px; display: flex; flex-direction: column; gap: 18px">
+    <label style="display: flex; flex-direction: column; gap: 6px">
+      <span style="font-family: 'Rubik Mono One', sans-serif; font-size: 10px; color: #55557A">NAME</span>
+      <input type="text" value="Keeper league" style="font-family: Rubik, sans-serif; font-size: 16px; color: #1A1650; border: 1px solid #D6D6E4; border-radius: 12px; padding: 12px 14px">
+    </label>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-family: 'Rubik Mono One', sans-serif; font-size: 10px; color: #55557A">TYPE</span>
+      <div role="radiogroup" aria-label="League type" style="display: grid; grid-template-columns: 1fr 1fr; background: #F2F2F7; border-radius: 14px; padding: 4px; gap: 4px">
+        <button type="button" role="radio" aria-checked="true" style="font-family: Rubik, sans-serif; font-size: 14px; font-weight: 700; border: 0; background: #1A1650; color: #FFFFFF; border-radius: 11px; min-height: 44px">League · NFL only</button>
+        <button type="button" role="radio" aria-checked="false" style="font-family: Rubik, sans-serif; font-size: 14px; font-weight: 500; border: 0; background: transparent; color: #1A1650; border-radius: 11px; min-height: 44px">Crew · every game</button>
+      </div>
+      <div style="font-size: 13px; color: #55557A; line-height: 1.45">Switching to a crew puts it on every game's board. Members only show in a game's standings once they've played it.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-family: 'Rubik Mono One', sans-serif; font-size: 10px; color: #55557A">INVITE</span>
+      <div style="display: flex; gap: 8px">
+        <div style="flex: 1; background: #F2F2F7; border-radius: 12px; padding: 12px 14px; font-family: 'Rubik Mono One', sans-serif; font-size: 16px; letter-spacing: 2px">VT664W</div>
+        <button type="button" style="font-family: Rubik, sans-serif; font-size: 14px; font-weight: 700; border: 0; background: #D4FF00; color: #1A1650; border-radius: 12px; padding: 0 16px; min-height: 48px">Share link</button>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column">
+      <span style="font-family: 'Rubik Mono One', sans-serif; font-size: 10px; color: #55557A; padding-bottom: 6px">MEMBERS · 2</span>
+      <div style="display: flex; align-items: center; padding: 12px 0; border-top: 1px solid #E6E6EE">
+        <span style="font-size: 15px; font-weight: 700">You</span>
+        <span style="margin-left: auto; font-size: 12px; color: #55557A">Owner</span>
+      </div>
+      <div style="display: flex; align-items: center; padding: 12px 0; border-top: 1px solid #E6E6EE; border-bottom: 1px solid #E6E6EE">
+        <span style="font-size: 15px; font-weight: 700">@[handle]</span>
+        <button type="button" style="margin-left: auto; font-family: Rubik, sans-serif; font-size: 13px; border: 0; background: transparent; color: #55557A; min-height: 44px">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin: auto 16px 16px; font-size: 12px; color: #55557A; line-height: 1.45">Only the owner sees this page. The type switch is the one new control; name, invite and members are what the league page has today.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

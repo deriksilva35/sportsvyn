@@ -107,6 +107,8 @@ jobs:
             code=$(echo "$files" | awk '
               $0 == "crew/README.md" { found = 1; next }
               $0 == "crew/project.yaml" { found = 1; next }
+              $0 == "crew/agents/watcher/SOUL.md" { found = 1; next }
+              $0 == "crew/agents/data-keeper/SOUL.md" { found = 1; next }
               $0 == "docs/crew/data-queue.md" { found = 1; next }
               $0 == "docs/crew/sportsvyn-stats" { found = 1; next }
               $0 == "docs/design/daily-full-mock-v3.html" { found = 1; next }
@@ -181,9 +183,16 @@ jobs:
           node-version: 22
           cache: npm
 
+      # NPM 11.19.0, THE CREW HOST'S (CrewOS ops, 3 Dec). setup-node's node 22 bundles npm 10.9.x, whose
+      # `npm ci` accepts a lockfile missing optional platform entries; npm 11 refuses it (EUSAGE), and the
+      # crew host's `npm ci` failed on 76 of them while this check stayed green. Running npm ci through
+      # npm 11.19.0 makes lockfile drift fail here first. npx, not `npm i -g`: the self-hosted runner's
+      # tool cache is shared and stays untouched.
       - name: Install
         if: needs.changes.outputs.code_changed == 'true' && steps.db.outputs.skip != 'true'
-        run: npm ci
+        run: |
+          npx --yes npm@11.19.0 --version
+          npx --yes npm@11.19.0 ci
 
       # THE CI BRANCH GETS THIS CHANGE'S MIGRATIONS (lobby-3, 3 Nov). Nothing else applies
       # migrations to the "ci" Neon branch, so a PR that adds a column failed every test whose

@@ -78,6 +78,40 @@ test('--mint-token: refuses a terminal before touching the database; on a pipe t
   assert.ok(days > 364 && days <= 365.1, `365 days, got ${days}`);
 });
 
+test('--print-expiry: read only, stdout is the latest session expiry as YYYY-MM-DD, no token anywhere', async () => {
+  const u = await user();
+  const rows = await sessionsOf(u.id);
+  const latest = rows.map((r) => new Date(r.expires)).sort((a, b) => b - a)[0];
+  const r = run('--print-expiry');
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout, `${latest.toISOString().slice(0, 10)}\n`);
+  for (const s of rows) assert.ok(!r.stdout.includes(s.sessionToken) && !r.stderr.includes(s.sessionToken), 'never the token');
+  assert.equal((await sessionsOf(u.id)).length, rows.length, 'nothing written');
+  assert.throws(() => parseFlags(['--print-expiry', '--mint-token']), /stands alone/);
+});
+
+// THE OPERATOR LINE (CrewOS ops review of #129): run on considered-cc from ~/projects/sportsvyn with .env.local
+// sourced, `--prod --print-expiry`. Its stdout is piped into the sidecar, so stdout is EXACTLY one date line and
+// everything else (the TARGET line, the session note, any refusal) goes to stderr. Here PROD_DATABASE_URL points at
+// DEV, so the --prod path itself is what runs.
+test('--prod --print-expiry: stdout is exactly one YYYY-MM-DD line; everything else is stderr; a refusal prints no stdout', async () => {
+  const u = await user();
+  const latest = (await sessionsOf(u.id)).map((r) => new Date(r.expires)).sort((a, b) => b - a)[0];
+  const prodEnv = { ...env, DATABASE_URL: '', PROD_DATABASE_URL: process.env.DATABASE_URL };
+  const r = spawnSync(process.execPath, [SCRIPT, '--prod', '--print-expiry'], { encoding: 'utf8', env: prodEnv, timeout: 60_000 });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^\d{4}-\d{2}-\d{2}\n$/, 'one date line, nothing else');
+  assert.equal(r.stdout.split('\n').filter(Boolean).length, 1);
+  assert.equal(r.stdout.trim(), latest.toISOString().slice(0, 10));
+  assert.match(r.stderr, /^TARGET PROD \S+ print-expiry \(read only\)$/m, 'the TARGET line is on stderr');
+  assert.match(r.stderr, /latest session expires/);
+  // Refusals: nothing on stdout, exit 2 - so `d=$(...) && ...` never writes a file.
+  const noUrl = spawnSync(process.execPath, [SCRIPT, '--prod', '--print-expiry'], { encoding: 'utf8', env: { ...env, PROD_DATABASE_URL: '' }, timeout: 60_000 });
+  assert.equal(noUrl.status, 2); assert.equal(noUrl.stdout, ''); assert.match(noUrl.stderr, /PROD_DATABASE_URL is not set/);
+  const noUser = spawnSync(process.execPath, [SCRIPT, '--prod', '--print-expiry'], { encoding: 'utf8', env: { ...prodEnv, CREW_PROBE_EMAIL: `nobody-${process.pid}@sportsvyn.invalid` }, timeout: 60_000 });
+  assert.equal(noUser.status, 2); assert.equal(noUser.stdout, ''); assert.match(noUser.stderr, /no probe user yet/);
+});
+
 test('--revoke deletes the probe user sessions and nobody else', async () => {
   const u = await user();
   const [other] = await sql`SELECT id FROM users WHERE NOT is_probe ORDER BY id LIMIT 1`;

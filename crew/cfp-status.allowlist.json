@@ -1,0 +1,23 @@
+{
+ "_about": "cfp-status allow-list, CFP field Dec 6 2026",
+ "urls": [
+  { "team": null, "url": "https://collegefootballplayoff.com/sports/football/archives" },
+  { "team": "Georgia", "url": "https://georgiadogs.com/sports/football/archives" },
+  { "team": "Utah", "url": "https://utahutes.com/sports/football/archives" },
+  { "team": "Notre Dame", "url": "https://fightingirish.com/sports/football/news" },
+  { "team": "Wake Forest", "url": "https://godeacs.com/sports/football/archives" },
+  { "team": "Texas", "url": "https://texaslonghorns.com/sports/football/archives" },
+  { "team": "Tennessee", "url": "https://utsports.com/sports/football/archives" },
+  { "team": "Miami", "url": "https://miamihurricanes.com/sports/football/news" },
+  { "team": "BYU", "url": "https://byucougars.com/sports/football/news" },
+  { "team": "Indiana", "url": "https://iuhoosiers.com/sports/football/archives" },
+  { "team": "Texas Tech", "url": "https://texastech.com/archives" },
+  { "team": "Iowa", "url": "https://hawkeyesports.com/sports/football/news" },
+  { "team": "Boise State", "url": "https://broncosports.com/sports/football/archives" },
+  { "team": null, "url": "https://big12sports.com/sports/football/archives" },
+  { "team": null, "url": "https://theacc.com/sports/football/archives" },
+  { "team": null, "url": "https://bigten.org/sports/football/archives" },
+  { "team": null, "url": "https://pac-12.com/sports/football" }
+ ],
+ "caps": { "page_bytes": 1000000, "page_timeout_ms": 10000, "run_fetches": 25, "run_ms": 90000 }
+}

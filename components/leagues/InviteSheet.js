@@ -11,26 +11,10 @@
 // resetInvite), behind a second tap because it breaks every link already sent.
 
 import { useEffect, useState } from 'react';
-import { sendShare } from '@/lib/shell/bridge';
+import { inviteUrl, shareInvite, copyText } from '@/lib/leagues/shareInvite';
 import { resetInviteAction } from '@/app/actions/leagues';
 
-const SITE = 'https://sportsvyn.com';
-export const inviteUrl = (key) => `${SITE}/j/${key}`;
-
-async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
-}
-
-/** Native bridge -> Web Share -> clipboard. Returns 'shared' | 'copied' | null. */
-export async function shareInvite({ url, title }) {
-  if (sendShare({ url, title })) return 'shared';
-  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
-    try { await navigator.share({ url, title, text: title }); return 'shared'; } catch (e) {
-      if (e?.name === 'AbortError') return null;
-    }
-  }
-  return (await copyText(url)) ? 'copied' : null;
-}
+export { inviteUrl, shareInvite };
 
 export default function InviteSheet({ league, isOwner = false, openInitially = false, label = 'Invite' }) {
   const [open, setOpen] = useState(openInitially);

@@ -69,7 +69,7 @@ function fakeHome() {
   chmodSync(path.join(bin, 'dispatch'), 0o755);
   // Two allowed names, and two executables NOT on the list (crew-install-soul is a real host
   // script, thu-3 keeps it off); each leaves a marker holding its arguments if run.
-  for (const name of ['provider-health', 'sportsvyn-stats', 'game-watch', 'lobby-probe', 'crew-install-soul', 'evil']) {
+  for (const name of ['provider-health', 'sportsvyn-stats', 'game-watch', 'lobby-probe', 'cfp-locks', 'cfp-status', 'crew-install-soul', 'evil']) {
     writeFileSync(path.join(bin, name), `#!/bin/sh\necho "$@" > "$HOME/ran-${name}"\necho ran ${name}\n`);
     chmodSync(path.join(bin, name), 0o755);
   }
@@ -175,6 +175,26 @@ test('dispatch: lobby-probe runs with no arguments and is refused with any', () 
   } finally { rmSync(home, { recursive: true, force: true }); }
 });
 
+for (const name of ['cfp-locks', 'cfp-status']) {
+  test(`dispatch: ${name} runs with no arguments and is refused with any (v1.5.11)`, () => {
+    const home = fakeHome();
+    const marker = path.join(home, `ran-${name}`);
+    try {
+      const r = dispatch(home, name);
+      assert.equal(r.status, 0, r.stderr);
+      assert.equal(r.stdout, `ran ${name}\n`);
+      assert.equal(readFileSync(marker, 'utf8'), '\n', 'no argument passed');
+      rmSync(marker);
+      for (const cmd of [`${name} 5`, `${name} https://www.espn.com/`, `${name} --url`, `${name} ;id`, `${name} $(id)`]) {
+        const x = dispatch(home, cmd);
+        assert.equal(x.status, 2, `"${cmd}" exit`);
+        assert.equal(x.stdout, '', `"${cmd}" stdout`);
+      }
+      assert.ok(!existsSync(marker), `no refused call ran ${name}`);
+    } finally { rmSync(home, { recursive: true, force: true }); }
+  });
+}
+
 test('dispatch: crew-install-soul and the other host-only crew scripts stay refused (thu-3)', () => {
   const home = fakeHome();
   try {
@@ -188,9 +208,9 @@ test('dispatch: crew-install-soul and the other host-only crew scripts stay refu
   }
 });
 
-test('dispatch: ALLOWED is exactly the eleven crew scripts', () => {
+test('dispatch: ALLOWED is exactly the thirteen crew scripts', () => {
   const m = readFileSync(path.join(BIN, 'dispatch'), 'utf8').match(/^ALLOWED=\(([^)]*)\)$/m);
   assert.ok(m, 'one ALLOWED=( ... ) line');
   assert.deepEqual(m[1].trim().split(/\s+/).sort(),
-    ['app-errors', 'board-state', 'cost-watch', 'data-keeper', 'game-watch', 'latest-deploy', 'lobby-probe', 'provider-health', 'retention-status', 'sportsvyn-stats', 'vercel-errors']);
+    ['app-errors', 'board-state', 'cfp-locks', 'cfp-status', 'cost-watch', 'data-keeper', 'game-watch', 'latest-deploy', 'lobby-probe', 'provider-health', 'retention-status', 'sportsvyn-stats', 'vercel-errors']);
 });

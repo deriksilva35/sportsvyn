@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Join 4 - Run: a six per contest</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&amp;family=Rubik+Mono+One&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1A1650}a:hover{color:#000}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Rubik, sans-serif; color: #1A1650; display: flex; flex-direction: column; overflow: hidden">
+  <div style="background: #1A1650; color: #FFFFFF; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+    <span style="align-self: flex-start; font-family: 'Rubik Mono One', sans-serif; font-size: 10px; background: #D6006F; border-radius: 99px; padding: 5px 10px">NCAA PLAYOFF FANTASY · RD 1</span>
+    <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 20px">YOUR SIX</div>
+  </div>
+  <div style="margin: 12px 16px 0; display: flex; align-items: center; gap: 8px">
+    <span style="font-family: 'Rubik Mono One', sans-serif; font-size: 10px; color: #55557A">CONTEST</span>
+    <span style="flex: 1; border: 2px solid #1A1650; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 700">Keeper league ▾</span>
+  </div>
+  <div style="margin: 12px 16px 0; background: #F2F2F7; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <span style="font-size: 14px; font-weight: 700; flex: 1">Same six as my Sportsvyn contest</span>
+      <span role="switch" aria-checked="true" aria-label="Same six as Sportsvyn" style="width: 46px; height: 28px; border-radius: 14px; background: #1A1650; position: relative"><span style="position: absolute; right: 3px; top: 3px; width: 22px; height: 22px; border-radius: 11px; background: #D4FF00"></span></span>
+    </div>
+    <div style="font-size: 12px; color: #55557A; line-height: 1.4">On: changes to your Sportsvyn six show here too. Turn it off to pick a different six for this league.</div>
+  </div>
+  <div style="margin: 10px 16px 0; display: flex; flex-direction: column">
+    <div style="display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #E6E6EE"><span style="font-family: 'Rubik Mono One', sans-serif; font-size: 10px; background: #1A1650; color: #FFFFFF; border-radius: 8px; padding: 6px 8px">QB</span><span style="font-size: 14px; font-weight: 700">[QB] · Texas</span></div>
+    <div style="display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #E6E6EE"><span style="font-family: 'Rubik Mono One', sans-serif; font-size: 10px; background: #1A1650; color: #FFFFFF; border-radius: 8px; padding: 6px 8px">RB</span><span style="font-size: 14px; font-weight: 700">[RB] · Tennessee</span></div>
+    <div style="display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid #E6E6EE"><span style="font-family: 'Rubik Mono One', sans-serif; font-size: 10px; background: #1A1650; color: #FFFFFF; border-radius: 8px; padding: 6px 8px">WR</span><span style="font-size: 14px; font-weight: 700">[WR] · Miami</span></div>
+    <div style="font-size: 12px; color: #55557A; padding: 8px 0">+ 3 more</div>
+  </div>
+  <div style="margin: 6px 16px 0; font-size: 13px; line-height: 1.45"><b>Burned in this contest:</b> nobody yet. Each contest keeps its own burned list, so a different six here never uses up a player in your Sportsvyn contest.</div>
+  <div style="margin: auto 16px 16px; font-size: 12px; color: #55557A; line-height: 1.45">One six per contest per round. "Add my six" from the Sportsvyn contest = this switch on. Turn it off and the league six is its own, with its own burn rule.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

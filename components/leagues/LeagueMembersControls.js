@@ -13,7 +13,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { shareInvite, inviteUrl } from '@/components/leagues/InviteSheet';
 import {
-  setMemberRoleAction, removeMemberAction, leaveLeagueAction, setLeagueNotifyAction,
+  setMemberRoleAction, removeMemberAction, setLeagueNotifyAction,
 } from '@/app/actions/leagues';
 
 export function ShareLinkButton({ name, token, code }) {
@@ -101,25 +101,5 @@ export function NotifyToggles({ leagueId, initial }) {
       ))}
       {note && <p className="lv-note" role="status">{note}</p>}
     </div>
-  );
-}
-
-export function LeaveLeagueButton({ leagueId, name }) {
-  const router = useRouter();
-  const [confirm, setConfirm] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState(null);
-  return (
-    <>
-      <button type="button" className="lh-leave" disabled={busy} data-leave-league onClick={async () => {
-        if (!confirm) { setConfirm(true); return; }
-        setBusy(true);
-        const res = await leaveLeagueAction(leagueId);
-        setBusy(false);
-        if (!res?.ok) { setConfirm(false); setNote(res?.reason ?? 'Could not leave'); return; }
-        router.push('/leagues');
-      }}>{confirm ? `Tap again to leave ${name}` : 'Leave league'}</button>
-      {note && <p className="lv-note" role="status">{note}</p>}
-    </>
   );
 }

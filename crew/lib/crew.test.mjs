@@ -34,9 +34,11 @@ const FORMATS = {
   'provider-health': /^SUMMARY provider-health status=(ok|regression) providers=\d+ stale=\d+ stalest=(-|[a-z]+:(\d+|never)|[a-z]+:[a-z0-9_\/-]+:\d{3}) probe=(ok|bad|skipped) ratelimit_low=(-|[a-z,]+)$/,
   'cost-watch': /^SUMMARY cost-watch status=(ok|regression) vercel_usd_mtd=(-|\d+\.\d\d) neon_usd_mtd=(-|\d+\.\d\d) resend_sent_mtd=(-|\d+) pace=(ok|over|unknown)$/,
   'latest-deploy': /^SUMMARY latest-deploy status=(ok|regression) deploy_id=\S+ state=(READY|ERROR|BUILDING|CANCELED|-) commit=\S+ created=\S+$/,
-  'data-keeper': /^SUMMARY data-keeper status=(ok|regression) job=\S+ rows_before=\S+ rows_after=\S+ would_change=\S+ dry_run=\S+$/,
+  'data-keeper': /^SUMMARY data-keeper status=(ok|regression) job=\S+ rows_before=\S+ rows_after=\S+ would_change=\S+ dry_run=\S+ fp=\S+ skipped=\d+ failed=\d+ blocked=\d+$/,
   'game-watch': /^SUMMARY game-watch g1=\d+ g2=\d+ g3=\d+ g4=\d+ g5=\d+ g6=\d+ g7=\d+ status=(ok|regression)$/,
-  'lobby-probe': /^SUMMARY lobby-probe status=(ok|regression) modules=(\d+|-) hidden=(\d+|-) reason=\S+$/,
+  'lobby-probe': /^SUMMARY lobby-probe status=(ok|warn|regression|error) modules=(\d+|-) hidden=(\d+|-) reason=\S+ token_expires=(\d{4}-\d\d-\d\d|-) days_left=(-?\d+|-)( token_days_left=\d+)?( warn=(expiring|expiry_unknown) fingerprint=probe-token-(expiring|expiry-unknown))?$/,
+  'cfp-locks': /^SUMMARY cfp-locks status=ok rounds=\d+ matches=\d+ next_lock=(-|\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z)$/,
+  'cfp-status': /^SUMMARY cfp-status status=ok teams=\d+ urls=\d+ fetched=\d+ refused=\d+ failed=\d+ capped=\d+ excerpts=\d+ missed=\d+ missed_checked=\d+ hosts_checked=\d+\/\d+ pages_fetched=\d+$/,
 };
 
 test('summaryLine: key=value, no spaces in values, empty is "-"', () => {
@@ -308,7 +310,7 @@ test('every script has a bin shim, is executable, and is in the registry; dispat
     assert.match(readFileSync(p, 'utf8'), new RegExp(`m\\.run\\("${name}"\\)`));
   }
   assert.match(readFileSync(path.join(BIN, 'dispatch'), 'utf8'), /\^\[0-9\]\+\$/);
-  assert.equal(Object.keys(SCRIPTS).length, 10);
+  assert.equal(Object.keys(SCRIPTS).length, 12);
 });
 // ---- data-keeper -------------------------------------------------------------------------------
 const QUEUE = (dry = 'node scripts/fake-dry.mjs', second = '') => `# queue
@@ -351,7 +353,18 @@ function fixtureRepo({ queue = QUEUE(), body = FAKE_OUT, exit = 0 } = {}) {
   writeFileSync(path.join(repo, 'scripts', 'should-not-run.mjs'), 'throw new Error("checked job must not run");\n');
   const secrets = tmp('sec'); const data = tmp('data');
   writeFileSync(path.join(secrets, 'crew-reader.env'), 'CREW_READER_URL=postgres://crew_reader:FAKEPW_kd77abc@127.0.0.1:1/db\n');
-  return { repo, secrets, data, env: { CREW_REPO: repo, CREW_SECRETS_DIR: secrets, CREW_DATA_DIR: data, PATH: process.env.PATH, HOME: process.env.HOME } };
+  return { repo, secrets, data, env: { CREW_REPO: repo, ...pinCheckout(repo), CREW_SECRETS_DIR: secrets, CREW_DATA_DIR: data, PATH: process.env.PATH, HOME: process.env.HOME } };
+}
+
+/** The pinned keeper checkout (dk-keeper-pin): commit the fixture repo and pin its HEAD. */
+function pinCheckout(root) {
+  const git = (...a) => spawnSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...a], { encoding: 'utf8' });
+  git('init', '-q'); git('add', '-A'); git('commit', '-q', '--no-verify', '-m', 'pin');
+  const sha = git('rev-parse', 'HEAD').stdout.trim();
+  assert.match(sha, /^[0-9a-f]{40}$/, 'fixture commit');
+  const pin = path.join(mkdtempSync(path.join(tmpdir(), 'crew-pin-')), 'keeper.pin');
+  writeFileSync(pin, `${sha}\n`);
+  return { CREW_KEEPER_REPO: root, CREW_KEEPER_PIN: pin };
 }
 
 test('data-keeper queue: parses checkboxes, takes the TOP UNCHECKED job, ids are slugs', () => {
@@ -365,7 +378,11 @@ test('data-keeper queue: parses checkboxes, takes the TOP UNCHECKED job, ids are
 test('the real docs/crew/data-queue.md: three jobs in order, existing scripts, dry-run with no apply flag, known parsers', () => {
   const jobs = keeper.parseQueue(readFileSync(path.join(ROOT, 'docs', 'crew', 'data-queue.md'), 'utf8'));
   assert.deepEqual(jobs.map((j) => j.title), ['daily-season-backfill 2000-2001', 'daily-season-backfill 1997-1999', 'team-colours recheck']);
-  assert.equal(keeper.topUnchecked(jobs).title, 'daily-season-backfill 2000-2001');
+  // 2000-2001 was APPLIED on Nov 30 and re-filed until rejected (dk-rejected-job): ticked, so never run again
+  assert.equal(jobs[0].checked, true);
+  // 1997-1999 has been on PROD since Sep 4 (1608 rows): ticked on Derik's ruling, #133
+  assert.equal(jobs[1].checked, true);
+  assert.equal(keeper.topUnchecked(jobs).title, 'team-colours recheck');
   for (const j of jobs) {
     const argv = keeper.dryRunArgv(j.fields['dry-run']); // throws on an apply flag or a non-script
     assert.ok(existsSync(path.join(ROOT, argv[0])), `${argv[0]} exists`);
@@ -428,12 +445,14 @@ test('data-keeper refuses a queue entry whose dry-run carries an apply flag, and
   assert.ok(!existsSync(path.join(f.repo, 'scripts', 'ran.txt')), 'the script never ran');
 });
 
-test('data-keeper: a failing job script is exit 2 with the output kept on disk; an empty queue is ok', async () => {
+test('data-keeper: a failing job script is NOT a setup error - recorded, output kept on disk, exit 0 status=failed; an empty queue is ok', async () => {
   const f = fixtureRepo({ exit: 3, body: 'boom' });
   const out = []; let code;
   await runCli('data-keeper', keeper.main, { argv: [], env: f.env, out: (s) => out.push(s), exit: (n) => { code = n; }, deadlineMs: null });
-  assert.equal(code, 2);
-  assert.match(out.at(-1), /reason=unreachable:dry-run$/);
+  assert.equal(code, 3, 'two in a row: fake-dry exits 3, then second.mjs throws - the run stops (dk-skip-failed-job)');
+  assert.match(out.at(-1), /^SUMMARY data-keeper status=stopped job=- .* failed=2 blocked=0$/);
+  const log = out.find((l) => l.startsWith('failed: team-colours recheck exit=3 log=')).split('log=')[1];
+  assert.match(readFileSync(log, 'utf8'), /# exit: 3\n\nboom/);
   const f2 = fixtureRepo({ queue: '- [x] **done**\n  - dry-run: `node scripts/fake-dry.mjs`\n' });
   const out2 = []; let code2;
   await runCli('data-keeper', keeper.main, { argv: [], env: f2.env, out: (s) => out2.push(s), exit: (n) => { code2 = n; }, deadlineMs: null });
@@ -564,4 +583,78 @@ test('cost-watch: a good billing read prints the figure; a failed Resend leaves 
   assert.equal(code, 0);
   assert.equal(out.at(-1), 'SUMMARY cost-watch status=ok vercel_usd_mtd=4.25 neon_usd_mtd=- resend_sent_mtd=- pace=unknown');
   rmSync(dir, { recursive: true });
+});
+
+// ---- data-keeper: a rejected job (dk-rejected-job, 2 Dec 2026) ---------------------------------
+const twoJobs = (rejected = '') => `# queue
+
+- [ ] **team-colours recheck**
+  - dry-run: \`node scripts/fake-dry.mjs\`
+  - apply: \`node scripts/fake-dry.mjs --apply\`
+  - parser: team-colours-fill
+  - sample: \`^\\s+(FILL|UNFILLED)\\s\`
+${rejected}
+- [ ] **next job**
+  - dry-run: \`node scripts/fake-dry.mjs next\`
+  - apply: \`node scripts/fake-dry.mjs next --apply\`
+  - parser: team-colours-fill
+  - sample: \`^\\s+(FILL|UNFILLED)\\s\`
+`;
+const fpOf = (title = 'team-colours recheck', dry = 'node scripts/fake-dry.mjs') =>
+  keeper.fingerprint({ title, fields: { parser: 'team-colours-fill', 'dry-run': dry } }, FAKE_OUT);
+async function keep(f) {
+  const out = []; let code;
+  await runCli('data-keeper', keeper.main, { argv: [], env: f.env, out: (s) => out.push(s), exit: (n) => { code = n; }, deadlineMs: null });
+  return { out, code, text: out.join('\n') };
+}
+
+test('fingerprint: the totals lines only - stable across noisy reruns, moves when the totals move', () => {
+  const job = { fields: { parser: 'footballdb-import', 'dry-run': 'node scripts/footballdb-import.mjs 2000-2001' } };
+  const night = (pid, order, created) => [
+    `(node:${pid}) [MODULE_TYPELESS_PACKAGE_JSON] Warning: ...`,
+    '2000  teams(About)=31',
+    `   written=570  exact=530 (93%)  created=${created} (0%)  ambiguous=40  defenseOnly(no slot, not written)=959  gamesConflict=0`,
+    `      Anthony Johnson (Jacksonville Jaguars) -> never attached to existing nfl_players ids [${order}]`,
+    `TOTALS 2000-2001: rows=3066 exact=1036 created=${created} ambiguous=83 defenseOnly=1947 gamesConflict=0`,
+  ].join('\n');
+  const a = keeper.fingerprint(job, night(111, '1567,38639', 0));
+  assert.match(a, /^[0-9a-f]{12}$/);
+  assert.equal(keeper.fingerprint(job, night(999, '38639,1567', 0)), a, 'pid and id order are noise');
+  assert.notEqual(keeper.fingerprint(job, night(111, '1567,38639', 27)), a, 'a changed total is new data');
+  assert.notEqual(keeper.fingerprint({ fields: { ...job.fields, 'dry-run': 'node scripts/footballdb-import.mjs 1997-1999' } }, night(111, '1567,38639', 0)), a);
+  assert.deepEqual(keeper.rejectionOf({ fields: { rejected: '2026-12-02 fp=fdff585b7d71 (AVLIS)' } }), { date: '2026-12-02', fp: 'fdff585b7d71' });
+  assert.deepEqual(keeper.rejectionOf({ fields: { rejected: '2026-12-02' } }), { date: '2026-12-02', fp: null });
+  assert.equal(keeper.rejectionOf({ fields: {} }), null);
+});
+
+test('a REJECTED job on unchanged data is skipped and the night moves down the queue', async () => {
+  const f = fixtureRepo({ queue: twoJobs(`  - rejected: 2026-12-02 fp=${fpOf()}`) });
+  const r = await keep(f);
+  assert.equal(r.code, 0, r.text);
+  assert.match(r.out.at(-1), FORMATS['data-keeper']);
+  assert.match(r.out.at(-1), / job=next-job .* fp=[0-9a-f]{12} skipped=1 failed=0 blocked=0$/);
+  assert.ok(r.out.includes(`skipped: team-colours recheck (rejected 2026-12-02, data unchanged, fp=${fpOf()})`), r.text);
+  assert.equal(r.out.at(-2), 'APPLY: node scripts/fake-dry.mjs next --apply', 'the card is the NEXT job, never the rejected one');
+  assert.equal(readFileSync(path.join(f.repo, 'scripts', 'ran.txt'), 'utf8'), 'next|db|noprod');
+});
+
+test('a REJECTED job whose data CHANGED is proposed again, saying it was rejected', async () => {
+  const f = fixtureRepo({ queue: twoJobs('  - rejected: 2026-12-02 fp=000000000000') });
+  const r = await keep(f);
+  assert.equal(r.code, 0, r.text);
+  assert.match(r.out.at(-1), new RegExp(` job=team-colours-recheck .* fp=${fpOf()} skipped=0 failed=0 blocked=0$`));
+  assert.ok(r.out.includes(`previously rejected 2026-12-02 (fp=000000000000); the data has changed since (fp=${fpOf()})`), r.text);
+  assert.equal(r.out.at(-2), 'APPLY: node scripts/fake-dry.mjs --apply');
+});
+
+test('every unchecked job rejected on unchanged data: nothing to propose, no APPLY; a rejection with no fp never runs', async () => {
+  const q = twoJobs(`  - rejected: 2026-12-02 fp=${fpOf()}`).replace('  - parser: team-colours-fill\n  - sample: `^\\s+(FILL|UNFILLED)\\s`\n',
+    '  - parser: team-colours-fill\n  - sample: `^\\s+(FILL|UNFILLED)\\s`\n').trimEnd() + '\n  - rejected: 2026-12-01\n';
+  const f = fixtureRepo({ queue: q });
+  const r = await keep(f);
+  assert.equal(r.code, 0, r.text);
+  assert.match(r.out.at(-1), /^SUMMARY data-keeper status=ok job=- rows_before=- rows_after=- would_change=- dry_run=- fp=- skipped=2 failed=0 blocked=0$/);
+  assert.ok(!r.out.some((l) => l.startsWith('APPLY: ')), 'no card to file');
+  assert.ok(r.out.includes('skipped: next job (rejected 2026-12-01)'), r.text);
+  assert.equal(readFileSync(path.join(f.repo, 'scripts', 'ran.txt'), 'utf8'), '|db|noprod', 'only the fingerprinted one ran');
 });

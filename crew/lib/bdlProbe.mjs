@@ -24,9 +24,36 @@ export const BDL_ENDPOINTS = Object.freeze([
   { sport: 'ncaaf', endpoint: 'ncaaf/v1/games', query: 'per_page=1' },
   { sport: 'ncaaf', endpoint: 'ncaaf/v1/player_stats', query: 'per_page=1' },
   { sport: 'mlb', endpoint: 'mlb/v1/games', query: 'per_page=1' },
-  { sport: 'mlb', endpoint: 'mlb/v1/plays', query: 'game_id=1' },
-  { sport: 'mlb', endpoint: 'mlb/v1/lineups', query: 'per_page=1' },
+  // 30 Nov: BDL dropped MLB plays + lineups from our plan for the off-season (they answer 401), so
+  // these two are probed only while an MLB match is scheduled or live within MLB_GATE_DAYS
+  // (providerHealth reads that), and once on MLB_ONCE_CHECK_DATE to see whether they came back.
+  { sport: 'mlb', endpoint: 'mlb/v1/plays', query: 'game_id=1', mlbGated: true },
+  { sport: 'mlb', endpoint: 'mlb/v1/lineups', query: 'per_page=1', mlbGated: true },
 ]);
+
+export const MLB_GATE_DAYS = 14;
+/** The one UTC day the gated MLB endpoints are checked whatever the schedule says. */
+export const MLB_ONCE_CHECK_DATE = '2027-03-01';
+
+/** PURE. Is `now` (a Date) on the once-check day, UTC? Not before, not after. */
+export const mlbOnceCheckDue = (now = new Date()) => now.toISOString().slice(0, 10) === MLB_ONCE_CHECK_DATE;
+
+/**
+ * PURE. The endpoints to probe this run: everything except the MLB-gated pair, unless an MLB
+ * match is in the window (mlbActive) or today is the once-check day.
+ */
+export function endpointsToProbe({ mlbActive = false, now = new Date() } = {}) {
+  const open = mlbActive || mlbOnceCheckDue(now);
+  return BDL_ENDPOINTS.filter((e) => !e.mlbGated || open);
+}
+
+/** One read: any MLB match live, or scheduled to kick off, within MLB_GATE_DAYS? */
+export const MLB_ACTIVE_SQL = `SELECT count(*)::int AS n
+  FROM public.matches m JOIN public.leagues l ON l.id = m.league_id
+ WHERE l.slug = 'mlb'
+   AND (m.status = 'live'
+        OR (m.status = 'scheduled' AND m.kickoff_at > now() - interval '1 day'
+            AND m.kickoff_at <= now() + interval '${MLB_GATE_DAYS} days'))`;
 
 /** The statuses that make an endpoint count as stale: auth lost or throttled. */
 export const BAD_STATUSES = Object.freeze([401, 403, 429]);
@@ -51,7 +78,7 @@ export async function probeOne(e, key, { fetchImpl = fetch, timeoutMs = Math.min
   }
 }
 
-export const probeAll = (key, opts) => Promise.all(BDL_ENDPOINTS.map((e) => probeOne(e, key, opts)));
+export const probeAll = (key, opts = {}) => Promise.all((opts.endpoints ?? BDL_ENDPOINTS).map((e) => probeOne(e, key, opts)));
 
 /**
  * PURE. results -> { bad: [{ sport, endpoint, status }], low: [{ sport, remaining, limit }], silent: n }.

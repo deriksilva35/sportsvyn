@@ -1,8 +1,8 @@
--- 153_coin_mint_seq.sql - ONE MINT PER COIN COUNT (coins-2, after 152).
+-- 164_coin_mint_seq.sql - ONE MINT PER COIN COUNT (coins-2, after 163).
 --
 -- The mint's lock (lib/pollers/lock.js) degrades to running UNLOCKED when its
 -- connection fails, and two runs that read the same meter would both mint.
--- seq = the user's coins ever minted after this row (152's rows: none exist on
+-- seq = the user's coins ever minted after this row (163's rows: none exist on
 -- PROD). Two runs computing the same mint compute the same seq, and the second
 -- INSERT hits UNIQUE (user_id, seq) and does nothing.
 -- UNDO: ALTER TABLE coin_mint DROP COLUMN seq;

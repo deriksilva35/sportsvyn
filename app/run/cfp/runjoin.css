@@ -1,0 +1,37 @@
+/* app/run/cfp/runjoin.css - JOIN-FIRST on The Run (mock docs/design/mocks/join-first/Join4): the CONTEST picker, the
+   "Same six as my Sportsvyn contest" switch, the Manage contests / crew sheet rows. A NEW stylesheet on purpose: cfp.css
+   and the bracket's join.css (whose sheet and option classes these screens reuse) are untouched. TOKENS ONLY
+   (var(--arcade-*), the white arcade theme), 44px+ targets. */
+
+.rj-bar { margin: 12px 0 4px; display: flex; flex-direction: column; gap: 4px; }
+.rj-pick { display: flex; align-items: center; gap: 8px; }
+.rj-lbl { font: 400 10px var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-muted); }
+.rj-select { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 10px 12px; box-sizing: border-box; cursor: pointer;
+  font: 700 14px var(--font-rubik), sans-serif; color: var(--arcade-primary); background: var(--arcade-page);
+  border: 2px solid var(--arcade-primary); border-radius: 12px; }
+
+.rj-link { margin: 12px 0 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--arcade-surface-2); border-radius: 14px; }
+.rj-link-top { display: flex; align-items: center; gap: 10px; }
+.rj-link-top b { flex: 1 1 auto; font-size: 14px; color: var(--arcade-primary); }
+.rj-link-l { margin: 0; font-size: 12px; line-height: 1.4; color: var(--arcade-muted); }
+
+/* the switch: navy track + volt knob when on (the mock), a grey track when off; the button is 46x44 for the thumb */
+.rj-sw { position: relative; flex: 0 0 auto; width: 46px; height: 44px; padding: 0; cursor: pointer; background: none; border: 0; }
+.rj-sw::before { content: ''; position: absolute; left: 0; top: 8px; width: 46px; height: 28px; border-radius: 14px; background: var(--arcade-line); }
+.rj-sw.on::before { background: var(--arcade-primary); }
+.rj-knob { position: absolute; left: 3px; top: 11px; width: 22px; height: 22px; border-radius: 11px; background: var(--arcade-page); transition: left .15s; }
+.rj-sw.on .rj-knob { left: 21px; background: var(--arcade-volt); }
+.rj-sw[disabled] { cursor: not-allowed; opacity: .55; }
+
+.rj-row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 14px; box-sizing: border-box;
+  border: 1px solid var(--arcade-line); border-radius: var(--arcade-radius-md); background: var(--arcade-page); }
+.rj-row > span:first-child { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+.rj-row b { font-size: 15px; color: var(--arcade-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rj-row small { font-size: 12px; color: var(--arcade-muted); }
+.rj-in { font: 400 11px var(--font-rubik-mono), ui-monospace, monospace; color: var(--arcade-up); }
+.rj-ask { margin: 10px 0; }
+.rj-foot { margin: 10px 0 0; font-size: 12px; line-height: 1.45; color: var(--arcade-muted); }
+
+/* League / crew board: the reader has no six this round - one line, to the join step. */
+.rj-notin { display: block; margin: 12px 0 4px; padding: 14px; min-height: 44px; border: 2px solid var(--arcade-primary); border-radius: var(--arcade-radius-md);
+  font: 700 15px var(--font-rubik), sans-serif; color: var(--arcade-primary); text-decoration: none; background: var(--arcade-surface-2); }

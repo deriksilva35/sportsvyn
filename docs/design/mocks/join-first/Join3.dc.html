@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Join 3 - from a league</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&amp;family=Rubik+Mono+One&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1A1650}a:hover{color:#000}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Rubik, sans-serif; color: #1A1650; display: flex; flex-direction: column; overflow: hidden">
+  <div style="padding: 16px; border-bottom: 1px solid #E6E6EE; display: flex; flex-direction: column; gap: 4px">
+    <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 10px; color: #2A8A4F">✓ YOU'RE IN</div>
+    <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 20px">KEEPER LEAGUE</div>
+    <div style="font-size: 13px; color: #55557A">NCAA Bracket Challenge · Upset bonus · 2 brackets each</div>
+  </div>
+  <div style="margin: 16px 16px 8px; font-family: 'Rubik Mono One', sans-serif; font-size: 12px">PICK YOUR BRACKET FOR THIS LEAGUE</div>
+  <div style="margin: 0 16px; display: flex; flex-direction: column; gap: 8px">
+    <label style="display: flex; gap: 12px; align-items: center; border: 1px solid #D6D6E4; border-radius: 14px; padding: 12px 14px"><input type="radio" name="b" style="width: 20px; height: 20px; accent-color: #1A1650"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Use one I have: Chalk</span><span style="font-size: 12px; color: #55557A">11 of 11 · champ Georgia</span></span></label>
+    <label style="display: flex; gap: 12px; align-items: center; border: 2px solid #1A1650; background: #F7FFD6; border-radius: 14px; padding: 12px 14px"><input type="radio" name="b" checked style="width: 20px; height: 20px; accent-color: #1A1650"><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 700">Make a new one</span><span style="font-size: 12px; color: #55557A">Name it, then pick 11 games</span></span></label>
+  </div>
+  <div style="margin: 16px 16px 0; background: #F2F2F7; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 15px; font-weight: 700">Also enter it in the Sportsvyn contest?</div>
+    <div style="font-size: 13px; color: #55557A; line-height: 1.4">Free. The public board for everyone on Sportsvyn. Only if you say yes.</div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px">
+      <button type="button" style="font-family: Rubik, sans-serif; font-size: 14px; font-weight: 700; border: 2px solid #1A1650; background: #FFFFFF; color: #1A1650; border-radius: 12px; min-height: 46px">Yes, add it</button>
+      <button type="button" style="font-family: Rubik, sans-serif; font-size: 14px; font-weight: 700; border: 2px solid #1A1650; background: #1A1650; color: #FFFFFF; border-radius: 12px; min-height: 46px">No thanks</button>
+    </div>
+  </div>
+  <button type="button" style="margin: 16px 16px 0; font-family: 'Rubik Mono One', sans-serif; font-size: 14px; border: 0; background: #D4FF00; color: #1A1650; border-radius: 14px; min-height: 52px">CONTINUE</button>
+  <div style="margin: auto 16px 16px; font-size: 12px; color: #55557A; line-height: 1.45">Coming in from a league invite. Nothing goes to the Sportsvyn contest unless you tap Yes. You can add or remove it there any time before the lock.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

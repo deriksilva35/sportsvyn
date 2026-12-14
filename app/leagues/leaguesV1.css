@@ -31,6 +31,9 @@
 }
 .lv-btn--primary { background: var(--tok-action); color: var(--tok-on-action); border-color: var(--tok-action); }
 .lv-btn:disabled { opacity: .5; cursor: default; }
+.lv-btn--danger { border-color: var(--tok-down); color: var(--tok-down); background: transparent; }
+.lv-btn--danger:not(:disabled) { background: var(--tok-down); color: var(--tok-page); }
+.lv-danger-name { overflow-wrap: anywhere; color: var(--tok-ink); }
 .lv-btn--quiet { border-color: var(--tok-line); }
 .lv-btn--block { width: 100%; flex: none; }
 

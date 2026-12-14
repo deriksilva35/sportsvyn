@@ -38,6 +38,7 @@ import { readWorkbook, readAboutLines } from '../lib/footballdb/xlsxReader.js';
 import { toSeasonRows, teamCountFromAbout } from '../lib/footballdb/parse.js';
 import { loadCandidateIndex, loadEvidence, addEvidence, resolveAndPersistIdentity, inferPosition } from '../lib/footballdb/identity.js';
 import { canonicalTeamKey } from '../lib/footballdb/teamKey.js';
+import { loadOverrides, overrideFor } from '../lib/footballdb/namesakeOverrides.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const WORKBOOK_DIR = path.join(__dirname, '..', '.data', 'footballdb', 'NFL_Player_Stats_1980-1999');
@@ -75,7 +76,10 @@ const nflTeams = await sql`SELECT t.name, t.abbreviation FROM teams t JOIN leagu
 const teamByName = new Map(nflTeams.map((t) => [t.name.toLowerCase(), t.abbreviation]));
 const teamResolver = (name) => teamByName.get(name.toLowerCase()) ?? null;
 
-const totals = { rows: 0, written: 0, exact: 0, byContext: 0, created: 0, ambiguous: 0, defenseOnly: 0, gamesConflict: 0 };
+// fri-12: hand-verified namesakes, read BEFORE the matcher (a bad entry throws).
+const overrides = loadOverrides();
+
+const totals = { overridden: 0, rows: 0, written: 0, exact: 0, byContext: 0, created: 0, ambiguous: 0, defenseOnly: 0, gamesConflict: 0 };
 // This run's own resolved rows, so 2001 sees 2000's teams (ids known: exact, and created on --apply).
 const runEvidence = [];
 const allAmbiguous = [];
@@ -98,7 +102,7 @@ for (const year of seasons) {
     const evidence = await loadEvidence(db);
     for (const e of runEvidence) addEvidence(evidence, e.id, e.year, e.team);
 
-    let exact = 0; let byContext = 0; let created = 0; let ambiguous = 0; let defenseOnly = 0; let gamesConflict = 0;
+    let overridden = 0; let exact = 0; let byContext = 0; let created = 0; let ambiguous = 0; let defenseOnly = 0; let gamesConflict = 0;
     const written = [];
     const ambiguousRows = [];
     const byTab = { Passing: 0, Rushing: 0, Receiving: 0, Kicking: 0, Defense: 0 };
@@ -118,8 +122,13 @@ for (const year of seasons) {
       // tie is broken by team-season context (fri-11); a tie it cannot break
       // is AMBIGUOUS: nothing is minted, the row is SKIPPED and reported.
       const teamKey = canonicalTeamKey(r.team, teamResolver);
-      const resolved = await resolveAndPersistIdentity(db, r.rawName, position, candidateIndex,
-        { apply, context: { year, team: teamKey, evidence } });
+      // fri-12: a hand-verified override wins BEFORE the matcher; a bad entry throws.
+      const ov = overrideFor(overrides, { year, team: teamKey, rawName: r.rawName, slot: position }, candidateIndex);
+      const resolved = ov
+        ? { outcome: 'exact', matchedBy: 'exact', nflPlayerId: ov.nflPlayerId, position: ov.position, via: null }
+        : await resolveAndPersistIdentity(db, r.rawName, position, candidateIndex,
+          { apply, context: { year, team: teamKey, evidence } });
+      if (ov) overridden += 1;
       const { nflPlayerId, matchedBy } = resolved;
 
       if (resolved.outcome === 'ambiguous') {
@@ -145,7 +154,7 @@ for (const year of seasons) {
       });
     }
     if (apply) for (const w of written) await upsertSeasonTotal(db, w);
-    return { exact, byContext, created, ambiguous, defenseOnly, gamesConflict, written, ambiguousRows, byTab };
+    return { overridden, exact, byContext, created, ambiguous, defenseOnly, gamesConflict, written, ambiguousRows, byTab };
   };
 
   let result;
@@ -160,13 +169,13 @@ for (const year of seasons) {
   } else {
     result = await processSeason(sql);
   }
-  const { exact, byContext, created, ambiguous, defenseOnly, gamesConflict, written, ambiguousRows, byTab } = result;
+  const { overridden, exact, byContext, created, ambiguous, defenseOnly, gamesConflict, written, ambiguousRows, byTab } = result;
 
   const pct = (n, d) => (d ? `${Math.round((100 * n) / d)}%` : '0%');
   console.log(`\n${year}  teams(About)=${teamCount}  rows(tabs merged)=${seasonRows.length}  ` +
     `by-tab: Pass=${byTab.Passing} Rush=${byTab.Rushing} Rec=${byTab.Receiving} Kick=${byTab.Kicking} Def=${byTab.Defense}`);
   console.log(`   written=${written.length}  exact=${exact} (${pct(exact, written.length)}; ${byContext} by team-season context)  ` +
-    `created=${created} (${pct(created, written.length)})  ambiguous-skipped=${ambiguous}  ` +
+    `created=${created} (${pct(created, written.length)})  override=${overridden}  ambiguous-skipped=${ambiguous}  ` +
     `defenseOnly(no slot, not written)=${defenseOnly}  gamesConflict=${gamesConflict}`);
   if (ambiguousRows.length) {
     console.log('   AMBIGUOUS - SKIPPED, not written, no player created (same name, context cannot tell them apart):');
@@ -174,12 +183,12 @@ for (const year of seasons) {
   }
 
   totals.rows += seasonRows.length; totals.written += written.length; totals.exact += exact; totals.byContext += byContext; totals.created += created;
-  totals.ambiguous += ambiguous; totals.defenseOnly += defenseOnly; totals.gamesConflict += gamesConflict;
+  totals.overridden += overridden; totals.ambiguous += ambiguous; totals.defenseOnly += defenseOnly; totals.gamesConflict += gamesConflict;
   allAmbiguous.push(...ambiguousRows);
 }
 
 console.log('\n' + '='.repeat(74));
-console.log(`TOTALS ${seasons[0]}-${seasons.at(-1)}: rows=${totals.rows} written=${totals.written} exact=${totals.exact} (by context ${totals.byContext}) created=${totals.created} ` +
+console.log(`TOTALS ${seasons[0]}-${seasons.at(-1)}: rows=${totals.rows} written=${totals.written} exact=${totals.exact} (by context ${totals.byContext}) created=${totals.created} override=${totals.overridden} ` +
   `ambiguous-skipped=${totals.ambiguous} defenseOnly=${totals.defenseOnly} gamesConflict=${totals.gamesConflict}`);
 console.log(apply ? 'WROTE to the database.' : 'DRY RUN — nothing written. Re-run with --apply to write.');
 if (client) await client.end();

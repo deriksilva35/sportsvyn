@@ -5,6 +5,12 @@
 //   node scripts/crew-probe-account.mjs --apply              DEV: create-or-find the probe user (idempotent)
 //   node scripts/crew-probe-account.mjs --mint-token | install -m 600 /dev/stdin ~/crew/secrets/probe.token
 //   node scripts/crew-probe-account.mjs --mint-token --ttl-min 15 | ...     a short verification session
+//   node scripts/crew-probe-account.mjs --prod --print-expiry
+//                                                            READ ONLY: the latest session's expiry date for lobby-probe's
+//                                                            sidecar. stdout is EXACTLY one YYYY-MM-DD line; everything else
+//                                                            (TARGET, notes, refusals) is stderr; a refusal is exit 2 with
+//                                                            no stdout. Never reads, sends or prints the token. The operator
+//                                                            line (considered-cc, as derik, on main) is in crew/README.md.
 //   node scripts/crew-probe-account.mjs --revoke             delete the probe user's sessions
 //   --prod                                                   target PROD_DATABASE_URL instead of DATABASE_URL
 //
@@ -37,14 +43,18 @@ const YEAR_MIN = 365 * 24 * 60;
 
 class Refused extends Error {}
 
+/** PURE. A session's expires as the sidecar's YYYY-MM-DD (UTC). */
+export const expiryDate = (v) => new Date(v).toISOString().slice(0, 10);
+
 export function parseFlags(argv) {
-  const f = { prod: false, apply: false, mint: false, revoke: false, ttlMin: null };
+  const f = { prod: false, apply: false, mint: false, revoke: false, printExpiry: false, ttlMin: null };
   for (let i = 0; i < argv.length; i += 1) {
     const a = argv[i];
     if (a === '--prod') f.prod = true;
     else if (a === '--apply') f.apply = true;
     else if (a === '--mint-token') f.mint = true;
     else if (a === '--revoke') f.revoke = true;
+    else if (a === '--print-expiry') f.printExpiry = true;
     else if (a === '--ttl-min') {
       const v = argv[i + 1];
       if (!/^\d{1,7}$/.test(v ?? '') || Number(v) < 1) throw new Refused('--ttl-min needs a whole number of minutes');
@@ -54,6 +64,7 @@ export function parseFlags(argv) {
   if (f.ttlMin != null && !f.mint) throw new Refused('--ttl-min only goes with --mint-token');
   if (f.mint && (f.apply || f.revoke)) throw new Refused('--mint-token stands alone (run --apply first)');
   if (f.revoke && f.apply) throw new Refused('--revoke stands alone');
+  if (f.printExpiry && (f.mint || f.apply || f.revoke)) throw new Refused('--print-expiry stands alone');
   return f;
 }
 
@@ -66,7 +77,7 @@ export async function main({ argv, env, stdout, stderr, isTTY }) {
   const sql = neon(url);
   const email = env.CREW_PROBE_EMAIL || PROBE_EMAIL;
   const handle = env.CREW_PROBE_HANDLE || PROBE_HANDLE;
-  const act = f.mint ? 'mint-token' : f.revoke ? 'revoke' : f.apply ? 'apply' : 'dry run';
+  const act = f.mint ? 'mint-token' : f.printExpiry ? 'print-expiry (read only)' : f.revoke ? 'revoke' : f.apply ? 'apply' : 'dry run';
   stderr(`TARGET ${f.prod ? 'PROD' : 'DEV'} ${new URL(url).host} ${act}`);
 
   const find = async () => (await sql`SELECT id, is_probe, handle FROM users WHERE lower(email) = lower(${email})`)[0] ?? null;
@@ -77,10 +88,21 @@ export async function main({ argv, env, stdout, stderr, isTTY }) {
     if (!row) throw new Refused('no probe user yet: run with --apply first');
     const ttl = f.ttlMin ?? YEAR_MIN;
     const token = randomBytes(32).toString('hex');
-    await sql`INSERT INTO sessions ("userId", expires, "sessionToken")
-              VALUES (${row.id}, now() + make_interval(mins => ${ttl}), ${token})`;
-    stderr(`minted one session for user ${row.id}, expires in ${ttl} min (${ttl === YEAR_MIN ? '365 days' : 'short'})`);
+    const [made] = await sql`INSERT INTO sessions ("userId", expires, "sessionToken")
+              VALUES (${row.id}, now() + make_interval(mins => ${ttl}), ${token}) RETURNING expires`;
+    const expires = expiryDate(made.expires);
+    stderr(`minted one session for user ${row.id}, expires ${expires} (${ttl === YEAR_MIN ? '365 days' : 'short'}); now write probe.token.expires with --print-expiry`);
     stdout(token);
+    return 0;
+  }
+  if (f.printExpiry) {
+    // READ ONLY: the probe user's latest session expiry, as the YYYY-MM-DD lobby-probe's sidecar holds. It reads
+    // the sessions row by user id; the token is never selected, sent or printed.
+    if (!row) throw new Refused('no probe user yet: nothing to read');
+    const [s] = await sql`SELECT max(expires) AS expires FROM sessions WHERE "userId" = ${row.id}`;
+    if (!s?.expires) throw new Refused('the probe user has no session: mint one first');
+    stderr(`probe user ${row.id}: latest session expires ${new Date(s.expires).toISOString()}`);
+    stdout(expiryDate(s.expires));
     return 0;
   }
   if (f.revoke) {

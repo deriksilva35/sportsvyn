@@ -15,7 +15,8 @@ import { resolveShellMode } from '@/lib/shell/shell';
 import { shellSigninHref } from '@/lib/shell/signinHref';
 import { currentRunRound } from '@/lib/run/create';
 import { runView } from '@/lib/run/entry';
-import { myLeagues } from '@/lib/leagues/core';
+import { leaguesForBoard } from '@/lib/leagues/boardScope';
+import { chipLabel } from '@/lib/leagues/scope';
 import RunRoster from '@/components/run/RunRoster';
 import '../games/games.css';
 import './run.css';
@@ -32,9 +33,9 @@ export default async function RunPage() {
   const contest = await currentRunRound({ now: new Date() }).catch(pageCatch('/run:currentRunRound', { service: 'page', route: '/run' }));
   const [view, leagues] = await Promise.all([
     contest ? runView(uid == null ? null : Number(uid), contest, { now: new Date() }).catch(() => null) : null,
-    uid == null ? [] : myLeagues(Number(uid)).catch(() => []),
+    leaguesForBoard(uid, 'run', 'mlb'),
   ]);
-  const leagueLine = leagues.length ? `${leagues[0].name}` : null;
+  const leagueLine = leagues.length ? chipLabel(leagues[0]) : null;
 
   return (
     <div className="gi rnpage" data-surface="ink">

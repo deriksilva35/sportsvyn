@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import { joinInviteAction } from '@/app/actions/leagues';
 import { REFUSALS } from '@/lib/leagues/code';
 
-export default function InviteJoin({ inviteKey, name }) {
+export default function InviteJoin({ inviteKey, name, landHref = null, after = null }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
   const router = useRouter();
@@ -21,10 +21,11 @@ export default function InviteJoin({ inviteKey, name }) {
           const res = await joinInviteAction(inviteKey).catch(() => ({ ok: false, reason: REFUSALS.failed }));
           setBusy(false);
           if (!res.ok) { setErr(res.reason); router.refresh(); return; }
-          router.replace(`/leagues/${res.leagueId}`);
+          router.replace(landHref ?? `/leagues/${res.leagueId}`);
         }}>
         {busy ? 'Joining…' : `Join ${name}`}
       </button>
+      {after && !err && <p className="lv-note" data-join-after>{after}</p>}
       {err && <p className="lv-err" role="alert">{err}</p>}
     </>
   );

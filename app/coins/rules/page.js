@@ -54,7 +54,7 @@ export default async function RulesPage() {
           <thead><tr><th scope="col">Event</th><th scope="col">Arcade points</th></tr></thead>
           <tbody>{TABLE.map(([e, p]) => <tr key={e}><td>{e}</td><td>{p}</td></tr>)}</tbody>
         </table>
-        <p>Public games that earn arcade points: The Daily, The Weekly, The Draft (weekly), Pick&apos;em, The Run and October (MLB postseason), and each new public game Sportsvyn announces as eligible (for example NBA and EPL games) from the week it is announced. Practice modes, mock drafts, private leagues and any contest with fewer than {MIN_ENTRANTS} entrants do not earn arcade points.</p>
+        <p>Public games that earn arcade points: The Daily, The Weekly, The Draft (weekly), Pick&apos;em, The Run and October (MLB postseason), and the College Football Playoff games, the Bracket Challenge and The Run (CFP), which earn from the first entrant, and each new public game Sportsvyn announces as eligible (for example NBA and EPL games) from the week it is announced. Practice modes, mock drafts, private leagues and any other contest with fewer than {MIN_ENTRANTS} entrants do not earn arcade points. Arcade points come only from Sportsvyn contests: a result on a private league&apos;s own board earns none.</p>
         <p>A player can earn at most {WEEK_CAP} coins in one week; arcade points beyond that still carry in the meter. Sportsvyn may change the point values for future weeks by updating these rules before that week opens; changes never apply to a week already in progress.</p>
 
         <h2>4. How to enter: dropping coins into drums</h2>

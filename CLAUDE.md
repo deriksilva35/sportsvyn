@@ -396,6 +396,27 @@ rounds and boards through lib/db.js, and without it they would be looked for on
 DEV while the stages land on PROD. A run that did not apply says
 "DID NOT APPLY" or "REFUSED" in the journal and emails the tail of its output.
 
+## CFP: the two daily checks (cfb-advance, 6 Dec 2026, standing through the final)
+
+`sportsvyn-cfb-advance.timer` runs the job at 13:00Z AND 20:05Z (12:05 PT). Besides the import, every
+run reads PROD for CFP games CFBD has listed (matches with a cfbd_game_id, cfb POST) and puts the count
+on its journal line: `... / cfbd cfp games N` (`OVERDUE` once past the deadline).
+1. NOT LISTED: CFP_LISTING_DEADLINE (lib/football/advance.js; 2026 = Thu 10 Dec 12:00 PT). At/after it
+   with none listed, the job pushes + emails Derik "CFP games still not in CFBD - run manual fallback",
+   ONCE PER ET DAY until they appear. It NEVER inserts. The fallback is run BY HAND (Derik or a session):
+       set -a && . ./.env.local && set +a
+       node scripts/cfp-manual-schedule.mjs <games.json> --prod            # dry run
+       node scripts/cfp-manual-schedule.mjs <games.json> --prod --apply    # undo file first
+       DATABASE_URL="$PROD_DATABASE_URL" node scripts/cfb-postseason-import.mjs --prod --apply 2026
+   games.json: the 11 announced games (kickoffs with offsets, venues, bowls); the 2026 schedule is in
+   docs/reports/2026-12-06-cfp-launch.md. CFBD rows later adopt the manual rows in place
+   (lib/gridiron/manualAdopt.js), so a round built on them keeps its match ids.
+2. RD 1 OPENED: the run that creates the first_round Run contest pushes + emails Derik "CFP Rd 1 open -
+   turn on RUN_CFP_LOBBY". The job does NOT flip the flag (that needs a Vercel token and a production
+   redeploy from the droplet): Derik, or a session he asks, sets RUN_CFP_LOBBY=on in Vercel production
+   and redeploys. Until then the round is open by link only.
+Read them:  journalctl --user -u 'sportsvyn-cfb-advance@*' -o cat | grep '\[cfb-advance\]'
+
 ## Droplet services run a deployed commit, not the checkout (sun-12 item 7)
 
 The live poller, the daily tick and the MLB advance run from
@@ -416,6 +437,31 @@ release; it ships nothing. The script refuses a commit not on origin/main
 (--force overrides), prints the poller's own `live-poller starting: ... head=<sha>`
 journal line as proof, exits 1 if the head is wrong, and keeps three releases.
 Runbook, first install and journal reading: docs/ops/poller-deploy.md.
+
+## A REJECTED Data Keeper job: this repo writes the `rejected:` line (CrewOS ops, 2 Dec, standing)
+
+When Derik REJECTS a Data Keeper card (AVLIS), THIS session writes the rejection into
+docs/crew/data-queue.md, in a small PR of its own, exactly as that file's header describes:
+under the job's entry, `  - rejected: <YYYY-MM-DD> fp=<12 hex>`, with the date of the rejection and
+the fp from the `fp=` on that night's SUMMARY line (the card carries it). No fp only if the job must
+not run at all until the line is removed. Merge commit, as always. The Data Keeper cannot edit the
+queue and takes no arguments, so without this line it re-files the same job every night (receipt:
+2000-2001, Nov 8 - Dec 2, #133). A job that turns out to be already applied is ticked instead, with a
+`done:` line.
+
+SAME FOR `blocked:` (dk-skip-failed-job, Dec 4). When the Data Keeper prints `BLOCK: <job> failed 3 nights
+running ...` (its ticket quotes it), THIS session writes the quoted `  - blocked: <date> failed <n> nights (exit <code>)`
+line under that job in docs/crew/data-queue.md, in a small PR, merge commit. The script skips a blocked job
+without running it until the line is removed; remove it (small PR) once the job's script is fixed.
+
+## Crew installs go ONLY through CrewOS install cards (CrewOS ops, 7 Dec, standing)
+
+A merged change under `crew/bin/`, `crew/lib/` or `crew/agents/*/SOUL.md` is installed by CrewOS, never
+by hand: the CrewOS filer files an "Install N files for sportsvyn" card from the merge commit on main,
+Derik approves it, and replay installs. So a crew PR ends at its merge sha (merge commit, as always):
+NO hand install box, NO `cp`/`install` commands, NO file sha256s in a report. Scripts CrewOS owns
+(fixer-shell, git-ssh, sportsvyn-stats, the shared project-bin names) are never installed from this
+repo, whatever is in crew/.
 
 ## Processes on the shared droplet
 

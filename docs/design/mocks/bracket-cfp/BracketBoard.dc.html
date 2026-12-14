@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Bracket · CFP - board</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&amp;family=Rubik+Mono+One&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1A1650}a:hover{color:#000}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Rubik, sans-serif; color: #1A1650; display: flex; flex-direction: column; overflow: hidden">
+  <div style="background: #1A1650; color: #FFFFFF; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+    <span style="align-self: flex-start; font-family: 'Rubik Mono One', sans-serif; font-size: 10px; background: #D4FF00; color: #1A1650; border-radius: 99px; padding: 5px 10px">THE BRACKET · CFP</span>
+    <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 22px">BOARD</div>
+    <div style="display: flex; gap: 6px">
+      <a href="BracketPick.dc.html" style="font-size: 14px; color: #FFFFFF; border: 1px solid rgba(255,255,255,0.4); border-radius: 99px; padding: 10px 14px">Your bracket</a>
+      <span style="font-size: 14px; font-weight: 700; color: #1A1650; background: #D4FF00; border-radius: 99px; padding: 10px 14px">Board</span>
+      <span style="font-size: 14px; color: #FFFFFF; border: 1px solid rgba(255,255,255,0.4); border-radius: 99px; padding: 10px 14px">How it works</span>
+    </div>
+  </div>
+
+  <div style="padding: 12px 16px 0; display: flex; gap: 6px; flex-wrap: wrap">
+    <button type="button" aria-pressed="true" style="font-family: Rubik, sans-serif; font-size: 13px; font-weight: 700; border: 2px solid #1A1650; background: #D4FF00; color: #1A1650; border-radius: 99px; padding: 0 14px; min-height: 44px">Sportsvyn</button>
+    <button type="button" aria-pressed="false" style="font-family: Rubik, sans-serif; font-size: 13px; border: 2px solid #1A1650; background: #FFFFFF; color: #1A1650; border-radius: 99px; padding: 0 14px; min-height: 44px">Silva Family · Crew</button>
+    <button type="button" aria-pressed="false" style="font-family: Rubik, sans-serif; font-size: 13px; border: 2px solid #1A1650; background: #FFFFFF; color: #1A1650; border-radius: 99px; padding: 0 14px; min-height: 44px">Gogna Bracket</button>
+  </div>
+  <div style="padding: 8px 16px 0; font-size: 14px; font-weight: 700"><a href="LeagueCreate.dc.html">+ Start a league</a> · <a href="LeagueCreate.dc.html">Join with code</a></div>
+
+  <div style="margin: 12px 16px 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+    <div style="background: #D4FF00; border: 2px solid #1A1650; border-radius: 14px; padding: 10px 12px">
+      <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 18px">12TH</div>
+      <div style="font-size: 11px; font-weight: 700">YOU</div>
+    </div>
+    <div style="background: #F2F2F7; border-radius: 14px; padding: 10px 12px">
+      <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 18px">30</div>
+      <div style="font-size: 11px; color: #55557A">POINTS</div>
+    </div>
+    <div style="background: #F2F2F7; border-radius: 14px; padding: 10px 12px">
+      <div style="font-family: 'Rubik Mono One', sans-serif; font-size: 18px">280</div>
+      <div style="font-size: 11px; color: #55557A">BEST POSSIBLE</div>
+    </div>
+  </div>
+
+  <div style="margin: 14px 16px 0; display: grid; grid-template-columns: 28px minmax(0, 1fr) 72px 40px 40px; gap: 6px; font-family: 'Rubik Mono One', sans-serif; font-size: 8px; color: #55557A; padding-bottom: 8px; border-bottom: 1px solid #E6E6EE">
+    <span>#</span><span>PLAYER</span><span>CHAMP</span><span style="text-align: right">PTS</span><span style="text-align: right">MAX</span>
+  </div>
+  <div style="margin: 0 16px; display: flex; flex-direction: column">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+      <div style="display: grid; grid-template-columns: 28px minmax(0, 1fr) 72px 40px 40px; gap: 6px; align-items: center; padding: 11px 0; border-bottom: 1px solid #E6E6EE; background: {{r.bg}}">
+        <span style="font-weight: 700">{{r.rank}}</span>
+        <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+          <a href="BracketTree.dc.html" style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</a>
+          <span style="font-size: 11px; color: #55557A; white-space: nowrap">Title guess {{r.tb}}</span>
+        </div>
+        <span style="font-size: 12px; color: {{r.champFg}}; text-decoration: {{r.champStrike}}">{{r.champ}}</span>
+        <span style="text-align: right; font-size: 14px; font-weight: 700">{{r.pts}}</span>
+        <span style="text-align: right; font-size: 12px; color: #55557A">{{r.max}}</span>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="margin: auto 16px 16px; font-size: 12px; color: #55557A; line-height: 1.45">Tap a name to see their bracket (hidden until the lock). 10 · 20 · 40 · 80 a correct pick by round, 280 max. Under each name: their title-score guess and its total, shown after the lock (before it, only yours). Ties go to the closest total, then the closest margin; once the title game is final, the board sorts tied players by it. Every bracket is on the Sportsvyn board; leagues and crews filter it.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const rows = [
+      { rank: '1', name: '@[handle]', champ: '[#2 seed]', pts: '40', max: '280', tb: '34–27 · 61' },
+      { rank: '1', name: '@[handle]', champ: '[#1 seed]', pts: '40', max: '280', tb: '28–24 · 52' },
+      { rank: '3', name: '@[handle]', champ: '[#5 seed]', pts: '40', max: '200', dead: true, tb: '24–21 · 45' },
+      { rank: '12', name: 'You', champ: '[#1 seed]', pts: '30', max: '250', you: true, tb: '31–24 · 55' },
+      { rank: '13', name: '@[handle]', champ: '[#3 seed]', pts: '20', max: '260', tb: '38–35 · 73' },
+      { rank: '14', name: 'The_Chalk · house', champ: '[#1 seed]', pts: '20', max: '260', tb: '27–20 · 47' }
+    ].map(r => ({ ...r, bg: r.you ? '#F7FFD6' : 'transparent', champFg: r.dead ? '#B23A3A' : '#1A1650', champStrike: r.dead ? 'line-through' : 'none' }));
+    return { rows };
+  }
+}
+</script>
+</body>
+</html>
