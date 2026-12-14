@@ -19,6 +19,7 @@ import { joinByInvite, resetInvite } from '@/lib/leagues/invite';
 import { setMemberRole, removeMember, leaveLeague, setNotifyPrefs } from '@/lib/leagues/members';
 import { setBotsOn } from '@/lib/leagues/draftLink';
 import { deleteLeague } from '@/lib/leagues/leagueDelete';
+import { fireInviteEmail, resendInviteEmail, inviteTextFor } from '@/lib/leagues/inviteEmailSend';
 import { revalidatePath } from 'next/cache';
 import { ageGateRefusal } from '@/lib/auth/ageGateDb';
 
@@ -51,7 +52,10 @@ export async function createLeagueAction(formData) {
   try {
     // SCOPE (league types, part 2): 'league' (default) or 'crew'; createLeague refuses anything else.
     const scope = formData.get('scope');
-    return await createLeague(userId, formData.get('name'), settings, scope ? { scope: String(scope) } : {});
+    const res = await createLeague(userId, formData.get('name'), settings, scope ? { scope: String(scope) } : {});
+    // The invite email to the creator, written to be forwarded. Never blocks or fails the create (fireInviteEmail cannot throw).
+    if (res?.ok) await fireInviteEmail(res.leagueId);
+    return res;
   } catch {
     return { ok: false, reason: 'Could not create the league' };
   }
@@ -77,6 +81,32 @@ export async function joinInviteAction(key) {
     return await joinByInvite(userId, key);
   } catch {
     return { ok: false, reason: 'Could not join' };
+  }
+}
+
+/** The owner's "Send me the invite email" (3 a day per league). */
+export async function resendInviteEmailAction(leagueId) {
+  const userId = await uid();
+  if (userId == null) return { ok: false, reason: 'Sign in first' };
+  const ageRefused = await ageGateRefusal(userId); if (ageRefused) return ageRefused;
+  try {
+    return await resendInviteEmail(userId, Number(leagueId));
+  } catch (e) {
+    console.error('[league-invite-email] resend action failed', { message: e?.message });
+    return { ok: false, reason: 'Could not send the invite email' };
+  }
+}
+
+/** The owner's "Copy invite text": the same words as the email, as plain text. */
+export async function inviteTextAction(leagueId) {
+  const userId = await uid();
+  if (userId == null) return { ok: false, reason: 'Sign in first' };
+  const ageRefused = await ageGateRefusal(userId); if (ageRefused) return ageRefused;
+  try {
+    return await inviteTextFor(userId, Number(leagueId));
+  } catch (e) {
+    console.error('[league-invite-email] text action failed', { message: e?.message });
+    return { ok: false, reason: 'Could not read the invite text' };
   }
 }
 
