@@ -19,12 +19,13 @@
 
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { cookies } from 'next/headers';
+import { JOIN_INTENT_COOKIE, autoJoinFor, autoJoinPath, signInToJoinPath } from '@/lib/leagues/pendingInvite';
 import { auth } from '@/auth';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
 import { resolveShellMode, simViewport } from '@/lib/shell/shell';
 import { requireSignInInShell } from '@/lib/shell/signedOut';
-import { shellSigninHref } from '@/lib/shell/signinHref';
 import { invitePreview } from '@/lib/leagues/invite';
 import { REFUSALS, invitePath, parseInviteKey } from '@/lib/leagues/code';
 import { inviteLine, rulesLine, joinWindowLine, inviteChips } from '@/lib/leagues/describe';
@@ -61,6 +62,8 @@ export default async function InvitePage({ params }) {
   const session = await auth();
   const userId = session?.user?.id ?? null;
   const isShell = await resolveShellMode();
+  // THE APP, SIGNED OUT: through /go, so the choice to join is remembered across the sign-in (15 Dec).
+  if (isShell && userId == null && key) redirect(signInToJoinPath(key.value));
   requireSignInInShell({ isShell, userId, dest });
 
   const uid = userId == null ? null : Number(userId);
@@ -69,6 +72,8 @@ export default async function InvitePage({ params }) {
   // ALREADY IN (a member, or the owner opening his own link): straight to the league - its Run board when it plays
   // The Run, else the league home. Never a preview with a button, never Games (15 Dec).
   if (lg && p.already) redirect(memberLandHref(lg));
+  // THE READER ALREADY CHOSE JOIN (15 Dec): back from sign-in with this invite remembered - join now, no second tap.
+  if (lg && uid != null && !p.reason && autoJoinFor((await cookies()).get(JOIN_INTENT_COOKIE)?.value, key?.value)) redirect(autoJoinPath(key.value));
   const windowLine = lg && !p.reason && !p.already ? joinWindowLine(lg) : null;
 
   return (
@@ -101,7 +106,10 @@ export default async function InvitePage({ params }) {
             {p.reason ? (
               <p className="lv-refusal" role="status">{REFUSALS[p.reason] ?? REFUSALS.failed}.</p>
             ) : uid == null ? (
-              <a className="lv-btn lv-btn--primary lv-btn--block" href={shellSigninHref(dest, isShell)}>Sign in to join</a>
+              <>
+                <p className="lv-hero-line" data-signin-to-join><b>Join {lg.name}:</b> sign in to join</p>
+                <a className="lv-btn lv-btn--primary lv-btn--block" href={signInToJoinPath(key.value)} data-signin-join>Sign in to join</a>
+              </>
             ) : (
               <InviteJoin inviteKey={key.value} name={lg.name} landHref={lg.landHref ?? null}
                 after={lg.headline ? `Then ${lg.headline.cta.toLowerCase()}.` : null} />

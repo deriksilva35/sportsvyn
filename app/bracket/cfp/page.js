@@ -20,6 +20,7 @@
  * Picks while fewer than all the games are saved, Bracket once every game is (BracketViewToggle viewFor).
  */
 
+import GotLeagueCodeGate from '@/components/leagues/GotLeagueCodeGate';
 import { notFound, redirect } from 'next/navigation';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
@@ -65,6 +66,7 @@ export default async function BracketPickPage({ searchParams }) {
         <GlobalHeaderServer activeNav="games" />
         <div className="cf-wrap">
           <BracketHead tab="bracket" title={head.title} sub={head.sub} adminOnly={g.adminOnly} />
+          <GotLeagueCodeGate userId={g.uid} />
           <ContestsHub signedIn={g.uid != null} signinHref={g.signinHref} canEdit={data.canEdit} hasBrackets={false}
             sportsvyn={contests.sportsvyn} leagues={contests.leagues} />
         </div>
@@ -92,6 +94,7 @@ export default async function BracketPickPage({ searchParams }) {
       <div className="cf-wrap">
         <BracketHead tab="bracket" title={showTree ? 'YOUR BRACKET' : 'FILL YOUR BRACKET'} adminOnly={g.adminOnly}
           sub={data ? `${showTree ? `${made} of ${total} picked` : `Pick all ${total} games`}. Locks ${data.locksLabel}` : 'Opens when the playoff field is set.'} />
+        <GotLeagueCodeGate userId={g.uid} />
         {brackets.length ? <BracketSwitcher brackets={brackets} currentId={entryId} max={data.max} view={q.view ?? null} canEdit={data.canEdit} /> : null}
         {contests && cur?.id != null ? (
           <BracketContests key={cur.id} entryId={cur.id} name={cur.name} inSportsvyn={cur.inSportsvyn === true} leagueIds={cur.leagueIds ?? []}
