@@ -21,7 +21,7 @@ import Link from 'next/link';
 import InviteSheet from '@/components/leagues/InviteSheet';
 import LeagueDangerSheet from '@/components/leagues/LeagueDangerSheet';
 import { ShareLinkButton, MemberMenu, NotifyToggles } from '@/components/leagues/LeagueMembersControls';
-import { gameLabel, startLabel, rankPointsCopy, SPAN_LABEL, SCORING_LABEL } from '@/lib/leagues/settings';
+import { gameLabel, startLabel, rankPointsCopy, SPAN_LABEL, SCORING_LABEL, MEMBERS_PICK_DEFAULT, membersCount } from '@/lib/leagues/settings';
 import { hasStarted } from '@/lib/leagues/describe';
 import { leagueHref, LEAGUE_TABS, pickemBoardLinks } from '@/lib/leagues/nav';
 import { PICK_FORMAT_LABEL, leaguePlaysPickem, recordLine, switchOffer, pendingLine } from '@/lib/leagues/pickFormat';
@@ -336,7 +336,7 @@ export default function LeagueBoard({ league, table, uid, tab = 'standings', rai
             </span>
             <ShareLinkButton name={league.name} token={league.invite_token} code={league.join_code} />
           </div>
-          <p className="lh-kicker">{n} {n === 1 ? 'member' : 'members'} <span className="lv-note">of {league.max_members}</span></p>
+          <p className="lh-kicker">{Number(league.max_members) >= MEMBERS_PICK_DEFAULT ? membersCount(n, league.max_members) : <>{n} {n === 1 ? 'member' : 'members'} <span className="lv-note">of {league.max_members}</span></>}</p>
           {league.members.map((m) => {
             const id = Number(m.user_id);
             const role = roleOf(league, league.members, id);

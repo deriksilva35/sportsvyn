@@ -10,7 +10,7 @@
 import { revalidatePath } from 'next/cache';
 import { auth } from '@/auth';
 import { ageGateRefusal } from '@/lib/auth/ageGateDb';
-import { setLeagueScope } from '@/lib/leagues/scopeSwitch';
+import { setLeagueScope, setLeagueMaxMembers } from '@/lib/leagues/scopeSwitch';
 import { runItBack, answerInvite, nudgeMembers } from '@/lib/leagues/leagueInvites';
 import { leagueMemberIds, leagueDetail } from '@/lib/leagues/core';
 import { crewGames, crewTab, pickCrewGame } from '@/lib/leagues/crewBoard';
@@ -85,5 +85,20 @@ export async function nudgeCrewAction(leagueId, tab) {
     return res;
   } catch {
     return FAIL('Could not nudge');
+  }
+}
+
+/** Owner: Max members, 2-100, never below the members already in (lib/leagues/scopeSwitch.js). */
+export async function setLeagueMaxMembersAction(leagueId, n) {
+  const userId = await uid();
+  if (userId == null) return FAIL('Sign in first');
+  const ageRefused = await ageGateRefusal(userId); if (ageRefused) return ageRefused;
+  try {
+    const res = await setLeagueMaxMembers(userId, leagueId, n);
+    if (res.ok) { revalidatePath(`/leagues/${Number(leagueId)}`); revalidatePath(`/leagues/${Number(leagueId)}/settings`); }
+    return res;
+  } catch (e) {
+    console.error('[leagues] max members', e?.message);
+    return FAIL('Could not save that');
   }
 }

@@ -32,6 +32,7 @@ import LeagueDangerSheet from '@/components/leagues/LeagueDangerSheet';
 import { canDelete } from '@/lib/leagues/leagueDeleteRules';
 import { ShareLinkButton } from '@/components/leagues/LeagueMembersControls';
 import InviteEmailButtons from '@/components/leagues/InviteEmailButtons';
+import MaxMembersSetting from '@/components/leagues/MaxMembersSetting';
 import '../../../games/games.css';
 import '../../leagues.css';
 import '../../leaguesV1.css';
@@ -95,6 +96,11 @@ export default async function LeagueSettingsPage({ params }) {
             <p className="lv-note">The invite email is written to be forwarded: the link, the code and how each game plays.</p>
             <InviteEmailButtons leagueId={lg.id} />
           </section>
+          {lg.kind === 'games' ? (
+            <section className="lv-card" aria-label="Max members">
+              <MaxMembersSetting leagueId={lg.id} value={lg.max_members} members={lg.members.length} />
+            </section>
+          ) : null}
           <section className="lv-card" aria-label="Members">
             <span className="lv-field">Members &middot; {lg.members.length}</span>
             {lg.members.map((m) => (
