@@ -12,9 +12,20 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import CfpLeagueActions from '../run/cfp/CfpLeagueActions.js';
 import { rankText } from '../../lib/run/rankText.js';
+import { boardCookieLine } from '../../lib/boards/defaultBoard.js';
 
-export default function BoardsControl({ boards = [], currentKey = 'sportsvyn', sport = 'cfb', signedIn = false, signinHref = '/signin' }) {
+export default function BoardsControl({ boards = [], currentKey = 'sportsvyn', sport = 'cfb', signedIn = false, signinHref = '/signin', game = null }) {
   const [open, setOpen] = useState(false);
+  // REMEMBER THE BOARD THEY CHOSE (15 Dec): a ?league= in the URL is a choice; the next visit opens on it.
+  useEffect(() => {
+    if (!game) return;
+    try {
+      const line = boardCookieLine(game, sport, new URLSearchParams(window.location.search).get('league'));
+      if (line) document.cookie = line;
+    } catch (e) {
+      console.warn('[boards control] remember', e?.message);
+    }
+  }, [game, sport, currentKey]);
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };

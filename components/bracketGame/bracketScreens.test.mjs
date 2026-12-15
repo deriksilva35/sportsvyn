@@ -109,11 +109,12 @@ test('board: the Run\'s YOUR BOARDS control, tiles, columns, house mark, struck 
   assert.match(h, /<b>2nd<\/b><span>You<\/span>/);
   assert.match(h, /<b>30<\/b><span>Points<\/span>/);
   assert.match(h, /<b>250<\/b><span>Best possible<\/span>/);
-  assert.match(h, /<span>#<\/span><span>PLAYER<\/span><span>CHAMP<\/span>/);
+  assert.match(h, /<span>#<\/span><span>PLAYER<\/span><span class="ch">CHAMP<\/span>/);
   assert.match(h, /<em>The_Chalk<small> · house<\/small><\/em>/);
   assert.match(h, /class="ch out">Utah</, 'an eliminated champ is struck red');
   assert.match(h, /class="ch">Georgia</);
-  assert.match(h, /<em>You<\/em>/, 'the reader is "You"');
+  // 15 Dec: the reader's row names them - "me (you)", not a bare "You".
+  assert.match(h, /<em>me \(you\)<\/em>/, 'the reader is "<handle> (you)"');
 });
 
 test('board: a row is a link only when the server sent an href; the tiebreak line only when the server sent a guess', () => {

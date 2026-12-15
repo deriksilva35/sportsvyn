@@ -19,7 +19,9 @@ import { previewColumns, previewRoundsLeft } from '@/lib/run/leagueView';
 import { sql } from '@/lib/db';
 import { settledRounds } from '@/lib/run/create';
 import { leagueMemberJoins } from '@/lib/leagues/core';
-import { boardScope } from '@/lib/leagues/boardScope';
+import { boardScope, resolveBoard } from '@/lib/leagues/boardScope';
+import { cookies } from 'next/headers';
+import { boardCookieName } from '@/lib/boards/defaultBoard';
 import { runBoardOptions } from '@/lib/run/boardRanks';
 import { cfpShort, CFP_SPORT } from '@/lib/run/cfpView';
 import { runSport, seasonNowFor } from '@/lib/run/sports';
@@ -55,7 +57,9 @@ export default async function CfpBoardPage({ searchParams, sport = CFP_SPORT }) 
   const season = g.season ?? seasonNowFor(sport, now);
   // THE RUN'S LEAGUES FOR THIS SPORT (game 'run', sport cfb|nfl): a crew, or a league that plays this Run.
   // A ?league= that is not on that list is no board at all (404).
-  const { leagues, picked, memberIds, missing } = await boardScope(g.uid, q.league ?? null, { game: 'run', sport });
+  // THE DEFAULT BOARD (15 Dec): the link, else the remembered choice, else the newest private league, else Sportsvyn.
+  const choice = await resolveBoard(g.uid, q.league ?? null, { game: 'run', sport, remembered: (await cookies()).get(boardCookieName('run', sport))?.value });
+  const { leagues, picked, memberIds, missing } = await boardScope(g.uid, choice.param, { game: 'run', sport, known: choice.leagues });
   if (missing) notFound();
   const joinedAt = picked ? await leagueMemberJoins(picked.id).catch((e) => { console.error("[run board] member joins", e?.message); return null; }) : null;
   const [live, done, tests] = await Promise.all([

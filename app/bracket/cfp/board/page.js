@@ -6,6 +6,9 @@
  * bracket - is what the engine's bracketBoard sent: another reader's only after the lock.
  */
 
+import { cookies } from 'next/headers';
+import { resolveBoard } from '@/lib/leagues/boardScope';
+import { boardCookieName } from '@/lib/boards/defaultBoard';
 import { notFound } from 'next/navigation';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
@@ -28,7 +31,9 @@ export default async function BracketBoardPage({ searchParams }) {
   const g = await bracketGate('/bracket/cfp/board');
   const now = new Date();
   const contest = await readContest(now);
-  const b = contest ? await loadBoard(g, contest, q.league ?? null, now) : null;
+  // THE DEFAULT BOARD (15 Dec): the link, else the remembered choice, else the newest private league, else Sportsvyn.
+  const choice = await resolveBoard(g.uid, q.league ?? null, { game: 'bracket', sport: 'cfb', remembered: (await cookies()).get(boardCookieName('bracket', 'cfb'))?.value });
+  const b = contest ? await loadBoard(g, contest, choice.param, now) : null;
   if (b?.missing) notFound();
 
   return (

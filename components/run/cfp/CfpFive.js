@@ -37,7 +37,7 @@ export default function CfpFive({
           <span>{byeStrip.text}</span><i aria-hidden="true">&#8250;</i>
         </Link>
       ) : null}
-      <BoardsControl boards={boards} currentKey={league != null ? `league-${league}` : 'sportsvyn'} sport={sport} signedIn={signedIn} signinHref={signinHref} />
+      <BoardsControl boards={boards} currentKey={league != null ? `league-${league}` : 'sportsvyn'} sport={sport} signedIn={signedIn} signinHref={signinHref} game="run" />
       {children}
       <div className="cf-sec">
         <h2>{roundLabel ?? 'Your six'}</h2>

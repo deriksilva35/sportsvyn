@@ -9,6 +9,7 @@
 import Link from 'next/link';
 import BoardsControl from '../../boards/BoardsControl.js';
 import { lineupHref, boardRoundHref } from '../../../lib/run/lineupView.js';
+import { youName, phoneRoundLine } from '../../../lib/boards/phoneRows.js';
 
 const ordinal = (n) => {
   const s = ['th', 'st', 'nd', 'rd']; const v = n % 100;
@@ -33,7 +34,7 @@ export default function CfpBoard({ rows = [], columns = [], boards = [], picked 
   const shown = me && !top.includes(me) ? [...top, me] : top;
   return (
     <>
-      <BoardsControl boards={boards} currentKey={picked ? `league-${picked.id}` : 'sportsvyn'} sport={sport}
+      <BoardsControl boards={boards} currentKey={picked ? `league-${picked.id}` : 'sportsvyn'} sport={sport} game="run"
         signedIn={viewerId != null} signinHref={signinHref} />
 
       <div className="cf-tiles">
@@ -62,7 +63,9 @@ export default function CfpBoard({ rows = [], columns = [], boards = [], picked 
             <Link className="cf-rk-go" data-lineup-link href={lineupHref({ base, entry: r.userId, round, league })}
               aria-label={`${String(r.userId) === String(viewerId) ? 'Your' : `${r.handle}'s`} lineup`} />
             <span className="n">{r.rank}</span>
-            <span className="h"><em>{String(r.userId) === String(viewerId) ? 'you' : r.handle}</em>{r.house ? <small> · house</small> : null}
+            <span className="h"><span className="cf-rk-nm"><em>{String(r.userId) === String(viewerId) ? youName(r.handle) : r.handle}</em>{r.house ? <small> · house</small> : null}</span>
+              {/* THE PHONE'S ROUND LINE (<600px): the columns, folded under the name. */}
+              <small className="cf-rk-ph" data-round-line="1">{phoneRoundLine(columns, r.rounds)}</small>
               {String(r.userId) === String(viewerId) ? <Link className="cf-rk-six" data-your-six href={base}>Your six</Link> : null}</span>
             {columns.map((c) => (
               <span key={c.round} className={`c${liveRound === c.round && r.rounds?.[c.round]?.kind === 'live' ? ' live' : ''}`}>{cell(r.rounds?.[c.round])}</span>

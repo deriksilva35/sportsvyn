@@ -1,14 +1,149 @@
 {
   "changes": [
     {
-      "file": "components/games/play.css",
-      "key": "@media (min-width: 720px) .pl-fb-row { flex-wrap }",
+      "file": "app/bracket/cfp/bracket.css",
+      "key": ".bk-rk-ph { display }",
+      "after": "none"
+    },
+    {
+      "file": "app/bracket/cfp/bracket.css",
+      "key": "@media (max-width: 599px) .bk-rk .who .bk-rk-ph { display }",
+      "after": "block"
+    },
+    {
+      "file": "app/bracket/cfp/bracket.css",
+      "key": "@media (max-width: 599px) .bk-rk .who em { overflow }",
+      "after": "visible"
+    },
+    {
+      "file": "app/bracket/cfp/bracket.css",
+      "key": "@media (max-width: 599px) .bk-rk .who em { overflow-wrap }",
+      "after": "anywhere"
+    },
+    {
+      "file": "app/bracket/cfp/bracket.css",
+      "key": "@media (max-width: 599px) .bk-rk .who em { white-space }",
+      "after": "normal"
+    },
+    {
+      "file": "app/bracket/cfp/bracket.css",
+      "key": "@media (max-width: 599px) .bk-rk > .ch, .bk-rk > .mx { display }",
+      "after": "none"
+    },
+    {
+      "file": "app/bracket/cfp/bracket.css",
+      "key": "@media (max-width: 599px) .bk-rk { grid-template-columns }",
+      "after": "26px minmax(0,1fr) 44px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk .cf-rk-nm { align-items }",
+      "after": "baseline"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk .cf-rk-nm { display }",
+      "after": "flex"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk .cf-rk-nm { min-width }",
+      "after": "0"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk .h { overflow }",
+      "after": "hidden"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-ph { display }",
+      "after": "none"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-six { max-width }",
+      "after": "100%"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-six { overflow }",
+      "after": "hidden"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-six { text-overflow }",
+      "after": "ellipsis"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk .cf-rk-nm { flex-wrap }",
       "after": "wrap"
     },
     {
-      "file": "components/games/play.css",
-      "key": "@media (min-width: 720px) .pl-fb-d { flex }",
-      "after": "1 1 max-content"
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk .h em { overflow }",
+      "after": "visible"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk .h em { overflow-wrap }",
+      "after": "anywhere"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk .h em { white-space }",
+      "after": "normal"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk .h { align-items }",
+      "after": "flex-start"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk .h { flex-direction }",
+      "after": "column"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk .h { gap }",
+      "after": "2px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk > .c { display }",
+      "after": "none"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk { grid-template-columns }",
+      "after": "26px minmax(0,1fr) 52px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk-ph { color }",
+      "after": "#666666"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk-ph { display }",
+      "after": "block"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk-ph { font-size }",
+      "after": "11px"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk-ph { font-weight }",
+      "after": "500"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk-ph { line-height }",
+      "after": "1.3"
     }
   ]
 }

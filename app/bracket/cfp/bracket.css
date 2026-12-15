@@ -124,3 +124,13 @@
   .bk-bx .ab { display: none; }
   .bk-tree-hd { font-size: 10px; }
 }
+
+/* THE BOARD ON A PHONE (15 Dec): # · player · PTS. The full handle wraps; CHAMP and MAX fold into one small line
+   under the name (lib/boards/phoneRows.js). The full table stays at 600px and up. */
+.bk-rk-ph { display: none; }
+@media (max-width: 599px) {
+  .bk-rk { grid-template-columns: 26px minmax(0, 1fr) 44px; }
+  .bk-rk > .ch, .bk-rk > .mx { display: none; }
+  .bk-rk .who em { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+  .bk-rk .who .bk-rk-ph { display: block; }
+}
