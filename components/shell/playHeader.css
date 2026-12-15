@@ -18,7 +18,7 @@
 header.gh.gh--app.gh--play {
   position: relative;
   flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-  padding: calc(14px + env(safe-area-inset-top)) 64px 12px;
+  padding: calc(14px + env(safe-area-inset-top)) calc(64px + env(safe-area-inset-right)) 12px calc(64px + env(safe-area-inset-left));
   font-size: 25px;
 }
 .gh--play .gh-app-mark { display: block; flex: 0 0 auto; }
@@ -34,7 +34,7 @@ header.gh.gh--app.gh--play {
 }
 .gh--play .gh-app-me,
 .gh--play .gh-app-signin {
-  position: absolute; right: 16px;
+  position: absolute; right: calc(16px + env(safe-area-inset-right));
   top: calc(50% + env(safe-area-inset-top) / 2);
   transform: translateY(-50%);
   margin: 0;

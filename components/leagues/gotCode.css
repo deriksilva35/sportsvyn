@@ -4,6 +4,6 @@
 .glc-h { font: 700 14px/1.2 var(--tok-font-body); }
 .glc-x { width: 36px; height: 36px; margin: -8px -8px -8px 0; border: 0; background: none; color: var(--arcade-muted); font-size: 20px; cursor: pointer; }
 .glc-row { display: flex; gap: 8px; margin-top: 8px; }
-.glc-in { flex: 1 1 auto; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 2px solid var(--arcade-line); border-radius: 10px; background: var(--arcade-page); color: var(--arcade-ink); font: 500 16px var(--tok-font-mono); letter-spacing: 0.12em; text-transform: uppercase; }
-.glc-go { flex: 0 0 auto; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--arcade-primary); color: var(--arcade-on-primary); font: 700 13px var(--tok-font-mono); letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+.glc-in { flex: 1 1 auto; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 2px solid var(--arcade-line); border-radius: 10px; background: var(--arcade-page); color: var(--arcade-ink); font: 500 16px var(--font-jetbrains-mono), ui-monospace, monospace; letter-spacing: 0.12em; text-transform: uppercase; }
+.glc-go { flex: 0 0 auto; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--arcade-primary); color: var(--arcade-on-primary); font: 700 13px var(--font-jetbrains-mono), ui-monospace, monospace; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
 .glc-err { margin: 8px 0 0; color: var(--arcade-live); font: 500 13px var(--tok-font-body); }

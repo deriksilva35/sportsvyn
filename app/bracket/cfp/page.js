@@ -20,6 +20,7 @@
  * Picks while fewer than all the games are saved, Bracket once every game is (BracketViewToggle viewFor).
  */
 
+import { resolveShellMode, simViewport } from '@/lib/shell/shell';
 import GotLeagueCodeGate from '@/components/leagues/GotLeagueCodeGate';
 import { notFound, redirect } from 'next/navigation';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
@@ -43,6 +44,12 @@ import './join.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'The Bracket · CFP - Sportsvyn' };
+
+
+// Shell mode opts into viewport-fit:cover so the safe-area insets resolve (15 Dec, the Duo); the web keeps the root viewport.
+export async function generateViewport() {
+  return simViewport(await resolveShellMode());
+}
 
 export default async function BracketPickPage({ searchParams }) {
   const g = await bracketGate('/bracket/cfp');

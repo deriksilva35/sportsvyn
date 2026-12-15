@@ -11,6 +11,7 @@
  * After the lock there is nothing to join: the board.
  */
 
+import { resolveShellMode, simViewport } from '@/lib/shell/shell';
 import { notFound, redirect } from 'next/navigation';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
@@ -29,6 +30,12 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Contests · The Bracket · CFP - Sportsvyn' };
 
 import { joinedBannerText } from '@/lib/leagues/joinedBanner';
+
+
+// Shell mode opts into viewport-fit:cover so the safe-area insets resolve (15 Dec, the Duo); the web keeps the root viewport.
+export async function generateViewport() {
+  return simViewport(await resolveShellMode());
+}
 
 export default async function BracketJoinPage({ searchParams }) {
   const g = await bracketGate('/bracket/cfp/join');

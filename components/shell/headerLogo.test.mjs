@@ -59,7 +59,9 @@ test('THE LEFT EDGE IS THE PLAY TITLE\'S, derived from the /games sheets', () =>
   const chrome = css('components/site-chrome.css');
   assert.equal(decl(ruleBody(chrome, 'header.gh'), 'padding-left'), 'var(--sv-header-left)');
   const app = css('components/shell/apptab.css');
-  assert.equal(decl(ruleBody(app, '.gh.gh--app'), 'padding-left'), 'var(--sv-header-left)');
+  // 15 Dec (the Duo): the app header pays a left safe-area inset only when it is wider than the gutter.
+  assert.equal(decl(ruleBody(app, '.gh.gh--app'), 'padding-left'), 'max(var(--sv-header-left), env(safe-area-inset-left))');
+  assert.equal(decl(ruleBody(app, '.gh.gh--app'), 'padding-right'), 'calc(16px + env(safe-area-inset-right))');
 });
 
 test('THE APP MARK IS LEFT, NOT CENTRED: space-between, the chip in the flow', () => {

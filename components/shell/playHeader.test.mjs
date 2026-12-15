@@ -56,7 +56,8 @@ test('THE GEOMETRY: centred column, ~34px mark, safe-area top, right edge pinned
   assert.equal(decl(head, 'flex-direction'), 'column');
   assert.equal(decl(head, 'align-items'), 'center');
   assert.equal(decl(head, 'position'), 'relative');
-  assert.match(decl(head, 'padding'), /^calc\(14px \+ env\(safe-area-inset-top\)\) 64px 12px$/);
+  // 15 Dec (the Duo): the sides pay their safe-area insets too, so the status pill never sits on the avatar.
+  assert.match(decl(head, 'padding'), /^calc\(14px \+ env\(safe-area-inset-top\)\) calc\(64px \+ env\(safe-area-inset-right\)\) 12px calc\(64px \+ env\(safe-area-inset-left\)\)$/);
   const px = Number(decl(head, 'font-size').replace('px', ''));
   assert.ok(Math.abs(px * WORDMARK_EM - 34) <= 1, `mark is ${px * WORDMARK_EM}px tall`);
   const tag = rule(sheet, '.gh--play .gh-play-tag');
@@ -66,7 +67,7 @@ test('THE GEOMETRY: centred column, ~34px mark, safe-area top, right edge pinned
   assert.equal(decl(tag, 'color'), 'var(--tok-muted)');
   const right = rule(sheet, '.gh--play .gh-app-signin');
   assert.equal(decl(right, 'position'), 'absolute');
-  assert.equal(decl(right, 'right'), '16px');
+  assert.equal(decl(right, 'right'), 'calc(16px + env(safe-area-inset-right))');
   assert.equal(decl(right, 'top'), 'calc(50% + env(safe-area-inset-top) / 2)');
   assert.match(sheet, /\.gh--play \.gh-app-me,\s*\.gh--play \.gh-app-signin\s*\{/, 'avatar and SIGN IN share the pin');
   assert.equal(decl(rule(sheet, '.gh--play .gh-app-me .in'), 'width'), '44px');
