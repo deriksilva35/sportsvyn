@@ -32,6 +32,10 @@ import LobbyMain from '@/components/games/LobbyMain';
 import LeagueInviteCards from '@/components/leagues/LeagueInviteCards';
 import { invitesFor } from '@/lib/leagues/leagueInvites';
 import { normalizeChip } from '@/lib/games/lobby';
+import CoinStrip from '@/components/coins/CoinStrip';
+import { coinsEnabled, coinsLaunchMode } from '@/lib/coins/mint';
+import { drumView } from '@/lib/coins/drum';
+import '@/components/coins/coins.css';
 import './games.css';
 import './lobbyV3.css';
 
@@ -62,6 +66,8 @@ export default async function GamesPage({ searchParams }) {
   // reader is in (sv_tz), so its first paint names the same zone as its times.
   const tz = await readViewerTz();
   const v = await lobbyV3(userId, { chip, boardKey, sport: sp.sport, tz, route: '/games' }).catch(pageCatch('lobby-v3', { route: '/games', uid: userId }));
+  // THE COIN STRIP (coins-2 B4): flag on, signed in; a failed read hides it, never the lobby.
+  const coins = coinsEnabled() && userId != null ? await drumView({ userId }).catch(pageCatch('coin-strip', { route: '/games', uid: userId }, null)) : null;
 
   // LEAGUE INVITES (league types, part 2): a run-it-back invite or a crew nudge sits at the top of Play until
   // answered or its game locks. In-app only. Before migration 158 this reads nothing and renders nothing.
@@ -72,7 +78,7 @@ export default async function GamesPage({ searchParams }) {
       <GlobalHeaderServer activeNav="games" />
       {/* THE LOBBY'S DRAWING IS SHARED with / under the arcade theme (tue-3,
           components/games/LobbyMain); the guard and the read above stay here. */}
-      <LobbyMain v={v} chip={chip} userId={userId} isShell={isShell} top={cards.length ? <LeagueInviteCards cards={cards} skin="lg" /> : null} />
+      <LobbyMain v={v} chip={chip} userId={userId} isShell={isShell} top={cards.length ? <LeagueInviteCards cards={cards} skin="lg" /> : null} strip={coins ? <CoinStrip view={coins} launch={coinsLaunchMode()} /> : null} />
       <SiteFooter />
     </>
   );

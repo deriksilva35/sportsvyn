@@ -1,104 +1,14 @@
 {
   "changes": [
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-filters .cf-chips { flex }",
-      "after": "1 1 auto"
+      "file": "components/shell/apptab.css",
+      "key": "html[data-appbar]:not([data-clock]) :is( .trk-tabs, .dv-ft, .wkv-bar, .sbd-ft, .sbd-toast, .sx-ft, .e5-lockbar, .lv-bar, .sb-row.you, .nd-bar, .bc-list ) { bottom }",
+      "after": null
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-filters .cf-chips { min-width }",
-      "after": "0"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-filters .cf-chips { padding-bottom }",
-      "after": "0"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-filters { align-items }",
-      "after": "flex-start"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-filters { display }",
-      "after": "flex"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-filters { gap }",
-      "after": "8px"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-filters { margin }",
-      "after": "0 0 8px"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-select { background }",
-      "after": "#ffffff"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-select { border }",
-      "after": "1.5px solid #1a1650"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-select { border-radius }",
-      "after": "99px"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-select { color }",
-      "after": "#1a1650"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-select { flex }",
-      "after": "0 0 auto"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-select { font }",
-      "after": "700 13px ?--font-rubik,sans-serif"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-select { max-width }",
-      "after": "140px"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-select { padding }",
-      "after": "7px 10px"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-toggles { display }",
-      "after": "flex"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-toggles { flex-wrap }",
-      "after": "wrap"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-toggles { gap }",
-      "after": "4px 18px"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (max-width: 719px) .cf-filters .cf-chips { -webkit-mask-image }",
-      "after": "linear-gradient(to right,#ffffff calc(100% - 24px),transparent)"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (max-width: 719px) .cf-filters .cf-chips { mask-image }",
-      "after": "linear-gradient(to right,#ffffff calc(100% - 24px),transparent)"
+      "file": "components/shell/apptab.css",
+      "key": "html[data-appbar]:not([data-clock]) :is( .trk-tabs, .dv-ft, .wkv-bar, .sbd-ft, .sbd-toast, .sx-ft, .e5-lockbar, .lv-bar, .sb-row.you, .nd-bar, .bc-list, .cn-bar ) { bottom }",
+      "after": "calc(calc(63px + env(safe-area-inset-bottom)) + 0px)"
     }
   ]
 }
