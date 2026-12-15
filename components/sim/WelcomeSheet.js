@@ -31,7 +31,7 @@
 // useSyncExternalStore, not useState+useEffect: the server has no localStorage,
 // the client does, and getServerSnapshot returning "welcomed" keeps the sheet out
 // of the SSR HTML entirely - so a returning user never sees it flash before an
-// effect removes it. Same reasoning as components/appstore/AppBanner.js, and it
+// effect removes it. Same reasoning as components/appstore/GetTheAppBar.js, and it
 // avoids the setState-in-effect this repo lints as an error.
 //
 // THE SECONDARY IS A ROUTE, NOT A PURCHASE. "Set up the Tracker" dismisses and

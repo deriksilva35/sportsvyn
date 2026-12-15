@@ -8,7 +8,6 @@ import SimTabBar from '@/components/sim/SimTabBar';
 import SignOutButton from '@/components/sim/SignOutButton';
 import DeleteAccount from '@/components/sim/DeleteAccount';
 import ShellPersist from '@/components/sim/ShellPersist';
-import GetTheAppBanner from '@/components/appstore/GetTheAppBanner';
 import { resolveShellMode, simViewport } from '@/lib/shell/shell';
 import NotificationsRow from '@/components/push/NotificationsRow';
 import { sql } from '@/lib/db';
@@ -68,7 +67,6 @@ export default async function SimAccount({ searchParams }) {
       </HideInShell>
 
       <main className="sim-wrap">
-        <GetTheAppBanner shell={isShell} />
         <div className="sim-kicker">Account</div>
         <div className="acct">
           <div className="acct-row"><span className="k">Email</span><span className="v">{email}</span></div>

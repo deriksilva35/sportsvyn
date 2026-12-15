@@ -18,7 +18,6 @@ import HideInShell from '@/components/shell/HideInShell';
 import Attribution from '@/components/sim/Attribution';
 import SimTabBar from '@/components/sim/SimTabBar';
 import ShellPersist from '@/components/sim/ShellPersist';
-import GetTheAppBanner from '@/components/appstore/GetTheAppBanner';
 import TrackerStart from '@/components/sim/TrackerStart';
 import { parseTrackerHandoff } from '@/lib/fantasy/handoff';
 import YourDrafts from '@/components/sim/YourDrafts';
@@ -120,7 +119,6 @@ export default async function TrackerTab({ searchParams }) {
       </HideInShell>
 
       <main className="sim-wrap">
-        <GetTheAppBanner shell={isShell} />
 
         {/* THE OPEN ROOM LEADS, when you arrived here deliberately. This is
             what makes the breadcrumb a real exit rather than a loop: you can

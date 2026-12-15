@@ -46,7 +46,6 @@
   "components/Countdown.js": 1,
   "components/admin/PublishTopicDraftButton.js": 2,
   "components/alerts/alerts.css": 10,
-  "components/appstore/app-banner.css": 4,
   "components/daily/DailyRoom.js": 1,
   "components/daily/season/SeasonBoard.js": 2,
   "components/daily/season/seasonBoard.css": 11,
