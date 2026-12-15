@@ -33,10 +33,10 @@ export default function RunJoinStep({ base = '/run/cfp', contestId, league, inSp
     router.push(sixHref(base, { league: league.id }));
   }
 
-  const opt = (key, title, sub) => (
+  const opt = (key, title, sub, { recommended = false } = {}) => (
     <label className={`jf-opt${mode === key ? ' on' : ''}`} data-join-opt={key}>
       <input type="radio" name="six" checked={mode === key} onChange={() => { setMode(key); setMsg(null); }} />
-      <span><b>{title}</b><small>{sub}</small></span>
+      <span><b>{title}{recommended ? <em className="jf-rec" data-recommended="1">RECOMMENDED</em> : null}</b><small>{sub}</small></span>
     </label>
   );
 
@@ -51,7 +51,7 @@ export default function RunJoinStep({ base = '/run/cfp', contestId, league, inSp
       <div className="jf-opts">
         {opt('linked', 'Same six as my Sportsvyn contest', inSportsvyn && svFilled
           ? `${svFilled} of 6 set. Edits there show here too.`
-          : 'Your Sportsvyn six, played here too. Edits show in both.')}
+          : 'Your Sportsvyn six, played here too. Edits show in both.', { recommended: true })}
         {opt('own', 'Pick a different six', 'A six just for this league, with its own burned list.')}
       </div>
       <p className="jf-counts jf-foot" data-counts-line="1">{COUNTS_LINE}</p>

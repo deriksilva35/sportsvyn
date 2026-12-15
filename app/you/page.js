@@ -14,12 +14,18 @@ import You from '@/components/you/You';
 import { youView } from '@/lib/you/reads';
 import { auth } from '@/auth';
 import { readViewerTz } from '@/lib/gridiron/serverTz';
-import { resolveShellMode } from '@/lib/shell/shell';
+import { resolveShellMode, simViewport } from '@/lib/shell/shell';
 import { shellSigninHref } from '@/lib/shell/signinHref';
 import '@/components/gridiron/gridiron.css';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'You - Sportsvyn', robots: { index: false, follow: false } };
+
+
+// Shell mode opts into viewport-fit:cover so the safe-area insets resolve (15 Dec, the Duo); the web keeps the root viewport.
+export async function generateViewport() {
+  return simViewport(await resolveShellMode());
+}
 
 export default async function YouPage() {
   const [session, tz, isShell] = await Promise.all([
