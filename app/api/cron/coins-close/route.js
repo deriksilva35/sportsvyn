@@ -18,7 +18,7 @@ import { withAdvisoryLock } from '@/lib/pollers/lock';
 import { recordRun, recordDecision } from '@/lib/pollers/runRecorder';
 import { maybeAlert } from '@/lib/pollers/alerts';
 import { coinsEnabled, coinsDrawEnabled } from '@/lib/coins/mint';
-import { runClose } from '@/lib/coins/close';
+import { runClose, openCurrentWeek } from '@/lib/coins/close';
 import { makeResultsSender } from '@/lib/coins/resultsEmail';
 import { notifyPersonalized } from '@/lib/push/notify';
 
@@ -26,6 +26,17 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
 const SOURCE = 'coins-close';
+
+/** Open the current week; a failure is alerted, never thrown - the drawing's own result still stands. */
+async function openWeek() {
+  try {
+    return await openCurrentWeek();
+  } catch (e) {
+    console.error('[coins-close] week open failed', e?.message);
+    await maybeAlert(sql, { source: SOURCE, subject: '[coins-close] the new coin week did not open', body: String(e?.message ?? e) });
+    return null;
+  }
+}
 
 export async function GET(request) {
   if (!cronAuthorized(request)) return new Response('Unauthorized', { status: 401 });
@@ -35,9 +46,11 @@ export async function GET(request) {
   }
   if (!coinsDrawEnabled()) {
     // LAUNCH MODE: the meter runs, the drawing does not. No week closes, nothing is auto-dropped or drawn.
-    console.log('[coins-close] COINS_DRAW is not on: launch mode, the drawing is off - no-op');
-    await recordDecision(sql, { source: SOURCE, kind: 'skipped-draw-off', summary: {} });
-    return Response.json({ decision: 'skipped-draw-off' });
+    // The week still opens here, at 09:00 PT - not at the next hourly mint (15 Dec).
+    const week = await openWeek();
+    console.log(`[coins-close] COINS_DRAW is not on: launch mode, the drawing is off - no-op; week open: ${week?.id ?? 'FAILED'}`);
+    await recordDecision(sql, { source: SOURCE, kind: 'skipped-draw-off', summary: { week: week?.id ?? null } });
+    return Response.json({ decision: 'skipped-draw-off', week: week?.id ?? null });
   }
   const outcome = await withAdvisoryLock('coins', async () => recordRun(sql, {
     source: SOURCE, kind: 'run',
@@ -47,6 +60,8 @@ export async function GET(request) {
     await recordDecision(sql, { source: SOURCE, kind: 'skipped-locked', summary: {} });
     return Response.json({ decision: 'skipped-locked' });
   }
+  // Whatever the drawing did (drawn, nothing to close, failed), the current week is open after this run.
+  await openWeek();
   const res = outcome.result;
   const s = res.summary ?? {};
   if (!res.ok) await maybeAlert(sql, { source: SOURCE, subject: '[coins-close] the drawing failed', body: String(res.error ?? '') });
