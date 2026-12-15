@@ -1,14 +1,109 @@
 {
   "changes": [
     {
-      "file": "components/games/play.css",
-      "key": "@media (min-width: 720px) .pl-fb-row { flex-wrap }",
-      "after": "wrap"
+      "file": "app/bracket/cfp/join.css",
+      "key": ".jf-rec { background }",
+      "after": "#d4ff00"
     },
     {
-      "file": "components/games/play.css",
-      "key": "@media (min-width: 720px) .pl-fb-d { flex }",
-      "after": "1 1 max-content"
+      "file": "app/bracket/cfp/join.css",
+      "key": ".jf-rec { border-radius }",
+      "after": "999px"
+    },
+    {
+      "file": "app/bracket/cfp/join.css",
+      "key": ".jf-rec { color }",
+      "after": "#0e0b2b"
+    },
+    {
+      "file": "app/bracket/cfp/join.css",
+      "key": ".jf-rec { display }",
+      "after": "inline-block"
+    },
+    {
+      "file": "app/bracket/cfp/join.css",
+      "key": ".jf-rec { font }",
+      "after": "700 9px/1.3 ?--font-rubik-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "app/bracket/cfp/join.css",
+      "key": ".jf-rec { font-style }",
+      "after": "normal"
+    },
+    {
+      "file": "app/bracket/cfp/join.css",
+      "key": ".jf-rec { letter-spacing }",
+      "after": ".08em"
+    },
+    {
+      "file": "app/bracket/cfp/join.css",
+      "key": ".jf-rec { margin-left }",
+      "after": "8px"
+    },
+    {
+      "file": "app/bracket/cfp/join.css",
+      "key": ".jf-rec { padding }",
+      "after": "2px 7px"
+    },
+    {
+      "file": "app/bracket/cfp/join.css",
+      "key": ".jf-rec { vertical-align }",
+      "after": "2px"
+    },
+    {
+      "file": "components/shell/apptab.css",
+      "key": ".apptab { box-sizing }",
+      "after": "border-box"
+    },
+    {
+      "file": "components/shell/apptab.css",
+      "key": ".apptab { margin }",
+      "after": null
+    },
+    {
+      "file": "components/shell/apptab.css",
+      "key": ".apptab { max-width }",
+      "after": null
+    },
+    {
+      "file": "components/shell/apptab.css",
+      "key": ".apptab { padding-left }",
+      "after": "max(calc(4px + env(safe-area-inset-left)),calc((100% - 640px) / 2))"
+    },
+    {
+      "file": "components/shell/apptab.css",
+      "key": ".apptab { padding-right }",
+      "after": "max(calc(4px + env(safe-area-inset-right)),calc((100% - 640px) / 2))"
+    },
+    {
+      "file": "components/shell/apptab.css",
+      "key": ".gh.gh--app { padding-left }",
+      "after": "max(max(32px,calc((100% - 960px) / 2 + 32px)),env(safe-area-inset-left))"
+    },
+    {
+      "file": "components/shell/apptab.css",
+      "key": ".gh.gh--app { padding-right }",
+      "after": "calc(16px + env(safe-area-inset-right))"
+    },
+    {
+      "file": "components/shell/playHeader.css",
+      "key": ".gh--play .gh-app-me, .gh--play .gh-app-signin { right }",
+      "after": "calc(16px + env(safe-area-inset-right))"
+    },
+    {
+      "file": "components/shell/playHeader.css",
+      "key": "header.gh.gh--app.gh--play { padding }",
+      "after": "calc(14px + env(safe-area-inset-top)) calc(64px + env(safe-area-inset-right)) 12px calc(64px + env(safe-area-inset-left))"
+    },
+    {
+      "file": "components/leagues/gotCode.css",
+      "key": ".glc-go { font }",
+      "after": "700 13px ?--font-jetbrains-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "components/leagues/gotCode.css",
+      "key": ".glc-in { font }",
+      "after": "500 16px ?--font-jetbrains-mono,ui-monospace,monospace"
     }
   ]
 }

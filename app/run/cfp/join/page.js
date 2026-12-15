@@ -9,6 +9,7 @@
  * page is not part of the game: it sends the reader to Your six as before (?joined= keeps its banner).
  */
 
+import { resolveShellMode, simViewport } from '@/lib/shell/shell';
 import { notFound, redirect } from 'next/navigation';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
@@ -27,6 +28,12 @@ import { joinedBannerText } from '@/lib/leagues/joinedBanner';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Join · The Run · CFP - Sportsvyn' };
+
+
+// Shell mode opts into viewport-fit:cover so the safe-area insets resolve (15 Dec, the Duo); the web keeps the root viewport.
+export async function generateViewport() {
+  return simViewport(await resolveShellMode());
+}
 
 export default async function RunJoinPage({ searchParams, sport = CFP_SPORT }) {
   const q = (await searchParams) ?? {};

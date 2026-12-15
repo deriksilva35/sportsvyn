@@ -11,6 +11,7 @@
  * first league; else the contests hub (nothing is entered by opening a page). Without 162 it is today's screen.
  */
 
+import { resolveShellMode, simViewport } from '@/lib/shell/shell';
 import GotLeagueCodeGate from '@/components/leagues/GotLeagueCodeGate';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
@@ -41,6 +42,12 @@ export const metadata = { title: 'The Run · CFP - Sportsvyn' };
 
 // `sport` is how /run/nfl renders these same screens (app/run/nfl/*); Next passes
 // only { params, searchParams }, so the CFP route is the default.
+
+// Shell mode opts into viewport-fit:cover so the safe-area insets resolve (15 Dec, the Duo); the web keeps the root viewport.
+export async function generateViewport() {
+  return simViewport(await resolveShellMode());
+}
+
 export default async function CfpFivePage({ searchParams, sport = CFP_SPORT } = {}) {
   const q = (await searchParams) ?? {};
   const sc = screenOf(sport);
