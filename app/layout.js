@@ -3,6 +3,9 @@ import "./globals.css";
 import "./fonts/latin-ext.css";
 import AppTabBar from '@/components/shell/AppTabBar';
 import AppHeader from '@/components/shell/AppHeader';
+import GetTheAppBar from '@/components/appstore/GetTheAppBar';
+import { appStoreUrl } from '@/lib/appBanner';
+import { androidAppUrl } from '@/lib/appBar';
 import ResumeManager from '@/components/shell/ResumeManager';
 import SplashReady from '@/components/shell/SplashReady';
 import TzCookie from '@/components/gridiron/TzCookie';
@@ -236,6 +239,8 @@ export default function RootLayout({ children }) {
         </head>
       ) : null}
       <body className="min-h-full flex flex-col">
+        {/* "Get the app" (15 Dec): phone-width web only, never in the app; it decides on the client. */}
+        <GetTheAppBar iosUrl={appStoreUrl()} androidUrl={androidAppUrl()} />
         {/* HEADER ABOVE, TAB BAR BELOW, one gate on both. Mounted here rather
             than inside GlobalHeader because the /sim routes never render that
             component - see components/shell/AppHeader. */}

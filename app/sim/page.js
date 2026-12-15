@@ -7,7 +7,6 @@ import Attribution from '@/components/sim/Attribution';
 import LiveDraftCard from '@/components/sim/LiveDraftCard';
 import SimTabBar from '@/components/sim/SimTabBar';
 import ShellPersist from '@/components/sim/ShellPersist';
-import GetTheAppBanner from '@/components/appstore/GetTheAppBanner';
 import { resolveShellMode, simViewport } from '@/lib/shell/shell';
 import { requireSignInInShell } from '@/lib/shell/signedOut';
 import { shellSigninHref } from '@/lib/shell/signinHref';
@@ -97,7 +96,6 @@ export default async function SimLobby({ searchParams }) {
       </HideInShell>
 
       <main className="sim-wrap">
-        <GetTheAppBanner shell={isShell} />
         {deleted ? (
           <section className="sim-pitch">
             <div className="sim-kicker">Account deleted</div>

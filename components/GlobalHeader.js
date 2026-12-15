@@ -154,7 +154,8 @@ export default function GlobalHeader({
 
       {drawerOpen && (
         <nav className="gh-drawer" aria-label="Menu">
-          {NAV.map((n) => (
+          {/* PLAY is the volt button below; the list does not say it twice (15 Dec). */}
+          {NAV.filter((n) => n.href !== HEADER_CTA.href).map((n) => (
             <Link key={n.key} href={n.href} className={active === n.key ? 'active' : undefined}>
               {n.label}
             </Link>

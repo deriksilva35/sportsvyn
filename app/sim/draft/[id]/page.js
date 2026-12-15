@@ -13,7 +13,6 @@ import RankedComplete from '@/components/draft/RankedComplete';
 import { sql } from '@/lib/db';
 import SimTabBar from '@/components/sim/SimTabBar';
 import ShellPersist from '@/components/sim/ShellPersist';
-import GetTheAppBanner from '@/components/appstore/GetTheAppBanner';
 import { resolveShellMode, simViewport } from '@/lib/shell/shell';
 import { arcadeFor } from '@/lib/brand/theme';
 import { getDraft, getDraftForRoom } from '@/lib/fantasy/drafts';
@@ -60,7 +59,7 @@ export default async function DraftRoomPage({ params, searchParams }) {
   // was `isTrackerDraft ? TrackerResults : DraftResults` - two cases, no
   // third. Everything that was not a tracker fell through to the practice
   // results board, and the chrome predicates (showTabBar, the "← Mock"
-  // appcrumb, GetTheAppBanner) keyed only on `status !== 'in_progress'`,
+  // appcrumb) keyed only on `status !== 'in_progress'`,
   // so a finished ranked entry got the whole Practice shell.
   const [ranked] = await sql`
     SELECT c.id AS contest_id, c.week, c.locks_at, c.settles_at, d.pick_position AS seat
@@ -220,7 +219,6 @@ export default async function DraftRoomPage({ params, searchParams }) {
             &larr; {isTrackerDraft ? 'Tracker' : 'Mock'}
           </a>
         )}
-        {showTabBar && <GetTheAppBanner shell={isShell} />}
         {body}
       </main>
       <Attribution text={FFC_ATTRIBUTION.text} url={FFC_ATTRIBUTION.url} />

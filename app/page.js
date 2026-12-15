@@ -37,7 +37,6 @@ import { editionLabel, editionNo } from '@/lib/daily/homeModule';
 import { getWeeklyHome } from '@/lib/weekly/entries';
 import { getDraftHome } from '@/lib/draft/entry';
 import SimPromoCard from '@/components/home/SimPromoCard';
-import GetTheAppBanner from '@/components/appstore/GetTheAppBanner';
 import MovementCard from '@/components/fantasy/MovementCard';
 import { getMovementCard } from '@/lib/fantasy/movement';
 import '@/components/fantasy/movementCard.css';
@@ -541,7 +540,6 @@ export async function FrontPage() {
         </div>
 
         <SimPromoCard />
-        <GetTheAppBanner shell={isShell} />
       </main>
 
       <SubscribeBand shell={isShell} />

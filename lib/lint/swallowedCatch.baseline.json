@@ -69,7 +69,6 @@
  "components/GlobalHeaderServer.js": 1,
  "components/alerts/AlertBell.js": 2,
  "components/alerts/subscribe.js": 1,
- "components/appstore/AppBanner.js": 1,
  "components/boards/BoardPage.js": 2,
  "components/daily/DailyRoom.js": 2,
  "components/daily/HandleClaim.js": 2,
