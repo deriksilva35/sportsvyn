@@ -18,6 +18,7 @@
  */
 
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
@@ -28,7 +29,7 @@ import { invitePreview } from '@/lib/leagues/invite';
 import { REFUSALS, invitePath, parseInviteKey } from '@/lib/leagues/code';
 import { inviteLine, rulesLine, joinWindowLine } from '@/lib/leagues/describe';
 import { leagueChips } from '@/lib/leagues/settings';
-import { leagueHref } from '@/lib/leagues/nav';
+import { memberLandHref } from '@/lib/leagues/invite';
 import InviteJoin from '@/components/leagues/InviteJoin';
 import InviteRemember from '@/components/leagues/InviteRemember';
 import '../../leagues/leaguesV1.css';
@@ -66,6 +67,9 @@ export default async function InvitePage({ params }) {
   const uid = userId == null ? null : Number(userId);
   const p = await invitePreview(code, uid).catch(() => ({ ok: false, reason: 'failed', league: null, already: false }));
   const lg = p.league;
+  // ALREADY IN (a member, or the owner opening his own link): straight to the league - its Run board when it plays
+  // The Run, else the league home. Never a preview with a button, never Games (15 Dec).
+  if (lg && p.already) redirect(memberLandHref(lg));
   const windowLine = lg && !p.reason && !p.already ? joinWindowLine(lg) : null;
 
   return (
@@ -79,7 +83,7 @@ export default async function InvitePage({ params }) {
             <Link className="lv-btn lv-btn--block" href="/leagues">Go to your leagues</Link>
           </section>
         ) : (
-          <section className="lv-hero" data-invite-state={p.already ? 'member' : p.reason ?? 'open'}>
+          <section className="lv-hero" data-invite-state={p.reason ?? 'open'}>
             <p className="lv-hero-eb">You&rsquo;re invited{lg.owner_handle ? ` by @${lg.owner_handle}` : ''}</p>
             <h1 className="lv-hero-name">{lg.name}</h1>
             <div className="lv-chips">
@@ -95,14 +99,7 @@ export default async function InvitePage({ params }) {
             )}
             <p className="lv-hero-line">{rulesLine(lg)}</p>
             {windowLine && <p className="lv-hero-line">{windowLine}</p>}
-            {p.already && lg.headline ? (
-              <>
-                <Link className="lv-btn lv-btn--primary lv-btn--block" href={lg.headline.pickHref} data-set-six>{lg.headline.cta}</Link>
-                <Link className="lv-btn lv-btn--quiet lv-btn--block" href={lg.boardHref ?? leagueHref(lg.id)}>You&rsquo;re in - open the league</Link>
-              </>
-            ) : p.already ? (
-              <Link className="lv-btn lv-btn--primary lv-btn--block" href={lg.landHref ?? leagueHref(lg.id)}>You&rsquo;re in - open the league</Link>
-            ) : p.reason ? (
+            {p.reason ? (
               <p className="lv-refusal" role="status">{REFUSALS[p.reason] ?? REFUSALS.failed}.</p>
             ) : uid == null ? (
               <a className="lv-btn lv-btn--primary lv-btn--block" href={shellSigninHref(dest, isShell)}>Sign in to join</a>
