@@ -28,6 +28,8 @@ import '../join.css';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Contests · The Bracket · CFP - Sportsvyn' };
 
+import { joinedBannerText } from '@/lib/leagues/joinedBanner';
+
 export default async function BracketJoinPage({ searchParams }) {
   const g = await bracketGate('/bracket/cfp/join');
   const now = new Date();
@@ -43,9 +45,12 @@ export default async function BracketJoinPage({ searchParams }) {
   const canEdit = g.access.enter;
 
   let step = null;
+  let inBanner = null;
   if (askedLeague) {
     const lg = c.leagues.find((l) => String(l.id) === String(Array.isArray(q.league) ? q.league[0] : q.league));
     if (!lg) notFound();
+    // Back from the auto-join (/j/<key>/join): "You're in <league> ✓" above the step (15 Dec).
+    inBanner = joinedBannerText(q.in, lg);
     step = { kind: 'league', id: lg.id, name: lg.crew ? `${lg.name} · Crew` : lg.name, rulesLine: lg.rulesLine, cap: lg.cap, used: lg.used, sv: { cap: c.sportsvyn.cap, used: c.sportsvyn.used } };
   } else if (toSv) {
     step = { kind: 'sportsvyn', id: null, name: 'The Sportsvyn contest', rulesLine: null, cap: c.sportsvyn.cap, used: c.sportsvyn.used };
@@ -57,6 +62,7 @@ export default async function BracketJoinPage({ searchParams }) {
     <div className="cfp">
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
+        {inBanner ? <p className="cf-card cf-note" role="status" data-joined-banner style={{ padding: '12px 14px', margin: '0 0 14px' }}><b>{inBanner}</b></p> : null}
         {step ? (
           canEdit ? <EnterContest target={step} joined={step.kind === 'league'} brackets={brackets} total={c.total} />
             : <p className="cf-note" data-not-yet="1">The Bracket is not open yet.</p>

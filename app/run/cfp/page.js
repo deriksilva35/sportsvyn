@@ -11,6 +11,7 @@
  * first league; else the contests hub (nothing is entered by opening a page). Without 162 it is today's screen.
  */
 
+import GotLeagueCodeGate from '@/components/leagues/GotLeagueCodeGate';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
 import { runView } from '@/lib/run/entry';
@@ -98,6 +99,7 @@ export default async function CfpFivePage({ searchParams, sport = CFP_SPORT } = 
       <div className="cf-wrap">
         <CfpHead tab="five" title="Your six" preview={g.preview} sport={sport}
           sub={view ? `${roundLabel ?? 'This round'} · ${spec.slots.map((s) => spec.slotLabel[s]).join(', ')}` : sc.opens} />
+        <GotLeagueCodeGate userId={g.uid} />
         {joined && !jf.on && (
           <section className="cf-card" data-joined-league={joined.id} style={{ padding: '14px', margin: '0 0 14px' }}>
             <p className="cf-note" style={{ margin: '0 0 6px' }}><b>You&rsquo;re in {joined.name}.</b></p>

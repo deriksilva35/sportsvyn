@@ -21,6 +21,7 @@
  * exception of the viewer's own state in the game they are playing.
  */
 
+import GotLeagueCodeGate from '@/components/leagues/GotLeagueCodeGate';
 import { auth } from '@/auth';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
@@ -78,7 +79,7 @@ export default async function GamesPage({ searchParams }) {
       <GlobalHeaderServer activeNav="games" />
       {/* THE LOBBY'S DRAWING IS SHARED with / under the arcade theme (tue-3,
           components/games/LobbyMain); the guard and the read above stay here. */}
-      <LobbyMain v={v} chip={chip} userId={userId} isShell={isShell} top={cards.length ? <LeagueInviteCards cards={cards} skin="lg" /> : null} strip={coins ? <CoinStrip view={coins} launch={coinsLaunchMode()} /> : null} />
+      <LobbyMain v={v} chip={chip} userId={userId} isShell={isShell} top={cards.length ? <LeagueInviteCards cards={cards} skin="lg" /> : <GotLeagueCodeGate userId={userId} />} strip={coins ? <CoinStrip view={coins} launch={coinsLaunchMode()} /> : null} />
       <SiteFooter />
     </>
   );
