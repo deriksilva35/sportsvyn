@@ -15,7 +15,7 @@ import { useRouter } from 'next/navigation';
 import { createLeagueAction } from '@/app/actions/leagues';
 import {
   validateLeagueSettings, gameLabel, summaryLine, spanLine, spanHolds, chooseStart, startLabel, GAME_PERIOD,
-  MEMBERS_MIN, MEMBERS_MAX, MEMBERS_DEFAULT, SPANS, SPAN_LABEL, rankPointsCopy,
+  MEMBERS_MIN, MEMBERS_MAX, defaultMaxMembers, SPANS, SPAN_LABEL, rankPointsCopy,
 } from '@/lib/leagues/settings';
 import { validateLeagueName } from '@/lib/leagues/name';
 import { scopeOptions, CREATE_FOOT } from '@/lib/leagues/leagueType';
@@ -52,7 +52,8 @@ export default function CreateLeagueForm({ choices, anchors, survivor = false })
   const [scoring, setScoring] = useState('rank');
   const [format, setFormat] = useState('table');
   const [dropWorst, setDropWorst] = useState(false);
-  const [maxMembers, setMaxMembers] = useState(MEMBERS_DEFAULT);
+  // null = not touched: the cap follows the games (100 for pick-your-own, 12 for draft-style).
+  const [maxTouched, setMaxMembers] = useState(null);
   const [lateJoins, setLateJoins] = useState(false);
   const [pickFormat, setPickFormat] = useState('regular');
   const [name, setName] = useState('');
@@ -62,6 +63,7 @@ export default function CreateLeagueForm({ choices, anchors, survivor = false })
   const [err, setErr] = useState(null);
 
   const ordered = choices.map((c) => c.key).filter((k) => games.includes(k));
+  const maxMembers = maxTouched ?? defaultMaxMembers(ordered);
   const bundle = ordered.length > 1;
   const weekly = ordered.some((k) => GAME_PERIOD[k] === 'week') || !ordered.length;
   const unit = weekly ? 'week' : 'day';
@@ -181,9 +183,9 @@ export default function CreateLeagueForm({ choices, anchors, survivor = false })
         <div className="lv-stepper">
           <span>Max members</span>
           <span className="lv-stepper-ctl">
-            <button type="button" aria-label="Fewer" disabled={maxMembers <= MEMBERS_MIN} onClick={() => setMaxMembers((n) => Math.max(MEMBERS_MIN, n - 1))}>&minus;</button>
+            <button type="button" aria-label="Fewer" disabled={maxMembers <= MEMBERS_MIN} onClick={() => setMaxMembers(Math.max(MEMBERS_MIN, maxMembers - 1))}>&minus;</button>
             <span className="lv-stepper-n" data-max-members={maxMembers}>{maxMembers}</span>
-            <button type="button" aria-label="More" disabled={maxMembers >= MEMBERS_MAX} onClick={() => setMaxMembers((n) => Math.min(MEMBERS_MAX, n + 1))}>+</button>
+            <button type="button" aria-label="More" disabled={maxMembers >= MEMBERS_MAX} onClick={() => setMaxMembers(Math.min(MEMBERS_MAX, maxMembers + 1))}>+</button>
           </span>
         </div>
         <div role="radiogroup" aria-label="Who is it for?" style={{ display: 'flex', flexDirection: 'column', gap: 8 }} data-scope-group>

@@ -27,8 +27,7 @@ import { requireSignInInShell } from '@/lib/shell/signedOut';
 import { shellSigninHref } from '@/lib/shell/signinHref';
 import { invitePreview } from '@/lib/leagues/invite';
 import { REFUSALS, invitePath, parseInviteKey } from '@/lib/leagues/code';
-import { inviteLine, rulesLine, joinWindowLine } from '@/lib/leagues/describe';
-import { leagueChips } from '@/lib/leagues/settings';
+import { inviteLine, rulesLine, joinWindowLine, inviteChips } from '@/lib/leagues/describe';
 import { memberLandHref } from '@/lib/leagues/invite';
 import InviteJoin from '@/components/leagues/InviteJoin';
 import InviteRemember from '@/components/leagues/InviteRemember';
@@ -87,7 +86,7 @@ export default async function InvitePage({ params }) {
             <p className="lv-hero-eb">You&rsquo;re invited{lg.owner_handle ? ` by @${lg.owner_handle}` : ''}</p>
             <h1 className="lv-hero-name">{lg.name}</h1>
             <div className="lv-chips">
-              {leagueChips(lg).map((c) => <span className="lv-chip" key={c}>{c}</span>)}
+              {inviteChips(lg).map((c) => <span className="lv-chip" key={c}>{c}</span>)}
             </div>
             {/* NAME THE GAME, LOUDLY (join-roundtrip): a Run league says which game and how
                 many to pick, before anything else asks for a tap (lib/leagues/gameHeadline.js). */}

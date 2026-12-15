@@ -13,7 +13,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
 import { invitePreview } from '@/lib/leagues/invite';
-import { gameLabel, SPAN_LABEL, FORMAT_LABEL } from '@/lib/leagues/settings';
+import { membersCount } from '@/lib/leagues/settings';
+import { inviteChips } from '@/lib/leagues/describe';
 import { OG_ARCADE as C } from '@/lib/brand/ogPalette';
 
 export const alt = 'A Sportsvyn league invite';
@@ -29,7 +30,7 @@ export default async function Image({ params }) {
   const mono = await readFile(join(process.cwd(), 'assets/fonts/RubikMonoOne-Regular.ttf'));
   const bold = await readFile(join(process.cwd(), 'assets/fonts/Rubik-Bold.ttf'));
   const name = lg ? String(lg.name).toUpperCase() : 'LEAGUE INVITE';
-  const chips = lg ? [...lg.games.map(gameLabel), SPAN_LABEL[lg.span], FORMAT_LABEL[lg.format]].filter(Boolean) : [];
+  const chips = lg ? inviteChips(lg) : [];
   return new ImageResponse(
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: C.page, padding: '56px 64px', fontFamily: 'Rubik', color: C.ink }}>
@@ -48,7 +49,7 @@ export default async function Image({ params }) {
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: `3px solid ${C.line}`, paddingTop: 24 }}>
           <div style={{ display: 'flex', fontSize: 30, color: C.ink }}>
-            {lg ? `${lg.members} of ${lg.max_members} members · free, always` : 'Play the games with your people. Free, always.'}
+            {lg ? `${membersCount(lg.members, lg.max_members)} · free, always` : 'Play the games with your people. Free, always.'}
           </div>
           <div style={{ display: 'flex', fontFamily: 'RubikMono', fontSize: 26, padding: '14px 28px', borderRadius: 18, background: C.volt, color: C.primary }}>JOIN</div>
         </div>
