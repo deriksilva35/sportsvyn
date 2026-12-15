@@ -17,7 +17,7 @@ import SiteFooter from '@/components/SiteFooter';
 import { resolveShellMode, simViewport } from '@/lib/shell/shell';
 import { requireSignInInShell } from '@/lib/shell/signedOut';
 import { leagueForOwnerSettings } from '@/lib/leagues/scopeSwitch';
-import { leagueScope, boardLeagues } from '@/lib/leagues/scope';
+import { leagueScope, settingsSections, memberLabel, RUN_CFP_SETTINGS_LINE } from '@/lib/leagues/scope';
 import { bracketAccess } from '@/lib/bracketGame/flag';
 import { bracketContest } from '@/lib/bracketGame/contest';
 import { leagueRules } from '@/lib/bracketGame/leagueRules';
@@ -63,7 +63,8 @@ export default async function LeagueSettingsPage({ params }) {
   // "League · The Run · NFL only": the league's own game(s), by name.
   const names = lg.gameRows.map((g) => gameName(g.game_type, g.sport));
   const own = names.length ? [...new Set(names)].join(' + ') : (gamesFromRows(lg.gameRows).join(' + ') || 'its game');
-  const bracket = await bracketSection(lg, uid).catch((e) => { console.error('[leagues/settings] bracket section', e?.message); return null; });
+  const sections = settingsSections({ scope: lg.scope, gameRows: lg.gameRows });
+  const bracket = !sections.bracket ? null : await bracketSection(lg, uid).catch((e) => { console.error('[leagues/settings] bracket section', e?.message); return null; });
   return (
     <>
       <GlobalHeaderServer activeNav="leagues" />
@@ -79,6 +80,12 @@ export default async function LeagueSettingsPage({ params }) {
             <ScopeSwitch leagueId={lg.id} scope={scope} labels={scopeSwitchLabels(own)} help={SCOPE_HELP} />
           </section>
           {bracket ? <LeagueBracketSettings leagueId={lg.id} {...bracket} /> : null}
+          {sections.runCfp ? (
+            <section className="lv-card" aria-label="The Run · CFP" data-run-cfp-settings>
+              <span className="lv-field">The Run &middot; CFP</span>
+              <p className="lv-note">{RUN_CFP_SETTINGS_LINE}</p>
+            </section>
+          ) : null}
           <section className="lv-card" aria-label="Invite">
             <span className="lv-field">Invite</span>
             <div className="lv-card-top">
@@ -92,8 +99,10 @@ export default async function LeagueSettingsPage({ params }) {
             <span className="lv-field">Members &middot; {lg.members.length}</span>
             {lg.members.map((m) => (
               <div className="lh-row" key={m.user_id}>
-                <span className="lh-who"><span className="lh-name"><span className="lh-handle">{Number(m.user_id) === uid ? 'You' : m.handle ? `@${m.handle}` : 'A member'}</span></span></span>
-                <span className="lv-note">{Number(m.user_id) === uid ? 'Owner' : ''}</span>
+                {/* lh-row's first column is the standings' 24px rank: an empty cell, so the name gets the wide one. */}
+                <span aria-hidden="true" />
+                <span className="lh-who"><span className="lh-name"><span className="lh-handle" data-member-name>{memberLabel(m)}</span></span></span>
+                <span className="lv-note">{Number(m.user_id) === Number(lg.owner_id) ? 'Owner' : ''}</span>
               </div>
             ))}
             <Link className="lv-btn lv-btn--quiet" href={`/leagues/${lg.id}?tab=members`}>Manage members</Link>
@@ -114,11 +123,10 @@ export default async function LeagueSettingsPage({ params }) {
 }
 
 /**
- * THE BRACKET SECTION: shown when this league would list on the bracket board (a crew, or a league that plays
- * the bracket - lib/leagues/scope.js boardLeagues) and the bracket is open to this reader. null = no section.
+ * THE BRACKET SECTION: only for a league that plays the bracket itself, or a crew (settingsSections - no
+ * Run CFP alias), and only while the bracket is open to this reader. null = no section.
  */
 async function bracketSection(lg, uid) {
-  if (!boardLeagues([{ scope: lg.scope, gameRows: lg.gameRows }], 'bracket', 'cfb').length) return null;
   const access = bracketAccess({ env: process.env, userId: uid });
   if (!access.view) return null;
   const now = new Date();
