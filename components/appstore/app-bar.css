@@ -1,0 +1,22 @@
+/* The "Get the app" bar (components/appstore/GetTheAppBar.js). HIDDEN BY DEFAULT and on below
+   600px only, so a late or lost stylesheet means "no bar on desktop", never a bar across it.
+   In flow, at the top of <body>: it pushes the header and page down and covers nothing. */
+.svab { display: none; }
+@media (max-width: 599px) {
+  .svab {
+    display: flex; align-items: center; gap: 10px;
+    min-height: 44px; box-sizing: border-box; padding: 6px 6px 6px 14px;
+    background: var(--arcade-primary); color: var(--arcade-on-primary);
+    font: 500 13px/1.2 var(--tok-font-body, system-ui);
+  }
+  .svab-line { flex: 1 1 auto; min-width: 0; }
+  .svab-cta {
+    flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px;
+    border-radius: 999px; background: var(--arcade-volt); color: var(--arcade-primary);
+    font: 700 12px/1 var(--tok-font-mono, monospace); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: none;
+  }
+  .svab-x {
+    flex: 0 0 auto; width: 44px; height: 44px; margin: -6px 0; border: 0; background: none;
+    color: inherit; font-size: 22px; line-height: 1; cursor: pointer;
+  }
+}

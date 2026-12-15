@@ -175,7 +175,9 @@ test('NOTHING TRUNCATES: every hidden label is in the drawer', () => {
   // exists to remove. Asserting its ABSENCE, so it cannot drift back in.
   assert.doesNotMatch(drawer, /MY SPORTSVYN/, 'the switcher owns this route now');
   assert.match(drawer, /SIGN IN/);
-  assert.match(drawer, /\{NAV\.map/, 'and the whole nav, not a subset');
+  // 15 Dec: the whole nav, less PLAY only - PLAY is the volt button below it, and the menu said it twice.
+  assert.match(drawer, /\{NAV\.filter\(\(n\) => n\.href !== HEADER_CTA\.href\)\.map/, 'the whole nav, less the CTA it duplicates');
+  assert.match(drawer, /<Link href=\{HEADER_CTA\.href\} className="gh-cta">/, 'and PLAY is still in the menu, as the button');
 });
 
 test('A BOARD TITLE NEVER BREAKS MID-PHRASE', () => {
