@@ -30,10 +30,11 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { isShellClient } from '@/lib/shell/appTabs';
-import { resumeDecision } from '@/lib/shell/resumeRule';
+import { resumeDecision, linkPathOf } from '@/lib/shell/resumeRule';
 
 const TS_KEY = 'sv-bg-at';
 const LOG_KEY = 'sv-resume-log';
+const LAUNCH_KEY = 'sv-launch-url-done';
 
 export default function ResumeManager() {
   const router = useRouter();
@@ -77,6 +78,7 @@ export default function ResumeManager() {
         dataTab: document.documentElement.getAttribute('data-tab'),
         deepLinkPending,
         pathname: window.location.pathname + window.location.search,
+        redirected: src === 'mount' && Number(performance?.getEntriesByType?.('navigation')?.[0]?.redirectCount ?? 0) > 0,
       });
       deepLinkPending = false;
       stamp();  // re-arm: a second activation without a background reads fresh
@@ -131,6 +133,30 @@ export default function ResumeManager() {
     };
     document.addEventListener('visibilitychange', onVis);
     cleanups.push(() => document.removeEventListener('visibilitychange', onVis));
+
+    // A UNIVERSAL LINK THE APP WAS HANDED (an invite in Messages, 15 Dec). When the binary passes the URL to
+    // the App plugin instead of loading it, the webview would sit on its start page (Games). appUrlOpen covers a
+    // running app; getLaunchUrl a cold start, consumed once per webview session so a later reload does not
+    // replay it. Either one stands the resume rule down, like a push tap.
+    const openLink = (url) => {
+      const to = linkPathOf(url);
+      if (!to || to === window.location.pathname + window.location.search) return;
+      deepLinkPending = true;
+      router.push(to);
+    };
+    if (appPlugin?.addListener) {
+      const sub = appPlugin.addListener('appUrlOpen', (e) => openLink(e?.url));
+      cleanups.push(() => sub?.remove?.());
+    }
+    if (appPlugin?.getLaunchUrl) {
+      // A private-mode webview has no sessionStorage: then the launch URL is honored on every mount, which is
+      // still the link the reader opened.
+      const store = (() => { try { return window.sessionStorage; } catch (e) { console.warn('[resume] no sessionStorage', e?.message); return null; } })();
+      if (store?.getItem(LAUNCH_KEY) !== '1') {
+        store?.setItem(LAUNCH_KEY, '1');
+        Promise.resolve(appPlugin.getLaunchUrl()).then((r) => openLink(r?.url)).catch((e) => console.error('[resume] launch url', e?.message));
+      }
+    }
 
     const push = window.Capacitor?.Plugins?.PushNotifications;
     if (push?.addListener) {
