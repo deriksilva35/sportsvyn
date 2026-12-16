@@ -62,6 +62,10 @@ if (!emailLinkSecret()) throw new Error('EMAIL_LINK_SECRET is not set - every un
 if (!FILE_ARG) throw new Error('usage: node scripts/broadcast.mjs --file docs/email/<name>.html [--send] [--limit N] [--to owner]');
 const LIMIT = (() => { const i = args.indexOf('--limit'); return i < 0 ? null : Number(args[i + 1]); })();
 const ONLY = (() => { const i = args.indexOf('--to'); return i < 0 ? null : args[i + 1]; })();
+// --skip-complete-run <contestId> (16 Dec, the CFP house email): leave out everyone who already has a COMPLETE six
+// for that Run round - the Sportsvyn entry, or an own league six they have not left. A partial six still gets the mail.
+const SKIP_RUN = (() => { const i = args.indexOf('--skip-complete-run'); return i < 0 ? null : Number(args[i + 1]); })();
+if (SKIP_RUN !== null && !(Number.isInteger(SKIP_RUN) && SKIP_RUN > 0)) throw new Error('--skip-complete-run needs a contest id');
 
 const SOURCE = 'broadcast';
 
@@ -222,6 +226,7 @@ async function recipients() {
   // HARD BOUNCES ARE OUT (fri-3, lib/email/suppression.js): an address that
   // bounced permanently is never loaded, by the same WHERE clause.
   const bounced = await hardBouncedAddresses(sql);
+  const complete = SKIP_RUN ? await completeRunSixes(SKIP_RUN) : [];
   const rows = await sql`
     SELECT id, COALESCE(contact_email, email) AS email
       FROM users
@@ -232,8 +237,27 @@ async function recipients() {
        AND NOT is_probe
        AND NOT (email = ANY(${OWNER_ADDRESSES}))
        AND NOT (COALESCE(contact_email, '') = ANY(${OWNER_ADDRESSES}))
+       AND NOT (id = ANY(${complete}))
      ORDER BY id`;
   return LIMIT ? rows.slice(0, LIMIT) : rows;
+}
+
+/** Users with every slot of a Run round filled: the Sportsvyn entry, or an own league six still held. */
+async function completeRunSixes(contestId) {
+  const [c] = await sql`SELECT id, sport, game_type FROM contests WHERE id = ${contestId}`;
+  if (!c || c.game_type !== 'run') throw new Error(`--skip-complete-run: contest ${contestId} is not a Run round`);
+  const { runSport } = await import('../lib/run/sports.js');
+  const n = runSport(c.sport).slots.length;
+  const rows = await sql`
+    SELECT user_id FROM contest_entries
+     WHERE contest_id = ${contestId}
+       AND (SELECT count(*) FROM jsonb_each(COALESCE(lineup, '{}'::jsonb)) WHERE value <> 'null'::jsonb) >= ${n}
+    UNION
+    SELECT user_id FROM run_league_sixes
+     WHERE contest_id = ${contestId} AND left_at IS NULL
+       AND (SELECT count(*) FROM jsonb_each(lineup) WHERE value <> 'null'::jsonb) >= ${n}`;
+  console.log(`  skip            : ${rows.length} with a complete ${n}-slot six in Run contest ${contestId}`);
+  return rows.map((r) => r.user_id);
 }
 
 // ---------------------------------------------------------------------------
