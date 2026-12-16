@@ -20,7 +20,7 @@ import '@/components/legal.css';
 
 export const metadata = {
   title: 'Privacy Policy — Sportsvyn',
-  description: 'How Sportsvyn and the Draftvyn iOS app handle your data.',
+  description: 'How Sportsvyn and the Sportsvyn iOS app handle your data.',
 };
 
 export default function PrivacyPage() {
@@ -41,7 +41,7 @@ export default function PrivacyPage() {
           <p className="legal-effective">Effective {LEGAL_EFFECTIVE_DATE}</p>
           <p className="legal-lede">
             This policy explains what Sportsvyn collects, why, and the choices you
-            have. It covers the website at sportsvyn.com and the Draftvyn iOS app.
+            have. It covers the website at sportsvyn.com and the Sportsvyn iOS app.
           </p>
           <p>
             Sportsvyn is an editorial sports product. We keep the amount of
