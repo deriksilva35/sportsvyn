@@ -247,7 +247,7 @@ test('BOARD: every bracket is a row "handle · name"; the league header shows th
   assert.match(host.querySelector('[data-rules]').textContent, /Tiebreak: Title game score/);
   assert.ok(host.querySelector('[data-slot="chooser"]'));
   const who = [...host.querySelectorAll('.bk-rk .who em')].map((e) => e.textContent);
-  assert.deepEqual(who, ['alice · Chaos', 'alice · Chalk', 'You · My bracket']);
+  assert.deepEqual(who, ['alice · Chaos', 'alice · Chalk', 'me (you) · My bracket']); // 15 Dec: handle + (you)
   assert.deepEqual([...host.querySelectorAll('.bk-rk[data-primary]')].map((e) => e.getAttribute('data-primary')), ['1', '0', '1']);
 });
 

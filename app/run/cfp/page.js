@@ -31,7 +31,9 @@ import { RunContestBar, RunLinkSwitch, RunCrewAsk, RunHub } from '@/components/r
 import { joinHref, ONE_SIX_LINE } from '@/lib/run/contestView';
 import { cfpGate } from './gate';
 import { runContests, crewAsk } from './contests';
-import { leaguesForBoard } from '@/lib/leagues/boardScope';
+import { resolveBoard } from '@/lib/leagues/boardScope';
+import { cookies } from 'next/headers';
+import { boardCookieName } from '@/lib/boards/defaultBoard';
 import './cfp.css';
 import './boards.css';
 import '../../bracket/cfp/join.css';
@@ -54,7 +56,11 @@ export default async function CfpFivePage({ searchParams, sport = CFP_SPORT } = 
   const g = await cfpGate(sc.base, { sport });
   const now = new Date();
   const contest = g.contest;
-  const jf = await runContests(g.uid, contest, sport, q.league, await leaguesForBoard(g.uid, 'run', sport));
+  // THE DEFAULT BOARD (15 Dec): the link, else the remembered choice, else the newest private league, else Sportsvyn.
+  // A DEFAULT never sends the reader to a join step: if they have no six in that league this round, Sportsvyn it is.
+  const choice = await resolveBoard(g.uid, q.league ?? null, { game: 'run', sport, remembered: (await cookies()).get(boardCookieName('run', sport))?.value });
+  let jf = await runContests(g.uid, contest, sport, choice.param, choice.leagues);
+  if (jf.pick?.kind === 'join' && choice.source !== 'link') jf = await runContests(g.uid, contest, sport, null, choice.leagues);
   if (jf.pick?.kind === 'join') redirect(joinHref(sc.base, jf.pick.leagueId));
   // An OWN league six reads its own burn; a linked one (and the Sportsvyn six) the Sportsvyn burn.
   const leagueId = jf.leagueId;

@@ -1,109 +1,149 @@
 {
   "changes": [
     {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-rec { background }",
-      "after": "#d4ff00"
+      "file": "app/bracket/cfp/bracket.css",
+      "key": ".bk-rk-ph { display }",
+      "after": "none"
     },
     {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-rec { border-radius }",
-      "after": "999px"
+      "file": "app/bracket/cfp/bracket.css",
+      "key": "@media (max-width: 599px) .bk-rk .who .bk-rk-ph { display }",
+      "after": "block"
     },
     {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-rec { color }",
-      "after": "#0e0b2b"
+      "file": "app/bracket/cfp/bracket.css",
+      "key": "@media (max-width: 599px) .bk-rk .who em { overflow }",
+      "after": "visible"
     },
     {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-rec { display }",
-      "after": "inline-block"
+      "file": "app/bracket/cfp/bracket.css",
+      "key": "@media (max-width: 599px) .bk-rk .who em { overflow-wrap }",
+      "after": "anywhere"
     },
     {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-rec { font }",
-      "after": "700 9px/1.3 ?--font-rubik-mono,ui-monospace,monospace"
-    },
-    {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-rec { font-style }",
+      "file": "app/bracket/cfp/bracket.css",
+      "key": "@media (max-width: 599px) .bk-rk .who em { white-space }",
       "after": "normal"
     },
     {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-rec { letter-spacing }",
-      "after": ".08em"
+      "file": "app/bracket/cfp/bracket.css",
+      "key": "@media (max-width: 599px) .bk-rk > .ch, .bk-rk > .mx { display }",
+      "after": "none"
     },
     {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-rec { margin-left }",
-      "after": "8px"
+      "file": "app/bracket/cfp/bracket.css",
+      "key": "@media (max-width: 599px) .bk-rk { grid-template-columns }",
+      "after": "26px minmax(0,1fr) 44px"
     },
     {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-rec { padding }",
-      "after": "2px 7px"
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk .cf-rk-nm { align-items }",
+      "after": "baseline"
     },
     {
-      "file": "app/bracket/cfp/join.css",
-      "key": ".jf-rec { vertical-align }",
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk .cf-rk-nm { display }",
+      "after": "flex"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk .cf-rk-nm { min-width }",
+      "after": "0"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk .h { overflow }",
+      "after": "hidden"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-ph { display }",
+      "after": "none"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-six { max-width }",
+      "after": "100%"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-six { overflow }",
+      "after": "hidden"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": ".cf-rk-six { text-overflow }",
+      "after": "ellipsis"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk .cf-rk-nm { flex-wrap }",
+      "after": "wrap"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk .h em { overflow }",
+      "after": "visible"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk .h em { overflow-wrap }",
+      "after": "anywhere"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk .h em { white-space }",
+      "after": "normal"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk .h { align-items }",
+      "after": "flex-start"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk .h { flex-direction }",
+      "after": "column"
+    },
+    {
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk .h { gap }",
       "after": "2px"
     },
     {
-      "file": "components/shell/apptab.css",
-      "key": ".apptab { box-sizing }",
-      "after": "border-box"
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk > .c { display }",
+      "after": "none"
     },
     {
-      "file": "components/shell/apptab.css",
-      "key": ".apptab { margin }",
-      "after": null
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk { grid-template-columns }",
+      "after": "26px minmax(0,1fr) 52px"
     },
     {
-      "file": "components/shell/apptab.css",
-      "key": ".apptab { max-width }",
-      "after": null
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk-ph { color }",
+      "after": "#666666"
     },
     {
-      "file": "components/shell/apptab.css",
-      "key": ".apptab { padding-left }",
-      "after": "max(calc(4px + env(safe-area-inset-left)),calc((100% - 640px) / 2))"
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk-ph { display }",
+      "after": "block"
     },
     {
-      "file": "components/shell/apptab.css",
-      "key": ".apptab { padding-right }",
-      "after": "max(calc(4px + env(safe-area-inset-right)),calc((100% - 640px) / 2))"
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk-ph { font-size }",
+      "after": "11px"
     },
     {
-      "file": "components/shell/apptab.css",
-      "key": ".gh.gh--app { padding-left }",
-      "after": "max(max(32px,calc((100% - 960px) / 2 + 32px)),env(safe-area-inset-left))"
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk-ph { font-weight }",
+      "after": "500"
     },
     {
-      "file": "components/shell/apptab.css",
-      "key": ".gh.gh--app { padding-right }",
-      "after": "calc(16px + env(safe-area-inset-right))"
-    },
-    {
-      "file": "components/shell/playHeader.css",
-      "key": ".gh--play .gh-app-me, .gh--play .gh-app-signin { right }",
-      "after": "calc(16px + env(safe-area-inset-right))"
-    },
-    {
-      "file": "components/shell/playHeader.css",
-      "key": "header.gh.gh--app.gh--play { padding }",
-      "after": "calc(14px + env(safe-area-inset-top)) calc(64px + env(safe-area-inset-right)) 12px calc(64px + env(safe-area-inset-left))"
-    },
-    {
-      "file": "components/leagues/gotCode.css",
-      "key": ".glc-go { font }",
-      "after": "700 13px ?--font-jetbrains-mono,ui-monospace,monospace"
-    },
-    {
-      "file": "components/leagues/gotCode.css",
-      "key": ".glc-in { font }",
-      "after": "500 16px ?--font-jetbrains-mono,ui-monospace,monospace"
+      "file": "app/run/cfp/cfp.css",
+      "key": "@media (max-width: 599px) .cf-rk-ph { line-height }",
+      "after": "1.3"
     }
   ]
 }

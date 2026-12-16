@@ -11,6 +11,7 @@
 import BkMark from './BkMark.js';
 import Link from 'next/link';
 import BoardsControl from '../boards/BoardsControl.js';
+import { youName, phoneBracketLine } from '../../lib/boards/phoneRows.js';
 
 const ordinal = (n) => {
   const s = ['th', 'st', 'nd', 'rd']; const v = n % 100;
@@ -32,7 +33,7 @@ export default function BracketBoard({ rows = [], me = null, boards = [], picked
   const mine = (r) => r.isYou === true || (viewerId != null && r.userId != null && String(r.userId) === String(viewerId));
   return (
     <>
-      <BoardsControl boards={boards} currentKey={picked ? `league-${picked.id}` : 'sportsvyn'} sport="cfb"
+      <BoardsControl boards={boards} currentKey={picked ? `league-${picked.id}` : 'sportsvyn'} sport="cfb" game="bracket"
         signedIn={viewerId != null} signinHref={signinHref} />
 
       <div className="bk-bigtiles" data-tiles="1">
@@ -54,13 +55,15 @@ export default function BracketBoard({ rows = [], me = null, boards = [], picked
       ) : null}
       {chooser}
       <div className="cf-card" data-board-rows={rows.length}>
-        <div className="bk-rk hd"><span>#</span><span>PLAYER</span><span>CHAMP</span><span className="pt">PTS</span><span className="mx">MAX</span></div>
+        <div className="bk-rk hd"><span>#</span><span>PLAYER</span><span className="ch">CHAMP</span><span className="pt">PTS</span><span className="mx">MAX</span></div>
         {rows.length ? rows.map((r) => (
           <div key={r.entryId ?? r.userId ?? r.handle} className={`bk-rk${mine(r) ? ' you' : ''}`} data-rank={r.rank} data-house={r.house ? '1' : '0'} data-primary={r.primary === false ? '0' : '1'}>
             {r.href ? <Link className="bk-go" data-bracket-link href={r.href} aria-label={`${mine(r) ? 'Your' : `${r.handle}'s`} bracket`} /> : null}
             <span className="n">{r.rank ?? '–'}</span>
             <span className="who">
-              <em>{mine(r) ? 'You' : r.handle}{r.bracketName ? <span className="bk-bn"> · {r.bracketName}</span> : null}{r.house ? <small> · house</small> : null}</em>
+              <em>{mine(r) ? youName(r.handle) : r.handle}{r.bracketName ? <span className="bk-bn"> · {r.bracketName}</span> : null}{r.house ? <small> · house</small> : null}</em>
+              {/* THE PHONE'S LINE (<600px): CHAMP and MAX, folded under the name. */}
+              <small className="bk-rk-ph" data-bracket-line="1">{phoneBracketLine(r)}</small>
               {r.guess ? <small data-guess="1">Title guess {r.guess}</small> : null}
             </span>
             <span className={`ch${r.champ?.out ? ' out' : ''}`}>{r.champ ? <BkMark team={r.champ} size={18} /> : null}{r.champ?.name ?? '–'}</span>
