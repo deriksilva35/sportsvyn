@@ -46,7 +46,7 @@ export async function enableAlerts() {
     // Inside the shell with no plugin: an old build, or a webview that has not
     // finished wiring. Say which, not "unsupported".
     return { ok: false, path: 'native',
-      error: 'This version of the app cannot receive alerts yet. Updating Draftvyn will fix it.' };
+      error: 'This version of the app cannot receive alerts yet. Updating Sportsvyn will fix it.' };
   }
   const result = await enablePush();
   if (result === 'granted') return { ok: true, path: 'native' };
@@ -54,7 +54,7 @@ export async function enableAlerts() {
     // iOS makes a second request a silent no-op, so the only honest thing to
     // say is where the switch actually is.
     return { ok: false, path: 'native',
-      error: 'Notifications are off for Draftvyn. Turn them on in iPhone Settings > Notifications > Draftvyn.' };
+      error: 'Notifications are off for Sportsvyn. Turn them on in iPhone Settings > Notifications > Sportsvyn.' };
   }
   return { ok: false, path: 'native',
     error: 'Could not reach the notification service. Try again in a moment.' };

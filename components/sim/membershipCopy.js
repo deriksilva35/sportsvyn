@@ -162,7 +162,7 @@ export const PASS_BUY = {
 // sheet at all. Buying stays on the MembershipCard and the tracker gate, where
 // the user has actually reached for something.
 export const WELCOME = {
-  kicker: 'Welcome to Draftvyn',
+  kicker: 'Welcome to Sportsvyn',
   mockHead: 'Mock draft',
   mock: 'Pick a preset, tap START DRAFT. Full snake mock against AI rooms that reach and slide like real ones - every pick graded on live ADP. Free and unlimited.',
   trackerHead: 'Draft Tracker',

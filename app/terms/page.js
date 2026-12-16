@@ -13,7 +13,7 @@ import '@/components/legal.css';
 
 export const metadata = {
   title: 'Terms of Service — Sportsvyn',
-  description: 'The terms for using Sportsvyn and the Draftvyn iOS app.',
+  description: 'The terms for using Sportsvyn and the Sportsvyn iOS app.',
 };
 
 export default function TermsPage() {
@@ -33,7 +33,7 @@ export default function TermsPage() {
           <h1>Terms of Service</h1>
           <p className="legal-effective">Effective {LEGAL_EFFECTIVE_DATE}</p>
           <p className="legal-lede">
-            These terms cover your use of Sportsvyn (sportsvyn.com) and the Draftvyn
+            These terms cover your use of Sportsvyn (sportsvyn.com) and the Sportsvyn
             iOS app. By using the product, you agree to them.
           </p>
 
