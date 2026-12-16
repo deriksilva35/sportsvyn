@@ -66,6 +66,17 @@ const ONLY = (() => { const i = args.indexOf('--to'); return i < 0 ? null : args
 // for that Run round - the Sportsvyn entry, or an own league six they have not left. A partial six still gets the mail.
 const SKIP_RUN = (() => { const i = args.indexOf('--skip-complete-run'); return i < 0 ? null : Number(args[i + 1]); })();
 if (SKIP_RUN !== null && !(Number.isInteger(SKIP_RUN) && SKIP_RUN > 0)) throw new Error('--skip-complete-run needs a contest id');
+// --cfp-segment both|bracket|six --bracket-contest <id> --run-contest <id> (16 Dec, the Thu CFP reminder): only the
+// readers MISSING that game, read at send time. both = no complete bracket and no complete six; bracket = a complete
+// six but no complete bracket; six = a complete bracket but no complete six. Both complete = in no segment.
+const argOf = (k) => { const i = args.indexOf(k); return i < 0 ? null : args[i + 1]; };
+const SEGMENT = argOf('--cfp-segment');
+const SEG_BRACKET = argOf('--bracket-contest') == null ? null : Number(argOf('--bracket-contest'));
+const SEG_RUN = argOf('--run-contest') == null ? null : Number(argOf('--run-contest'));
+if (SEGMENT !== null) {
+  if (!['both', 'bracket', 'six'].includes(SEGMENT)) throw new Error('--cfp-segment is both, bracket or six');
+  if (!(Number.isInteger(SEG_BRACKET) && SEG_BRACKET > 0 && Number.isInteger(SEG_RUN) && SEG_RUN > 0)) throw new Error('--cfp-segment needs --bracket-contest <id> and --run-contest <id>');
+}
 
 const SOURCE = 'broadcast';
 
@@ -227,6 +238,7 @@ async function recipients() {
   // bounced permanently is never loaded, by the same WHERE clause.
   const bounced = await hardBouncedAddresses(sql);
   const complete = SKIP_RUN ? await completeRunSixes(SKIP_RUN) : [];
+  const segment = SEGMENT ? await segmentFilter(SEGMENT, SEG_BRACKET, SEG_RUN) : null;
   const rows = await sql`
     SELECT id, COALESCE(contact_email, email) AS email
       FROM users
@@ -239,7 +251,26 @@ async function recipients() {
        AND NOT (COALESCE(contact_email, '') = ANY(${OWNER_ADDRESSES}))
        AND NOT (id = ANY(${complete}))
      ORDER BY id`;
-  return LIMIT ? rows.slice(0, LIMIT) : rows;
+  const kept = segment ? rows.filter((r) => segment(r.id)) : rows;
+  return LIMIT ? kept.slice(0, LIMIT) : kept;
+}
+
+/** Users with at least one COMPLETE bracket (every slot picked + a valid tiebreak: the app's own shapeEntry rule). */
+async function completeBrackets(contestId) {
+  const { shapeContest, shapeEntry } = await import('../lib/bracketGame/contest.js');
+  const [row] = await sql`SELECT * FROM contests WHERE id = ${contestId}`;
+  if (!row || row.game_type !== 'bracket') throw new Error(`--bracket-contest: contest ${contestId} is not a bracket`);
+  const c = shapeContest(row);
+  const entries = await sql`SELECT user_id, lineup, meta FROM bracket_entries WHERE contest_id = ${contestId}`;
+  return [...new Set(entries.filter((e) => shapeEntry(e, c.shape).complete).map((e) => Number(e.user_id)))];
+}
+
+/** The segment test for one user id, from the two complete sets read once. */
+async function segmentFilter(segment, bracketContest, runContest) {
+  const B = new Set(await completeBrackets(bracketContest));
+  const S = new Set(await completeRunSixes(runContest));
+  console.log(`  segment         : ${segment}  (complete brackets ${B.size}, complete sixes ${S.size})`);
+  return (id) => (segment === 'both' ? !B.has(id) && !S.has(id) : segment === 'bracket' ? S.has(id) && !B.has(id) : B.has(id) && !S.has(id));
 }
 
 /** Users with every slot of a Run round filled: the Sportsvyn entry, or an own league six still held. */
@@ -256,7 +287,7 @@ async function completeRunSixes(contestId) {
     SELECT user_id FROM run_league_sixes
      WHERE contest_id = ${contestId} AND left_at IS NULL
        AND (SELECT count(*) FROM jsonb_each(lineup) WHERE value <> 'null'::jsonb) >= ${n}`;
-  console.log(`  skip            : ${rows.length} with a complete ${n}-slot six in Run contest ${contestId}`);
+  console.log(`  complete sixes  : ${rows.length} with every ${n} slots filled in Run contest ${contestId}`);
   return rows.map((r) => r.user_id);
 }
 
