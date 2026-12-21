@@ -366,3 +366,71 @@ CREW-LOG team-colours-recheck ok would_change=0 no card; 9 cfb rows left UNFILLE
 2026-12-13 · Watcher · Board run clean: 0 app/5xx errors, lobby 29/29 visible, no deploy change, G1-G7 quiet · runs af2f8960
 2026-12-13 · Watcher · Pre-lock board check clean: no errors, lobby and games normal · runs 9b8ca66e
 2026-12-13 · Watcher · CFP status window: 12 clubs checked, no status excerpts, no proposals · runs ccee1f79
+2026-12-14 · Data Keeper · no log line · run 6f65231e
+2026-12-14 · Watcher · Nightly: 6 scripts ran clean, no tickets; Vercel spend 3.40 MTD, budget unset · runs 47f554ed
+2026-12-14 · Watcher · CFP window check: 17 pages, 0 status excerpts, no proposals · runs 062ba24b
+2026-12-14 · Watcher · Board pre-lock (locks in 119m): app, Vercel, lobby, games G1-G7 all clean · runs 89bd6763
+2026-12-14 · Watcher · Deploy dpl_b9bvVjft: 2 homepage 5xx on re-check, ticketed live; lobby and games clean · runs f2413a96
+2026-12-14 · Watcher · deploy 5ff6a5b clean; app/vercel/lobby/G1-G7 no hits; board open · runs 229d7a47
+2026-12-14 · Watcher · deploy dpl_EiSpy3DB clean; lobby and game rules quiet · runs af17dd5b
+2026-12-14 · Watcher · Pre-lock board run clean; no errors, lobby and games normal · runs 7331a1d4
+2026-12-14 · Watcher · deploy dpl_5qu4 clean; app/vercel/lobby/games all quiet · runs ab540da7
+2026-12-14 · Watcher · Deploy dpl_A69p clean: app/vercel errors 0, lobby 29 modules ok, G1-G7 clear; locks in 44 min · runs 6095869b
+2026-12-14 · Watcher · deploy clean; G1 stalled NBA WAS@BOS ticketed · runs 8b6b28e4
+2026-12-14 · Watcher · cfp-status window: 17 sources fetched, no status statements, no proposals · runs 8b983712
+2026-12-14 · Watcher · deploy 3fedb08 clean on app and lobby; two NBA draft games still unstarted 11 min past kickoff, filed 2 tickets · runs 06a0d0bb
+2026-12-14 · Watcher · Deploy 544518a checked: no errors, lobby and games clean · runs 113d2943
+2026-12-14 · Watcher · deploy clean; lobby and games quiet · runs dfca1415
+2026-12-14 · Watcher · deploy 9c51806 clean; app, vercel, lobby (29 modules) and G1-G7 all quiet · runs b77e016b
+2026-12-15 · Data Keeper · no log line · run 2e62e5db
+2026-12-15 · Watcher · nightly clean; provider and app checks quiet; Vercel billing unreadable · runs edbf46cb
+2026-12-15 · Watcher · cfp window check: 12 clubs, no status changes found, nothing to propose · runs 1d4475ed
+2026-12-15 · Watcher · deploy c91e9d3 scanned, no errors, lobby and games clean · runs 5c477b34
+2026-12-15 · Watcher · Deploy 533f3b3 checked: errors, lobby and games all clean · runs cf3fef27
+2026-12-15 · Watcher · no log line · run 8fb5c819
+2026-12-15 · Watcher · deploy dpl_BpNK2Nq3 clean; board open, lobby 29/29 visible, games G1-G7 clean, no errors · runs 0ef1815d
+2026-12-15 · Watcher · deploy dpl_F7MSV5 clean; app, vercel, lobby, game rules all quiet · runs f8befd98
+2026-12-15 · Watcher · Pre-lock board run: all checks clean, no tickets · runs 5d8a3239
+2026-12-15 · Watcher · deploy dpl_4ydR clean: app, vercel, lobby (29 modules), G1-G7 all clear · runs 255c90a3
+2026-12-15 · Watcher · Deploy dpl_4gmu clean: scans, lobby and games all normal; no tickets · runs cb0863d8
+2026-12-15 · Watcher · Deploy facf0f7 clean; scores, lobby and site all normal · runs 2b80ecf5
+2026-12-15 · Watcher · cfp window check: 0 status proposals; checked 20 of 169 · runs b856b744
+2026-12-15 · Watcher · Pre-lock board check clean; no errors, lobby and game rules fine · runs 91616643
+CREW-LOG: team-colours-recheck failed (CFBD timeout); no card, no deliverable; ticket bbf73d07 updated
+$D · Watcher · Nightly clean; no hits, no tickets · runs ${RUN:0:8}
+2026-12-16 · Watcher · deploy run clean: app, vercel, lobby, game rules quiet · runs a33c568f
+2026-12-16 · Watcher · deploy 661998a clean; app, vercel, lobby, game rules all quiet · runs b9c7d307
+2026-12-16 · Watcher · CFP status window: 20 of 169 missed-game players checked, no sources returned, no proposals · runs df671469
+2026-12-16 · Watcher · Deploy e98b947 clean; board open, lobby and games fine · runs 9fc8a976
+2026-12-16 · Watcher · Deploy f10a15e checked: site, lobby and games all clean · runs cb9aaf25
+2026-12-16 · Watcher · Pre-lock check clean; no errors, lobby, deploy or game issues · runs 1b423add
+2026-12-16 · Watcher · Pre-lock board run (lock in 119 min): app, vercel, lobby, game G1-G7 all clean · runs 5587b6d1
+2026-12-16 · Watcher · CFP window scan: no status excerpts, no proposals · runs ace0a1ab
+2026-12-17 · Data Keeper · no log line · run 7ec5978b
+2026-12-17 · Watcher · Nightly scan clean; board open, lobby and game checks clean; no tickets · runs d1a455e1
+2026-12-17 · Watcher · cfp window: 12 clubs, 0 status excerpts, no proposals · runs 66b845ca
+2026-12-17 · Watcher · Board run clean: 29 modules, no game or 5xx hits, lock in 119 min · runs d8816767
+2026-12-17 · Watcher · Pre-lock board run clean; no errors, lobby and games normal · runs ec0c0e40
+2026-12-17 · Watcher · no log line · run 35471f88
+team-colours-recheck failed exit=1 (CFBD timeout); ticket bbf73d07 updated; no deliverable
+2026-12-18 · Watcher · nightly: app, Vercel, providers clean, no tickets; cost data unavailable · runs af193721
+2026-12-18 · Watcher · cfp window check: 12 clubs, 0 status excerpts, no proposals · runs add41b75
+2026-12-18 · Watcher · cfp prelock IU @ BYU: 20 checked, no status source, nothing proposed · runs ed5b58ae
+2026-12-18 · Watcher · CFP prelock IU @ BYU: no status sources returned, no proposals · runs e74632fe
+2026-12-18 · Watcher · Pre-lock check clean; scores, lobby and site normal · runs 1ed43aab
+2026-12-18 · Watcher · CFP window check: 12 clubs, 0 status excerpts, no proposals · runs d4fe276f
+2026-12-19 · Data Keeper · no log line · run 322170bf
+2026-12-19 · Watcher · nightly clean: 5 scripts ok, no hits, no tickets · runs 33babe6c
+2026-12-19 · Watcher · cfp-status prelock 44062 (IOWA @ TENN): no excerpts, no proposals · runs 91b20122
+2026-12-19 · Watcher · cfp window: no source excerpts, no proposals; checked 20 of 167 · runs 546aadc6
+2026-12-19 · Watcher · CFP prelock check for BOIS @ TEX: no status sources, no proposals · runs d5eda47c
+2026-12-19 · Watcher · Pre-lock board check (locks in 119 min): scripts and game rules clean · runs 71405ef4
+2026-12-19 · Watcher · CFP prelock check MIA-TTU: no status sources, no proposals · runs 5be59e13
+2026-12-19 · Watcher · Pre-lock board run; all checks clean, no hits · runs 58e769b0
+2026-12-19 · Watcher · CFP window check: 12 clubs, 17 sources, no status reports, no proposals · runs 5b9e25f9
+2026-12-20 · Data Keeper · no log line · run 04075518
+2026-12-20 · Watcher · nightly clean: app errors, Vercel 5xx, providers, cost all ok; no tickets · runs c3a8bfbe
+2026-12-20 · Watcher · cfp window check: no round open, nothing to check · runs cac449e5
+2026-12-20 · Watcher · Pre-lock board run clean: scores, lobby and site all normal · runs fa2af478
+2026-12-20 · Watcher · Board open; scores, lobby and site all clean, nothing to ticket · runs dae242ee
+2026-12-20 · Watcher · CFP status window check: no open round, nothing to check · runs 94c13f95
