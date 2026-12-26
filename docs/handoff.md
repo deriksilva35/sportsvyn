@@ -1,44 +1,30 @@
-# Handoff - droplet session Mon 14 Dec 2026, written ~21:20Z
+# Handoff - droplet session Sat 26 Dec 2026, written ~20:45Z
 
-## Main / live (merge commits, production READY)
-- #190 house Run burn (own earlier picks), #191 Run picker tidy (team dropdown, Show used, injury dedupe),
-  #193 league invite email + settings "Send me the invite email" (3/league/24h, auth_throttle) / "Copy invite text",
-  #194 CFP promo email files + example images (public/email/cfp/*.png), #195 Run CFP card
-  "Locks at each kickoff · first game Fri 5:00 PM PT", #196 every league entry counts in the
-  Sportsvyn contest (reverses Dec 7 opt-in; join line "Counts on the Sportsvyn board too · earns coins").
-- #196 PROD backfill dry run: 0 to place (0 league placements, 0 run_league_sixes) - nothing to write.
-- Droplet release 97230073 (21:06Z, rollback 96effa0c). Deploy after lib/run|house|bracketGame|cron
-  merges, in quiet hours.
+## Live (merge commits, production READY)
+- #217 Run preview sets (30c49d7b): meta.preview_set = a named TEST run with its own burn, board, house
+  picks, carry-forward, round strip. 263/264 unchanged ('' set). Droplet release 30c49d7b (rollback f10a15e5).
+- NFL rehearsal on PROD (set 'nfl-wk'): 360 TEST WK 17 (10 games Sun Dec 27 + MNF, locks 18:00Z Dec 27),
+  361 TEST WK 18 (14 games Sat Jan 2 + Sun Jan 3 ET; Thu Dec 31 and MNF Jan 4 left out). House filed both.
+  League 22 "NFL Test" (run/nfl, owner sportsvyn_og): sportsvyn.com/j/YMYM66KF9K3K, code 7RB64U.
+  Details: docs/reports/2026-12-26-nfl-rehearsal.md (untracked on the droplet).
+- Settle needs no nfl-advance: /api/cron/run-settle (hourly 06-20Z) settles a preview when all games are final.
 
 ## Held / waiting on Derik
-- #114 coins (coins-drum-2, head 401bda31): CI green + preview READY -> Derik's GitHub review (migrations
-  163/164) -> merge -> CrewOS cards -> COINS=on + redeploy (COINS_DRAW stays off). Launch-mode /coins/rules
-  = "How coins work" (no placeholders). Special games (CFP bracket + Run CFP): participation no floor,
-  tiers need 10 non-house. OPEN: should the 3-week streak need 10 players? Cosmetic: duplicated heading.
-- CFP promo broadcast: tests sent (with images). Full send (359 recipients) on Derik's GO, by Wed 16 Dec
-  10 AM PT: `DATABASE_URL="$PROD_DATABASE_URL" node scripts/broadcast.mjs --file docs/email/cfp-promo-2026-12.html --send`
-  (coins version ONLY if COINS=on in production at send time). Derik to confirm images load (Gmail, iPhone Mail).
-- Invite email: Derik taps "Send me the invite email" on his league -> report the send (Run first-game line
-  not yet seen with real data).
-- NFL TEST (264 RD 1, 263 RD 2): NO TEST ROUND IS WIPED until Derik says the test is done.
+- #216 Submit six (head 71667447, main merged in): green + preview READY. Merge on Derik's OK, before
+  Sun 27 Dec 9 AM PT. Board / Play card "Submitted" is a follow-up.
+- WK 18 scope: confirm leaving out Thu Dec 31 CIN-BAL and MNF Jan 4. PROD's week numbers are 16/17
+  for these dates (week 18 = Jan 9-10).
+- NFL TEST 263/264: NO TEST ROUND IS WIPED until Derik says the test is done (now includes 360/361).
+
+## Watch
+- Sun 27 Dec 18:00Z: first WK 17 kickoff - picks lock per club; /run/nfl/live and board show points.
+- Tue 29 Dec from 06:00Z: 360 settles after MNF; then /run/nfl shows WK 18 (burn carries per club kickoff).
+- CFB live cap is 2000/UTC day, hardcoded (lib/live/quota.js). Raising it was offered 18 Dec, no answer.
 
 ## QUEUE
-1) RUN_CFP_LOBBY=on in Vercel production + redeploy when the Rd 1 push arrives (Derik's word).
-2) After Rd 1: check house QF sixes have no repeats of their Rd 1 picks (#190).
-3) After the Dec 18 lock: lib/mlb/advanceKick.test.mjs flaked on CI for #193 ("doubleheader day" ->
-   'slate-not-done'), passes locally - likely a date dependency. Rerun once; escalate only on 2 fails
-   on the same head. Also follow-up #3 (email audience/stats, /you, admin counts).
-4) Deferred: creator auto-entry for a Run league; crew board/invite cleanup.
-5) January: nfl-advance unit install before the Jan 16 Wild Card - through a CrewOS install card Derik
-   approves, never by hand (no --install-units).
-
-## CFP launch
-- Bracket lock: Fri Dec 18 · 5:00 PM PT. The Run locks per player at kickoff; Rd 1 kickoffs (PT):
-  Fri 5:00 PM IU@BYU, Sat 9:00 AM IOWA@TENN, 12:30 PM BOIS@TEX, 4:30 PM TTU@MIA. No club cap.
-
-## Carried
-- #162 dev/preview bind (not ours). crewos local commit 1561e065; soul_refs PR; AASA device tests.
-- Worktrees safe to remove after merge: pickertidy, inviteemail, cfppromo, runlock, leaguecounts.
+1) Board / Play card "Submitted" for #216.
+2) January: nfl-advance unit install before the Jan 16 Wild Card - CrewOS install card Derik approves.
+3) advanceKick flake: rerun once, escalate on 2 fails on the same head.
 
 ## Next step
-Read this. Get Derik's #114 review + streak answer; send the promo on his GO; report the invite send.
+Read this. Get Derik's OK on #216 and merge it before Sun 9 AM PT; watch the 18:00Z WK 17 lock.
