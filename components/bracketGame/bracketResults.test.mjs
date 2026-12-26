@@ -22,7 +22,7 @@ let React, html, BracketResults, CfpFive, CfpPicker, RoundStrip, model, view, cf
 before(async () => {
   writeFileSync(F('link'), "import React from 'react'; export default function Link({href,children,...r}){return React.createElement('a',{...r,href:String(href)},children);}\n");
   writeFileSync(F('nav'), 'export function useRouter(){return {push(){},refresh(){}};}\nexport function redirect(){}\nexport function notFound(){}\n');
-  writeFileSync(F('action'), 'export async function saveCfpPickAction(){return {ok:true};}\nexport async function clearCfpPickAction(){return {ok:true};}\n');
+  writeFileSync(F('action'), 'export async function saveCfpPickAction(){return {ok:true};}\nexport async function clearCfpPickAction(){return {ok:true};}\nexport async function submitSixAction(){return {ok:true};}\n');
   React = await import('react');
   const { renderToStaticMarkup } = await import('react-dom/server');
   html = (C, props) => renderToStaticMarkup(React.createElement(C, props));

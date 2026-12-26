@@ -32,6 +32,7 @@ before(async () => {
     'export const calls = [];', 'export let reply = { ok: true };',
     'export async function saveCfpPickAction(c,s,p){calls.push({c,s,p});return reply;}',
     'export async function clearCfpPickAction(c,s){calls.push({c,s,clear:true});return reply;}',
+    'export async function submitSixAction(c,l){calls.push({c,l,submit:true});return reply;}',
     'export async function createRunLeagueAction(){return reply;}', 'export async function joinRunLeagueAction(){return reply;}',
   ].join('\n') + '\n');
   const dom = new JSDOM('<!doctype html><html><body><div id="root"></div></body></html>', { url: 'https://sportsvyn.test/run/nfl' });

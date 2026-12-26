@@ -15,6 +15,7 @@
 import { revalidatePath } from 'next/cache';
 import { auth } from '@/auth';
 import { saveRunPick, clearRunPick } from '@/lib/run/entry';
+import { submitSix } from '@/lib/run/submitSixDb';
 import { cfpEntryAllowed, clubRefusalContext } from '@/lib/run/cfp';
 import { ageGateRefusal } from '@/lib/auth/ageGateDb';
 import { reasonLine } from '@/lib/run/cfpView';
@@ -68,6 +69,17 @@ export async function clearCfpPickAction(contestId, slot, leagueId = null) {
   const r = await clearRunPick(userId, Number(contestId), String(slot), { leagueId: leagueOf(leagueId) });
   if (r?.ok) revalidatePath(screenOf(gate.sport).base);
   return said(r, gate.sport);
+}
+
+/**
+ * "SUBMIT SIX": a receipt on a full six (lib/run/submitSix.js), never a gate - not submitting changes nothing.
+ * The reader is the session's; there is no user argument to point at another reader's six.
+ */
+export async function submitSixAction(contestId, leagueId = null) {
+  const d = await door(contestId); if (d.refused) return d.refused;
+  const r = await submitSix(d.userId, Number(contestId), { leagueId: leagueOf(leagueId) });
+  if (r?.ok) revalidatePath(screenOf(d.gate.sport).base);
+  return said(r, d.gate.sport);
 }
 
 /**
