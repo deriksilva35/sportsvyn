@@ -2,6 +2,7 @@
 // PREVIEW pill on a preview round, the title, and the four tabs. PURE.
 
 import Link from 'next/link';
+import { PRACTICE_TAG, PREVIEW_TAG } from '@/lib/run/practice';
 import { screenOf } from '@/lib/run/footballScreens';
 
 // THE TABS, FOR ANY FOOTBALL SPORT: the CFP's own list below is `tabsFor('cfb')`: Your six, Live, Board,
@@ -19,13 +20,13 @@ export const tabsFor = (sport = 'cfb') => {
 };
 export const CFP_TABS = Object.freeze(tabsFor('cfb'));
 
-export default function CfpHead({ tab = 'five', title = null, sub = null, preview = false, sport = 'cfb' }) {
+export default function CfpHead({ tab = 'five', title = null, sub = null, preview = false, practice = false, sport = 'cfb' }) {
   const sc = screenOf(sport);
   return (
     <header className="cf-hd">
       <div className="cf-hd-top">
         <span className="cf-eb">{sc.eyebrow}</span>
-        {preview ? <span className="cf-pv" data-preview="1">PREVIEW</span> : null}
+        {preview ? <span className="cf-pv" data-preview="1">{practice ? PRACTICE_TAG : PREVIEW_TAG}</span> : null}
       </div>
       <h1 className="cf-title">{title ?? sc.name}</h1>
       {sub ? <p className="cf-sub">{sub}</p> : null}

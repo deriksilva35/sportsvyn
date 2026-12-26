@@ -54,7 +54,7 @@ export default async function RunJoinPage({ searchParams, sport = CFP_SPORT }) {
       <div className="cfp" data-sport={sport}>
         <GlobalHeaderServer activeNav="games" />
         <div className="cf-wrap">
-          <CfpHead tab="five" title="Join" preview={g.preview} sport={sport} sub="One six per contest per round." />
+          <CfpHead tab="five" title="Join" preview={g.preview} practice={g.practice} sport={sport} sub="One six per contest per round." />
           <p className="cf-card cf-note" role="status" data-joined-banner style={{ padding: '12px 14px', margin: '0 0 14px' }}><b>{t}</b></p>
           <p className="cf-note" data-not-yet="1">Your six opens with the next round.</p>
         </div>
@@ -89,7 +89,7 @@ export default async function RunJoinPage({ searchParams, sport = CFP_SPORT }) {
     <div className="cfp" data-sport={sport}>
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
-        <CfpHead tab="five" title="Join" preview={g.preview} sport={sport} sub="One six per contest per round." />
+        <CfpHead tab="five" title="Join" preview={g.preview} practice={g.practice} sport={sport} sub="One six per contest per round." />
         {inBanner ? <p className="cf-card cf-note" role="status" data-joined-banner style={{ padding: '12px 14px', margin: '0 0 14px' }}><b>{inBanner}</b></p> : null}
         {body}
       </div>

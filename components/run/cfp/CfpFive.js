@@ -26,7 +26,7 @@ import { sixHref, burnNames, BURN_SENTENCE } from '../../../lib/run/contestView.
 export default function CfpFive({
   contestId = null, roundLabel = null, slots = [], strip = [], burned = [], boards = [],
   canEnter = false, signedIn = false, signinHref = '/signin', phase = 'open', total = null,
-  base = '/run/cfp', preview = false, sport = 'cfb', contest = null, children = null, roundNav = null, byeStrip = null, submit = null,
+  base = '/run/cfp', preview = false, practice = false, sport = 'cfb', contest = null, children = null, roundNav = null, byeStrip = null, submit = null,
 }) {
   const league = contest?.leagueId ?? null;
   const filled = slots.filter((s) => s.playerId != null).length;
@@ -44,7 +44,7 @@ export default function CfpFive({
         <h2>{roundLabel ?? 'Your six'}</h2>
         <small>{phase === 'open' ? `${filled} of ${slots.length} set` : total != null ? `${total} pts` : null}</small>
       </div>
-      {preview ? <p className="cf-note" data-preview-note="1">Test round - picks are cleared after it settles. Your leagues stay.</p> : null}
+      {preview ? <p className="cf-note" data-preview-note="1">{practice ? 'Practice round - just for fun. It mints no coins and counts toward nothing.' : 'Test round - picks are cleared after it settles. Your leagues stay.'}</p> : null}
       <div className="cf-card" data-five="1">
         {slots.map((s) => (
           <div key={s.slot} className="cf-slot" data-slot={s.slot} data-filled={s.playerId != null ? '1' : '0'}>

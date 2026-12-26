@@ -111,7 +111,7 @@ export default async function CfpFivePage({ searchParams, sport = CFP_SPORT } = 
     <div className="cfp" data-mode={g.access.mode} data-sport={sport}>
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
-        <CfpHead tab="five" title="Your six" preview={g.preview} sport={sport}
+        <CfpHead tab="five" title="Your six" preview={g.preview} practice={g.practice} sport={sport}
           sub={view ? `${roundLabel ?? 'This round'} · ${spec.slots.map((s) => spec.slotLabel[s]).join(', ')}` : sc.opens} />
         <GotLeagueCodeGate userId={g.uid} />
         {joined && !jf.on && (
@@ -132,7 +132,7 @@ export default async function CfpFivePage({ searchParams, sport = CFP_SPORT } = 
             <CfpFive contestId={view.contest.id} roundLabel={roundLabel} slots={slots} strip={strip} base={sc.base}
               burned={burned.map((b) => ({ ...b, short: cfpShort(b.round, sport) }))} boards={boards} sport={sport}
               canEnter={canEnter} signedIn={g.uid != null} signinHref={g.signinHref}
-              phase={view.phase} total={view.total} preview={g.preview} contest={contestProps}
+              phase={view.phase} total={view.total} preview={g.preview} practice={g.practice} contest={contestProps}
               roundNav={roundNav} byeStrip={byeStrip} submit={view.submit ?? null}>{bar}</CfpFive>
             {leagueId != null ? <p className="rj-foot" data-one-six="1">{ONE_SIX_LINE}</p> : null}
           </>

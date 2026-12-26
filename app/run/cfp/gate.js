@@ -8,6 +8,7 @@ import { auth } from '@/auth';
 import { cfpContext } from '@/lib/run/cfp';
 import { resolveShellMode } from '@/lib/shell/shell';
 import { shellSigninHref } from '@/lib/shell/signinHref';
+import { isPracticeRound } from '@/lib/run/practice';
 import { CONTEST_PAGE_TZ } from '@/lib/time/contestLock';
 
 // THE SAME GATE SERVES /run/nfl (run-nfl-1): `sport` picks the round and the flag
@@ -24,6 +25,7 @@ export async function cfpGate(path = '/run/cfp', { sport = 'cfb' } = {}) {
     // THE PAGE'S ZONE IS PT for every reader (lib/time/contestLock.js CONTEST_PAGE_TZ): kickoffs read "5:00 PM PT".
     tz: CONTEST_PAGE_TZ,
     preview: ctx.contest?.meta?.preview === true,
+    practice: isPracticeRound(ctx.contest),
     signinHref: shellSigninHref(path, shell?.isShell ?? false),
   };
 }

@@ -23,7 +23,7 @@ export default async function CfpHowPage({ sport = CFP_SPORT } = {}) {
     <div className="cfp" data-sport={sport}>
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
-        <CfpHead tab="how" title="How it works" preview={g.preview} sport={sport} sub="Six players a round, through the whole playoff." />
+        <CfpHead tab="how" title="How it works" preview={g.preview} practice={g.practice} sport={sport} sub="Six players a round, through the whole playoff." />
         <CfpHow rules={cfpRules(sport)} card={scoringCard()} />
       </div>
       <SiteFooter />

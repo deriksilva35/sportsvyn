@@ -56,7 +56,7 @@ export default async function CfpPlayerPage({ params, searchParams, sport = CFP_
     <div className="cfp" data-sport={sport}>
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
-        <CfpHead tab="five" title={row.name} preview={g.preview} sport={sport} sub={[row.team, row.position].filter(Boolean).join(' · ')} />
+        <CfpHead tab="five" title={row.name} preview={g.preview} practice={g.practice} sport={sport} sub={[row.team, row.position].filter(Boolean).join(' · ')} />
         <p className="cf-note"><Link href={sixHref(sc.base, { path: '/pick', slot, league: leagueId })}>&#8249; Pick a player</Link></p>
         <CfpPlayerCard sport={sport} base={sc.base} row={{ ...row, slotLabel: row.slot ? spec.slotLabel[row.slot] : null }} card={card}
           statusAt={statusAt ? dateTimeLabel(statusAt, { tz, generic: true }) : null}
