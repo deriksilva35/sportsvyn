@@ -3,6 +3,7 @@
 //
 // Without migration 162 (lib/run/leagueSixes.js joinFirstOn) it answers { on: false } and every page is today's.
 
+import { previewSetOf } from '@/lib/run/previewSet';
 import { leaguesForBoard } from '@/lib/leagues/boardScope';
 import { isCrew } from '@/lib/leagues/scope';
 import { joinFirstOn, inSportsvyn, myLeagueEntries } from '@/lib/run/leagueSixes';
@@ -42,6 +43,7 @@ export async function crewAsk(uid, contest, sport, c) {
       EXISTS (SELECT 1 FROM contest_entries e JOIN contests k ON k.id = e.contest_id
                WHERE e.user_id = ${Number(uid)} AND k.game_type = 'run' AND k.sport = ${sport} AND k.season_year = ${contest.season_year}
                  AND k.id <> ${contest.id} AND COALESCE((k.meta->>'preview')::boolean, false) = ${contest.meta?.preview === true}
+                 AND COALESCE(k.meta->>'preview_set', '') = ${previewSetOf(contest)}
                  AND EXISTS (SELECT 1 FROM jsonb_each(e.lineup) x WHERE x.value ? 'playerId')) AS had_before`.catch(log('crew ask')) ?? [];
   if (!r?.has_now || r.had_before) return [];
   const ever = new Set((await sql`

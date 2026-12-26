@@ -7,6 +7,7 @@
  * club opens the picker filtered to it. Same gate as every /run/cfp page.
  */
 
+import { previewSetOf } from '@/lib/run/previewSet';
 import Link from 'next/link';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
 import SiteFooter from '@/components/SiteFooter';
@@ -40,7 +41,7 @@ export default async function CfpBracketPage({ searchParams }) {
   const [read, strip, rounds] = await Promise.all([
     readBracketModel(season, { tz: g.tz }).catch(miss('read', null)),
     cfpStripFor(g.contest, { season, tz: g.tz ?? undefined, sport }).catch(miss('strip', [])),
-    g.contest ? openRoundContests(g.contest.season_year, { sport, preview: g.preview, now }).catch(miss('rounds', [])) : [],
+    g.contest ? openRoundContests(g.contest.season_year, { sport, preview: g.preview, previewSet: previewSetOf(g.contest), now }).catch(miss('rounds', [])) : [],
   ]);
   const model = read?.model ?? null;
   // THE ROUND IN VIEW: ?round= if it is one of the four, else the Run round in play, else the bracket's own live round.

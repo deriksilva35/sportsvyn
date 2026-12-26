@@ -7,6 +7,7 @@
  * the MLB Run board's) while a game is live.
  */
 
+import { previewSetOf } from '@/lib/run/previewSet';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import GlobalHeaderServer from '@/components/GlobalHeaderServer';
@@ -36,7 +37,7 @@ export default async function CfpLivePage({ searchParams, sport = CFP_SPORT }) {
   // lineup. Either way every row is built by cfpLive -> liveRowsFrom, so a slot of another reader's whose club
   // has not kicked off never leaves the server (the unlocked player is not in the props at all).
   const now = new Date();
-  const rounds = g.contest ? await openRoundContests(g.contest.season_year, { sport, preview: g.preview, now }) : [];
+  const rounds = g.contest ? await openRoundContests(g.contest.season_year, { sport, preview: g.preview, previewSet: previewSetOf(g.contest), now }) : [];
   const asked = roundFromParam(rounds, q.round);
   const contest = (asked && rounds.find((r) => r.round === asked)?.contest) || g.contest;
   const current = contest ? roundKeyOf(contest, sport) : null;

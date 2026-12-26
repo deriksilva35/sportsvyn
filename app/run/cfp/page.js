@@ -21,6 +21,7 @@ import { cfpStripFor, burnedList } from '@/lib/run/cfp';
 import { readBracketModel, roundStripText } from '@/lib/run/cfpBracket';
 import { fiveSlots, cfpShort, roundTitle, CFP_SPORT } from '@/lib/run/cfpView';
 import { runSport, seasonNowFor } from '@/lib/run/sports';
+import { previewSetOf } from '@/lib/run/previewSet';
 import { screenOf } from '@/lib/run/footballScreens';
 import CfpHead from '@/components/run/cfp/CfpHead';
 import CfpFive from '@/components/run/cfp/CfpFive';
@@ -87,7 +88,7 @@ export default async function CfpFivePage({ searchParams, sport = CFP_SPORT } = 
   const roundLabel = view?.contest ? roundTitle(view.contest, sport) : null;
   const canEnter = g.access.enter && view?.phase === 'open';
   // Each board with the reader's rank on it: the Board page's own standings (lib/run/boardRanks.js).
-  const boards = await runBoardOptions(g.uid, leagues, { sport, base: sc.base, season: g.season ?? seasonNowFor(sport, now), preview: g.preview, now });
+  const boards = await runBoardOptions(g.uid, leagues, { sport, base: sc.base, season: g.season ?? seasonNowFor(sport, now), preview: g.preview, previewSet: previewSetOf(g.contest), now });
   // JUST JOINED (join-roundtrip): /j/ lands here with ?joined=<id>. Named only when
   // it is one of the reader's own leagues on this board - never from the id alone.
   // With no round yet the card has no button: the header says when it opens, the strip has the dates.
