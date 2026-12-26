@@ -133,7 +133,7 @@ export default async function CfpFivePage({ searchParams, sport = CFP_SPORT } = 
               burned={burned.map((b) => ({ ...b, short: cfpShort(b.round, sport) }))} boards={boards} sport={sport}
               canEnter={canEnter} signedIn={g.uid != null} signinHref={g.signinHref}
               phase={view.phase} total={view.total} preview={g.preview} contest={contestProps}
-              roundNav={roundNav} byeStrip={byeStrip}>{bar}</CfpFive>
+              roundNav={roundNav} byeStrip={byeStrip} submit={view.submit ?? null}>{bar}</CfpFive>
             {leagueId != null ? <p className="rj-foot" data-one-six="1">{ONE_SIX_LINE}</p> : null}
           </>
         ) : (

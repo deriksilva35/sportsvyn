@@ -32,6 +32,7 @@ before(async () => {
     'export const calls = [];', 'export let reply = { ok: true };', 'export function setReply(r){reply=r;}',
     'export async function saveCfpPickAction(...a){calls.push({save:a});return reply;}',
     'export async function clearCfpPickAction(...a){calls.push({clear:a});return reply;}',
+    'export async function submitSixAction(...a){calls.push({submit:a});return reply;}',
     'export async function enterRunContestAction(...a){calls.push({enter:a});return reply;}',
     'export async function setRunLinkAction(...a){calls.push({link:a});return reply;}',
     'export async function changeRunContestsAction(...a){calls.push({change:a});return reply;}',

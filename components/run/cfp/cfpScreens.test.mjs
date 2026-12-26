@@ -36,6 +36,7 @@ before(async () => {
     'export const calls = [];', 'export let reply = { ok: true };', 'export function setReply(r){reply=r;}',
     'export async function saveCfpPickAction(c,s,p){calls.push({c,s,p});return reply;}',
     'export async function clearCfpPickAction(c,s){calls.push({c,s,clear:true});return reply;}',
+    'export async function submitSixAction(c,l){calls.push({c,l,submit:true});return reply;}',
   ].join('\n') + '\n');
   writeFileSync(F('leagueAction'), [
     'export const calls = [];', 'export let reply = { ok: true };', 'export function setReply(r){reply=r;}',
@@ -556,4 +557,49 @@ test('TEAM MARKS: every player row draws the scoreboard TeamMark - the helmet by
   assert.match(five, /src="\/headgear\/cfb\/TEX@1x\.webp"[^>]*width="28"/);
   const card = html(M.CfpPlayerCard, { row: { playerId: '1', name: 'A', short: 'A', team: 'IOWA', position: 'QB' }, sport: 'cfb' });
   assert.match(card, /src="\/headgear\/cfb\/IOWA@1x\.webp"/);
+});
+
+test('SUBMIT SIX: Pick N more (disabled) / Submit six / Submitted + the line / Submit changes; a refusal prints; hidden once locked', async () => {
+  const { submitState, sixSignature } = await import('../../../lib/run/submitSix.js');
+  const slotsCfb = ['qb', 'rb', 'wr1', 'wr2', 'flex', 'flex2'];
+  const lineup = (n) => Object.fromEntries(slotsCfb.slice(0, n).map((s, i) => [s, { playerId: String(100 + i) }]));
+  const five = (submit, over = {}) => html(M.CfpFive, { contestId: 9, slots: [], strip: [], canEnter: true, signedIn: true, phase: 'open', submit, ...over });
+  // fewer than six: the label counts the empty slots, disabled
+  let h = five(submitState({ lineup: lineup(4), sport: 'cfb' }));
+  assert.match(h, /<button[^>]*disabled=""[^>]*data-submit-six[^>]*>Pick 2 more</);
+  // full: enabled "Submit six"
+  h = five(submitState({ lineup: lineup(6), sport: 'cfb' }));
+  assert.match(h, /data-submit-state="submit"/);
+  assert.doesNotMatch(h, /disabled=""[^>]*data-submit-six/);
+  assert.match(h, />Submit six</);
+  // not an open round, or the reader cannot enter: no button at all
+  assert.doesNotMatch(five(submitState({ lineup: lineup(6), sport: 'cfb' }), { phase: 'live' }), /data-submit-six/);
+  assert.doesNotMatch(five(submitState({ lineup: lineup(6), sport: 'cfb' }), { canEnter: false }), /data-submit-six/);
+  assert.doesNotMatch(five(null), /data-submit-six/);
+  // submitted and unchanged: "Submitted ✓", disabled, the confirmation line
+  const marker = { at: 'x', sig: sixSignature(lineup(6), slotsCfb) };
+  h = five(submitState({ lineup: lineup(6), sport: 'cfb', marker }));
+  assert.match(h, /<button[^>]*disabled=""[^>]*data-submit-six[^>]*>Submitted \u2713</);
+  assert.match(h, /Your six is in \u2713\. You can still swap players until each kickoff\./);
+  // edited since: "Submit changes", enabled, no confirmation line
+  h = five(submitState({ lineup: { ...lineup(6), qb: { playerId: '999' } }, sport: 'cfb', marker }));
+  assert.match(h, />Submit changes</);
+  assert.doesNotMatch(h, /Your six is in/);
+
+  // MOUNTED: the tap calls the action with the contest (and the league), shows the confirmation, refreshes
+  const { CfpSubmitButton } = await import('./CfpButtons.js');
+  const root = createRoot(document.getElementById('root')); roots.add(root);
+  const st = submitState({ lineup: lineup(6), sport: 'cfb' });
+  action.calls.length = 0;
+  action.setReply({ ok: false, reason: 'incomplete', line: 'Fill all six slots, then submit.' });
+  await act(async () => root.render(React.createElement(CfpSubmitButton, { contestId: 9, submit: st, leagueId: 4 })));
+  await act(async () => document.querySelector('[data-submit-six]').click());
+  assert.match(document.body.textContent, /Fill all six slots, then submit\./);
+  assert.equal(document.querySelector('[data-submit-six]').disabled, false, 'live again after a refusal');
+  action.setReply({ ok: true });
+  await act(async () => document.querySelector('[data-submit-six]').click());
+  assert.deepEqual(action.calls.at(-1), { c: 9, l: 4, submit: true });
+  assert.equal(document.querySelector('[data-submit-six]').textContent, 'Submitted \u2713');
+  assert.equal(document.querySelector('[data-submit-six]').disabled, true);
+  assert.match(document.body.textContent, /Your six is in \u2713\. You can still swap players until each kickoff\./);
 });

@@ -5,7 +5,7 @@
 
 import Link from 'next/link';
 import { RoundStrip, StatusBadge } from './CfpHead.js';
-import { CfpClearButton } from './CfpButtons.js';
+import { CfpClearButton, CfpSubmitButton } from './CfpButtons.js';
 import RunMark from './RunMark.js';
 import BoardsControl from '../../boards/BoardsControl.js';
 import { sixHref, burnNames, BURN_SENTENCE } from '../../../lib/run/contestView.js';
@@ -20,12 +20,13 @@ import { sixHref, burnNames, BURN_SENTENCE } from '../../../lib/run/contestView.
  * @param canEnter the reader may change this five (signed in, let in, round open)
  * @param contest  JOIN-FIRST (migration 162): { leagueId, joinFirst } - which contest's six this is; links and the
  *                 remove button carry the league, and the burned line is THIS contest's. null = today's screen.
+ * @param submit   runView().submit - the Submit six button's state (football only); null = no button
  * @param children rendered between the boards control and the six (the contest bar, the switch)
  */
 export default function CfpFive({
   contestId = null, roundLabel = null, slots = [], strip = [], burned = [], boards = [],
   canEnter = false, signedIn = false, signinHref = '/signin', phase = 'open', total = null,
-  base = '/run/cfp', preview = false, sport = 'cfb', contest = null, children = null, roundNav = null, byeStrip = null,
+  base = '/run/cfp', preview = false, sport = 'cfb', contest = null, children = null, roundNav = null, byeStrip = null, submit = null,
 }) {
   const league = contest?.leagueId ?? null;
   const filled = slots.filter((s) => s.playerId != null).length;
@@ -77,6 +78,7 @@ export default function CfpFive({
           </div>
         ))}
       </div>
+      {submit && canEnter && phase === 'open' ? <CfpSubmitButton contestId={contestId} submit={submit} leagueId={league} /> : null}
       {!signedIn ? (
         <p className="cf-note"><Link className="cf-btn wide" href={signinHref}>Sign in to set your six</Link></p>
       ) : null}
