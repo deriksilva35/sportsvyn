@@ -96,11 +96,11 @@ export default async function CfpBoardPage({ searchParams, sport = CFP_SPORT }) 
     <div className="cfp" data-sport={sport}>
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
-        <CfpHead tab="board" title="Board" preview={g.preview} sport={sport} sub="One six a round, on every board you are on." />
+        <CfpHead tab="board" title="Board" preview={g.preview} practice={g.practice} sport={sport} sub="One six a round, on every board you are on." />
         {notIn ? <Link className="rj-notin" href={notIn} data-not-in-round={picked.id}>{NOT_IN_ROUND_LINE}</Link> : null}
         {live.liveContestId != null ? <LiveRefresh everyMs={60_000} /> : null}
         <CfpBoard rows={live.rows} columns={columns} boards={boards} picked={picked} viewerId={g.uid}
-          roundsLeft={roundsLeft} preview={g.preview} liveRound={live.liveRound} round={round} base={sc.base}
+          roundsLeft={roundsLeft} preview={g.preview} practice={g.practice} liveRound={live.liveRound} round={round} base={sc.base}
           sport={sport} signinHref={g.signinHref} joinFirst={jfOn} />
       </div>
       <SiteFooter />

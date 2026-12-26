@@ -73,7 +73,7 @@ export default async function CfpPickPage({ searchParams, sport = CFP_SPORT }) {
     <div className="cfp" data-sport={sport}>
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
-        <CfpHead tab="five" title={slot ? addLabel(slot).replace(/^\+ /, '') : 'Pick a player'} preview={g.preview} sport={sport}
+        <CfpHead tab="five" title={slot ? addLabel(slot).replace(/^\+ /, '') : 'Pick a player'} preview={g.preview} practice={g.practice} sport={sport}
           sub={slot ? `This slot takes ${slotTakes(slot)}.` : 'Every player still alive this round.'} />
         <p className="cf-note"><Link href={sixHref(sc.base, { league: leagueId })}>&#8249; Your six</Link></p>
         {sealed ? (

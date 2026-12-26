@@ -60,7 +60,7 @@ export default async function CfpBracketPage({ searchParams }) {
     <div className="cfp" data-sport={sport}>
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
-        <CfpHead tab="bracket" title="Bracket" preview={g.preview} sport={sport} sub="Who plays each round, and who is out." />
+        <CfpHead tab="bracket" title="Bracket" preview={g.preview} practice={g.practice} sport={sport} sub="Who plays each round, and who is out." />
         <RoundStrip strip={strip} hrefFor={hrefFor} selected={selected} />
         {model ? (
           <>

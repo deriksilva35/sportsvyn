@@ -51,7 +51,7 @@ export default async function CfpLivePage({ searchParams, sport = CFP_SPORT }) {
     <div className="cfp" data-sport={sport}>
       <GlobalHeaderServer activeNav="games" />
       <div className="cf-wrap">
-        <CfpHead tab="live" title="Live round" preview={g.preview} sport={sport} sub={roundLabel ?? 'No round in play yet.'} />
+        <CfpHead tab="live" title="Live round" preview={g.preview} practice={g.practice} sport={sport} sub={roundLabel ?? 'No round in play yet.'} />
         {live.anyLive ? <LiveRefresh everyMs={60_000} /> : null}
         <CfpRoundSwitch rounds={rounds} current={current} base={sc.base} league={picked?.id ?? null} entry={entry} />
         <div className="cf-chips" aria-label="Boards">
