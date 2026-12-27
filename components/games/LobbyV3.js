@@ -227,8 +227,11 @@ function PlayPane({ v, signedIn, signinHref }) {
         )}
       </div>
 
-      {/* FEATURED (7 Dec 2026): under PLAY, above The Daily. Empty while every lobby flag is off. */}
-      <FeaturedRow items={v.featured ?? []} label={v.featuredLabel} />
+      {/* FEATURED (7 Dec 2026): under PLAY, above The Daily. Empty while every lobby flag is off.
+          One section per group: the CFP cards, then the NFL practice card right below them (26 Dec). */}
+      {(v.featuredSections ?? [{ group: 'cfp', label: v.featuredLabel, items: v.featured ?? [] }]).map((s) => (
+        <FeaturedRow key={s.group} items={s.items} label={s.label} />
+      ))}
 
       <DailyBanner b={v.daily ?? null} signedIn={signedIn} signinHref={signinHref} now={now} tz={tz} />
 
