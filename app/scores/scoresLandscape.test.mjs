@@ -11,7 +11,9 @@ import { fileURLToPath } from 'node:url';
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const read = (f) => readFileSync(path.join(REPO, f), 'utf8');
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
-const QUERY = '@media (orientation: landscape) and (max-height: 500px)';
+const PHONE = '(orientation: landscape) and (max-height: 500px)';
+const BIG_TOUCH = '(orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px)';
+const QUERY = `@media ${PHONE}, ${BIG_TOUCH}`;
 
 /** Top-level blocks of a stylesheet: [{ head, body }]. Anything outside braces is also reported. */
 function topLevel(css) {
@@ -67,4 +69,32 @@ test('the live dot, clock and LIVE pill use --arcade-live', () => {
     assert.ok(m, sel);
     assert.match(m[0], /var\(--arcade-live\)/, sel);
   }
+});
+
+/** PURE. A small evaluator for the media features this query uses: a comma list of `and`-joined features. */
+function matches(query, d) {
+  const list = query.replace(/^@media\s*/, '').split(',');
+  return list.some((q) => q.trim().split(/\s+and\s+/).every((f) => {
+    const m = /^\(\s*([a-z-]+)\s*:\s*([a-z0-9]+)\s*\)$/.exec(f.trim());
+    assert.ok(m, `a feature this test can read: ${f}`);
+    const [, k, v] = m;
+    if (k === 'orientation') return (d.w >= d.h ? 'landscape' : 'portrait') === v;
+    if (k === 'max-height') return d.h <= Number(v.replace('px', ''));
+    if (k === 'hover') return (d.touch ? 'none' : 'hover') === v;
+    if (k === 'pointer') return (d.touch ? 'coarse' : 'fine') === v;
+    throw new Error(`unknown feature ${k}`);
+  }));
+}
+
+test('THE TRIGGER (27 Dec): phones in landscape AND the iPhone Duo unfolded; never portrait, never a desktop', () => {
+  const head = topLevel(strip(read('app/scores/scoresLandscape.css')))[0].head;
+  assert.equal(head, QUERY);
+  const on = { 'iPhone 844x390': { w: 844, h: 390, touch: true }, 'iPhone Max 932x430': { w: 932, h: 430, touch: true },
+    'Duo folded, landscape': { w: 860, h: 400, touch: true }, 'Duo unfolded, landscape': { w: 1150, h: 860, touch: true },
+    'iPad landscape': { w: 1180, h: 820, touch: true }, 'short desktop window': { w: 1200, h: 480, touch: false } };
+  const off = { 'iPhone portrait': { w: 390, h: 844, touch: true }, 'Duo unfolded, portrait': { w: 860, h: 1150, touch: true },
+    'desktop 1440x900': { w: 1440, h: 900, touch: false }, 'laptop 1280x800': { w: 1280, h: 800, touch: false },
+    'big touch screen 1920x1080': { w: 1920, h: 1080, touch: true } };
+  for (const [n, d] of Object.entries(on)) assert.equal(matches(head, d), true, `${n} gets the landscape board`);
+  for (const [n, d] of Object.entries(off)) assert.equal(matches(head, d), false, `${n} keeps the portrait board`);
 });
