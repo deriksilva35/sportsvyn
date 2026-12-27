@@ -14,10 +14,16 @@
    .sv4 below, so the same CardFace markup draws navy without a second set of
    card rules.
 
+   THE TRIGGER, TWO BRANCHES (27 Dec). A phone in landscape (any screen, at most 500px tall - the first
+   branch, unchanged since the board shipped), OR a TOUCH-ONLY screen in landscape up to 1000px tall: the
+   iPhone Duo UNFOLDED is far taller than 500px on its side, so the board never showed there (folded it
+   always did). A mouse/trackpad desktop never matches the second branch (hover: hover), so a wide desktop
+   window keeps the portrait board. A touch iPad in landscape (<= 1000px tall) gets the board too.
+
    SCOPING: page chrome is reached through body:has(.sv4-rail). This stylesheet
    is loaded for the whole client session once /scores has been visited, and a
    bare .apptab rule would hide the bottom bar on every other page too. */
-@media (orientation: landscape) and (max-height: 500px) {
+@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) {
   /* ---- page chrome: bottom bar, header and segment go; the rail replaces them ---- */
   html body:has(.sv4-rail) .apptab,
   html body:has(.sv4-rail) .svseg,

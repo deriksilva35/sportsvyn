@@ -1,149 +1,3444 @@
 {
   "changes": [
     {
-      "file": "app/bracket/cfp/bracket.css",
-      "key": ".bk-rk-ph { display }",
-      "after": "none"
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-main { box-sizing }",
+      "after": null
     },
     {
-      "file": "app/bracket/cfp/bracket.css",
-      "key": "@media (max-width: 599px) .bk-rk .who .bk-rk-ph { display }",
-      "after": "block"
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-main { display }",
+      "after": null
     },
     {
-      "file": "app/bracket/cfp/bracket.css",
-      "key": "@media (max-width: 599px) .bk-rk .who em { overflow }",
-      "after": "visible"
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-main { flex-direction }",
+      "after": null
     },
     {
-      "file": "app/bracket/cfp/bracket.css",
-      "key": "@media (max-width: 599px) .bk-rk .who em { overflow-wrap }",
-      "after": "anywhere"
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-main { grid-column }",
+      "after": null
     },
     {
-      "file": "app/bracket/cfp/bracket.css",
-      "key": "@media (max-width: 599px) .bk-rk .who em { white-space }",
-      "after": "normal"
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-main { height }",
+      "after": null
     },
     {
-      "file": "app/bracket/cfp/bracket.css",
-      "key": "@media (max-width: 599px) .bk-rk > .ch, .bk-rk > .mx { display }",
-      "after": "none"
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-main { min-height }",
+      "after": null
     },
     {
-      "file": "app/bracket/cfp/bracket.css",
-      "key": "@media (max-width: 599px) .bk-rk { grid-template-columns }",
-      "after": "26px minmax(0,1fr) 44px"
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-main { min-width }",
+      "after": null
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-rk .cf-rk-nm { align-items }",
-      "after": "baseline"
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-main { overflow-y }",
+      "after": null
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-rk .cf-rk-nm { display }",
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-main { padding }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-main { scrollbar-width }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-rail { border-right }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-rail { box-sizing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-rail { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-rail { flex-direction }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-rail { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-rail { grid-column }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-rail { min-height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-rail { overflow-y }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-rail { padding }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 .sv4-rail { scrollbar-width }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 { box-sizing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 { grid-template-columns }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 { height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 { margin }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 { max-width }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 { overflow }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4 { padding }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-card.sv4-featured-dup { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-chip { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-chip { border-color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-chip { box-sizing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-chip { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-chip { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-chip { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-chip { height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-chip { letter-spacing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-chip { padding }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-chip.live { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-chip.live.on .dot { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-chip.on { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-chip.on { border-color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-chip.on { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-chips .sv4-chip[data-chip^=\"sport:\"], .sv4-chips .sep { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-bb .cnt { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-bb .st { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-bb .st { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-card, .sv4-compact .sv4-card.live { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-card, .sv4-compact .sv4-card.live { border }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-card, .sv4-compact .sv4-card.live { border-radius }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-card, .sv4-compact .sv4-card.live { box-shadow }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-card, .sv4-compact .sv4-card.live { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-card, .sv4-compact .sv4-card.live { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-card, .sv4-compact .sv4-card.live { min-height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-card, .sv4-compact .sv4-card.live { overflow }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-card, .sv4-compact .sv4-card.live { padding }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-card.live .sv4-foot .wp { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-card.live .sv4-foot .wp { font-size }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-card.live .sv4-lbl .where { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-card.live .sv4-team .nm .n { font-size }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-card.live .sv4-team.lead .sc { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-card.live .sv4-team.trail .sc, .sv4-compact .sv4-card.final .sv4-team.trail .sc { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-card[data-open=\"1\"] { grid-row }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-card[data-open=\"1\"] { overflow-y }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-field .sit { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-field .sit { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-field, .sv4-compact .sv4-bb { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-field, .sv4-compact .sv4-bb { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-field, .sv4-compact .sv4-bb { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-field, .sv4-compact .sv4-bb { margin-top }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-foot .go { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-foot .go { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-foot .go { letter-spacing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-foot .go { text-transform }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-foot, .sv4-compact .sv4-card.live .sv4-foot { border-top }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-foot, .sv4-compact .sv4-card.live .sv4-foot { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-foot, .sv4-compact .sv4-card.live .sv4-foot { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-foot, .sv4-compact .sv4-card.live .sv4-foot { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-foot, .sv4-compact .sv4-card.live .sv4-foot { margin-top }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-foot, .sv4-compact .sv4-card.live .sv4-foot { padding }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl .clock { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl .clock { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl .clock { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl .clock { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl .clock { letter-spacing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl .clock { padding }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl .dot { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl .dot { height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl .dot { width }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl .fin, .sv4-compact .sv4-lbl .ko { border }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl .fin, .sv4-compact .sv4-lbl .ko { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl .fin, .sv4-compact .sv4-lbl .ko { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl .fin, .sv4-compact .sv4-lbl .ko { letter-spacing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl .fin, .sv4-compact .sv4-lbl .ko { padding }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl .ko { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl .where { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-lbl { letter-spacing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-series, .sv4-compact .sv4-team .meta, .sv4-compact .sv4-team .pk, .sv4-compact .sv4-team .bonus, .sv4-compact .sv4-stake, .sv4-compact .sv4-soc, .sv4-compact .sv4-prob, .sv4-compact .sv4-ls, .sv4-compact .sv4-field .track, .sv4-compact .sv4-field .lp, .sv4-compact .sv4-bb .lp, .sv4-compact .sv4-diamond { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-team .nm .n { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-team .nm .n { letter-spacing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-team .nm .n { text-transform }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-team .sc, .sv4-compact .sv4-card.live .sv4-team .sc { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-team .sc, .sv4-compact .sv4-card.live .sv4-team .sc { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .sv4-team { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .teammark { height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-compact .teammark { width }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-conf .sv4-chip { font-size }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-conf .sv4-chip { padding }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day b { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day b { font-size }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day b { line-height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day i { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day small { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day small { font-size }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day { align-items }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day { border-color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day { border-radius }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day { flex-direction }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day { height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day { min-width }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day { padding }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day.live small { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day.on small, .sv4-day.on b { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day.on { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-day.on { border-color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .eb { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .eb { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .eb { letter-spacing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-face .sv4-lbl { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-face .sv4-series, .sv4-featured .f-face .sv4-team .meta, .sv4-featured .f-face .sv4-team .pk, .sv4-featured .f-face .sv4-field, .sv4-featured .f-face .sv4-bb, .sv4-featured .f-face .sv4-foot, .sv4-featured .f-face .sv4-stake, .sv4-featured .f-face .sv4-soc, .sv4-featured .f-face .sv4-prob { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-face .sv4-team .nm .n { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-face .sv4-team .nm .n { letter-spacing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-face .sv4-team .nm .n { text-transform }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-face .sv4-team .sc { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-face .sv4-team .sc { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-face .sv4-team { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-face .sv4-team.lead .sc { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-face .teammark { height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-face .teammark { width }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-face { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-face { flex-direction }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-face { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-face { min-width }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-face { position }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-label { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-label { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-label { letter-spacing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-read p { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-read p { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-read p { margin }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-read { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-read { flex-direction }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-read { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-read { min-width }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-read { position }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-soon .s { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-soon .s { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-soon .t { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-soon .t { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-soon .t { font-variant-numeric }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-soon { align-items }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-soon { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-soon { flex }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-soon { flex-direction }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-soon { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-soon { justify-content }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-soon { word-spacing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-stake .more { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-stake .more { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-stake .row b { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-stake .row b { font-weight }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-stake .row { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-stake .row { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-stake .row { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-stake .row { justify-content }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-stake { border-left }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-stake { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-stake { flex-direction }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-stake { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-stake { min-width }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-stake { padding-left }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .f-stake { position }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .sv4-fhit { border-radius }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .sv4-fhit { inset }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .sv4-fhit { position }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .sv4-fhit { z-index }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .wpbar .a { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .wpbar .h { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .wpbar { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .wpbar { border-radius }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .wpbar { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .wpbar { height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .wpbar { overflow }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .wpl { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .wpl { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .wpl { font-variant-numeric }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured .wpl { justify-content }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured a:not(.sv4-fhit) { position }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured a:not(.sv4-fhit) { z-index }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured { align-items }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured { border }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured { border-radius }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured { box-sizing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured { grid-template-columns }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured { margin-top }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured { padding }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-featured { position }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-gh h2 { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-gh h2 { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-gh h2 { letter-spacing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-gh small { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-gh small { font-size }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-gh { padding-bottom }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-group, .sv4-group.yours { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-group, .sv4-group.yours { border }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-group, .sv4-group.yours { border-radius }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-group, .sv4-group.yours { margin-top }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-group, .sv4-group.yours { padding }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-head .sv4-headdate { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-head .sv4-headdate { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-head .sv4-headdate { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-head .sv4-headdate { letter-spacing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-head .sv4-headdate { margin-left }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-head .sv4-sub { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-head h1 { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-head h1 { font-style }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-head h1 { letter-spacing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-list.sv4-compact { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-list.sv4-compact { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-list.sv4-compact { grid-auto-rows }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-list.sv4-compact { grid-template-columns }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-chips { align-self }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-chips { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-chips { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-chips { height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-chips { margin-top }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-chips { max-width }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-chips { order }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-chips { overflow-x }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-chips { padding }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-chips { top }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-chips.sv4-conf { align-self }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-chips.sv4-conf { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-chips.sv4-conf { height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-chips.sv4-conf { margin }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-chips.sv4-conf { max-width }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-chips.sv4-conf { order }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-chips.sv4-conf { top }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-days { align-items }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-days { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-days { height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-days { order }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-days { padding }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-days { top }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-eb { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-empty { order }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-featured { order }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-group { order }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-group.yours { order }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-head { align-items }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-head { flex-wrap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-head { height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-head { justify-content }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-head { order }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-head { padding }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-head { top }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-head, .sv4-main .sv4-days, .sv4-main .sv4-chips { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-head, .sv4-main .sv4-days, .sv4-main .sv4-chips { box-sizing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-head, .sv4-main .sv4-days, .sv4-main .sv4-chips { margin }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-head, .sv4-main .sv4-days, .sv4-main .sv4-chips { position }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-head, .sv4-main .sv4-days, .sv4-main .sv4-chips { z-index }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-liveaway { order }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .sv4-pkstrip { order }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .svs-tabs { margin-top }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .svs-tabs { order }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main .svs-tabs { width }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main > * { flex }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-main::-webkit-scrollbar { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-nav .n { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-nav .n { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-nav .n { font-variant-numeric }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-nav { align-items }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-nav { border-radius }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-nav { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-nav { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-nav { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-nav { height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-nav { justify-content }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-nav { padding }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-nav { text-decoration }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-nav.on { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-nav.on { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-sports { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-sports { flex-direction }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-sports { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-tab { border-radius }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-tab { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-tab { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-tab { font-size }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-tab { height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-tab { line-height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-tab { place-items }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-tab { text-decoration }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-tab { width }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-tab.on { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-tab.on { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-tabs { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-tabs { justify-content }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-tabs { padding-bottom }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-weekly .eb { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-weekly .eb { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-weekly .eb { letter-spacing }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-weekly .sub { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-weekly .sub { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-weekly .tot { font }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-weekly .tot { font-variant-numeric }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-weekly { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-weekly { border }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-weekly { border-radius }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-weekly { color }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-weekly { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-weekly { flex-direction }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-weekly { gap }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-weekly { margin-top }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-weekly { padding }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .sv4-rail .rail-weekly { text-decoration }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .svs-tab { font-size }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .svs-tab { height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) .svseg { max-width }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) html body:has(.sv4-rail) .apptab, html body:has(.sv4-rail) .svseg, html body:has(.sv4-rail) .gh { display }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) html body:has(.sv4-rail) .gi { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) html body:has(.sv4-rail) .gi { min-height }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) html body:has(.sv4-rail) { background }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) html body:has(.sv4-rail) { overflow }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px) html body:has(.sv4-rail) { padding-bottom }",
+      "after": null
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-main { box-sizing }",
+      "after": "border-box"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-main { display }",
       "after": "flex"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-rk .cf-rk-nm { min-width }",
-      "after": "0"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-rk .h { overflow }",
-      "after": "hidden"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-rk-ph { display }",
-      "after": "none"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-rk-six { max-width }",
-      "after": "100%"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-rk-six { overflow }",
-      "after": "hidden"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": ".cf-rk-six { text-overflow }",
-      "after": "ellipsis"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (max-width: 599px) .cf-rk .cf-rk-nm { flex-wrap }",
-      "after": "wrap"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (max-width: 599px) .cf-rk .h em { overflow }",
-      "after": "visible"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (max-width: 599px) .cf-rk .h em { overflow-wrap }",
-      "after": "anywhere"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (max-width: 599px) .cf-rk .h em { white-space }",
-      "after": "normal"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (max-width: 599px) .cf-rk .h { align-items }",
-      "after": "flex-start"
-    },
-    {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (max-width: 599px) .cf-rk .h { flex-direction }",
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-main { flex-direction }",
       "after": "column"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (max-width: 599px) .cf-rk .h { gap }",
-      "after": "2px"
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-main { grid-column }",
+      "after": "2"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (max-width: 599px) .cf-rk > .c { display }",
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-main { height }",
+      "after": "100dvh"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-main { min-height }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-main { min-width }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-main { overflow-y }",
+      "after": "auto"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-main { padding }",
+      "after": "0 0 10px 14px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-main { scrollbar-width }",
       "after": "none"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (max-width: 599px) .cf-rk { grid-template-columns }",
-      "after": "26px minmax(0,1fr) 52px"
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-rail { border-right }",
+      "after": "1px solid ?--arcade-line-ink"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (max-width: 599px) .cf-rk-ph { color }",
-      "after": "#666666"
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-rail { box-sizing }",
+      "after": "border-box"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (max-width: 599px) .cf-rk-ph { display }",
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-rail { display }",
+      "after": "flex"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-rail { flex-direction }",
+      "after": "column"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-rail { gap }",
+      "after": "3px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-rail { grid-column }",
+      "after": "1"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-rail { min-height }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-rail { overflow-y }",
+      "after": "auto"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-rail { padding }",
+      "after": "12px 10px 10px 0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 .sv4-rail { scrollbar-width }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 { box-sizing }",
+      "after": "border-box"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 { display }",
+      "after": "grid"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 { grid-template-columns }",
+      "after": "150px minmax(0,1fr)"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 { height }",
+      "after": "100dvh"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 { margin }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 { max-width }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 { overflow }",
+      "after": "hidden"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4 { padding }",
+      "after": "0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-card.sv4-featured-dup { display }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-chip { background }",
+      "after": "transparent"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-chip { border-color }",
+      "after": "?--arcade-line-ink"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-chip { box-sizing }",
+      "after": "border-box"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-chip { color }",
+      "after": "?--arcade-text-2"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-chip { font }",
+      "after": "400 8px ?--font-jetbrains-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-chip { gap }",
+      "after": "5px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-chip { height }",
+      "after": "26px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-chip { letter-spacing }",
+      "after": ".06em"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-chip { padding }",
+      "after": "0 10px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-chip.live { color }",
+      "after": "#d6006f"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-chip.live.on .dot { background }",
+      "after": "#d6006f"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-chip.on { background }",
+      "after": "#d4ff00"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-chip.on { border-color }",
+      "after": "#d4ff00"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-chip.on { color }",
+      "after": "#1a1650"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-chips .sv4-chip[data-chip^=\"sport:\"], .sv4-chips .sep { display }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-bb .cnt { display }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-bb .st { color }",
+      "after": "?--arcade-text-2"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-bb .st { font }",
+      "after": "400 10px ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-card, .sv4-compact .sv4-card.live { background }",
+      "after": "?--arcade-ink-2"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-card, .sv4-compact .sv4-card.live { border }",
+      "after": "1px solid ?--arcade-line-ink"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-card, .sv4-compact .sv4-card.live { border-radius }",
+      "after": "14px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-card, .sv4-compact .sv4-card.live { box-shadow }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-card, .sv4-compact .sv4-card.live { color }",
+      "after": "#ffffff"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-card, .sv4-compact .sv4-card.live { gap }",
+      "after": "5px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-card, .sv4-compact .sv4-card.live { min-height }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-card, .sv4-compact .sv4-card.live { overflow }",
+      "after": "hidden"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-card, .sv4-compact .sv4-card.live { padding }",
+      "after": "10px 12px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-card.live .sv4-foot .wp { color }",
+      "after": "#d4ff00"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-card.live .sv4-foot .wp { font-size }",
+      "after": "10px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-card.live .sv4-lbl .where { color }",
+      "after": "?--arcade-text-3"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-card.live .sv4-team .nm .n { font-size }",
+      "after": "13px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-card.live .sv4-team.lead .sc { color }",
+      "after": "#ffffff"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-card.live .sv4-team.trail .sc, .sv4-compact .sv4-card.final .sv4-team.trail .sc { color }",
+      "after": "?--arcade-text-3"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-card[data-open=\"1\"] { grid-row }",
+      "after": "span 3"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-card[data-open=\"1\"] { overflow-y }",
+      "after": "auto"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-field .sit { color }",
+      "after": "?--arcade-text-2"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-field .sit { font }",
+      "after": "400 10px ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-field, .sv4-compact .sv4-bb { color }",
+      "after": "?--arcade-text-2"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-field, .sv4-compact .sv4-bb { display }",
       "after": "block"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (max-width: 599px) .cf-rk-ph { font-size }",
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-field, .sv4-compact .sv4-bb { font }",
+      "after": "400 10px ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-field, .sv4-compact .sv4-bb { margin-top }",
+      "after": "auto"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-foot .go { color }",
+      "after": "?--arcade-text-2"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-foot .go { font }",
+      "after": "400 10px ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-foot .go { letter-spacing }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-foot .go { text-transform }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-foot, .sv4-compact .sv4-card.live .sv4-foot { border-top }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-foot, .sv4-compact .sv4-card.live .sv4-foot { color }",
+      "after": "?--arcade-text-3"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-foot, .sv4-compact .sv4-card.live .sv4-foot { font }",
+      "after": "400 10px ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-foot, .sv4-compact .sv4-card.live .sv4-foot { gap }",
+      "after": "8px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-foot, .sv4-compact .sv4-card.live .sv4-foot { margin-top }",
+      "after": "auto"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-foot, .sv4-compact .sv4-card.live .sv4-foot { padding }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl .clock { background }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl .clock { color }",
+      "after": "#d6006f"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl .clock { font }",
+      "after": "600 10px ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl .clock { gap }",
+      "after": "5px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl .clock { letter-spacing }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl .clock { padding }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl .dot { background }",
+      "after": "#d6006f"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl .dot { height }",
+      "after": "6px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl .dot { width }",
+      "after": "6px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl .fin, .sv4-compact .sv4-lbl .ko { border }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl .fin, .sv4-compact .sv4-lbl .ko { color }",
+      "after": "#d4ff00"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl .fin, .sv4-compact .sv4-lbl .ko { font }",
+      "after": "400 8px ?--font-jetbrains-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl .fin, .sv4-compact .sv4-lbl .ko { letter-spacing }",
+      "after": ".08em"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl .fin, .sv4-compact .sv4-lbl .ko { padding }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl .ko { color }",
+      "after": "?--arcade-text-2"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl .where { color }",
+      "after": "?--arcade-text-3"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl { color }",
+      "after": "?--arcade-text-3"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl { font }",
+      "after": "400 8px ?--font-jetbrains-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-lbl { letter-spacing }",
+      "after": ".08em"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-series, .sv4-compact .sv4-team .meta, .sv4-compact .sv4-team .pk, .sv4-compact .sv4-team .bonus, .sv4-compact .sv4-stake, .sv4-compact .sv4-soc, .sv4-compact .sv4-prob, .sv4-compact .sv4-ls, .sv4-compact .sv4-field .track, .sv4-compact .sv4-field .lp, .sv4-compact .sv4-bb .lp, .sv4-compact .sv4-diamond { display }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-team .nm .n { font }",
+      "after": "500 13px ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-team .nm .n { letter-spacing }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-team .nm .n { text-transform }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-team .sc, .sv4-compact .sv4-card.live .sv4-team .sc { color }",
+      "after": "#ffffff"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-team .sc, .sv4-compact .sv4-card.live .sv4-team .sc { font }",
+      "after": "400 17px/1 ?--font-jetbrains-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .sv4-team { gap }",
+      "after": "7px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .teammark { height }",
+      "after": "18px !important"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-compact .teammark { width }",
+      "after": "18px !important"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-conf .sv4-chip { font-size }",
+      "after": "8px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-conf .sv4-chip { padding }",
+      "after": "0 9px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day b { color }",
+      "after": "#ffffff"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day b { font-size }",
       "after": "11px"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (max-width: 599px) .cf-rk-ph { font-weight }",
-      "after": "500"
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day b { line-height }",
+      "after": "1"
     },
     {
-      "file": "app/run/cfp/cfp.css",
-      "key": "@media (max-width: 599px) .cf-rk-ph { line-height }",
-      "after": "1.3"
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day i { display }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day small { color }",
+      "after": "?--arcade-text-3"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day small { font-size }",
+      "after": "8px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day { align-items }",
+      "after": "center"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day { background }",
+      "after": "transparent"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day { border-color }",
+      "after": "?--arcade-line-ink"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day { border-radius }",
+      "after": "99px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day { color }",
+      "after": "?--arcade-text-2"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day { flex-direction }",
+      "after": "row"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day { gap }",
+      "after": "5px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day { height }",
+      "after": "26px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day { min-width }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day { padding }",
+      "after": "0 9px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day.live small { color }",
+      "after": "#d6006f"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day.on small, .sv4-day.on b { color }",
+      "after": "#1a1650"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day.on { background }",
+      "after": "#d4ff00"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-day.on { border-color }",
+      "after": "#d4ff00"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .eb { color }",
+      "after": "?--arcade-text-3"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .eb { font }",
+      "after": "400 8px ?--font-jetbrains-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .eb { letter-spacing }",
+      "after": ".08em"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-face .sv4-lbl { color }",
+      "after": "?--arcade-text-3"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-face .sv4-series, .sv4-featured .f-face .sv4-team .meta, .sv4-featured .f-face .sv4-team .pk, .sv4-featured .f-face .sv4-field, .sv4-featured .f-face .sv4-bb, .sv4-featured .f-face .sv4-foot, .sv4-featured .f-face .sv4-stake, .sv4-featured .f-face .sv4-soc, .sv4-featured .f-face .sv4-prob { display }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-face .sv4-team .nm .n { font }",
+      "after": "600 15px ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-face .sv4-team .nm .n { letter-spacing }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-face .sv4-team .nm .n { text-transform }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-face .sv4-team .sc { color }",
+      "after": "?--arcade-text-2"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-face .sv4-team .sc { font }",
+      "after": "400 28px/1 ?--font-jetbrains-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-face .sv4-team { gap }",
+      "after": "7px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-face .sv4-team.lead .sc { color }",
+      "after": "#ffffff"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-face .teammark { height }",
+      "after": "18px !important"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-face .teammark { width }",
+      "after": "18px !important"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-face { display }",
+      "after": "flex"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-face { flex-direction }",
+      "after": "column"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-face { gap }",
+      "after": "6px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-face { min-width }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-face { position }",
+      "after": "relative"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-label { color }",
+      "after": "#d4ff00"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-label { font }",
+      "after": "400 8px ?--font-jetbrains-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-label { letter-spacing }",
+      "after": ".08em"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-read p { color }",
+      "after": "?--arcade-text-2"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-read p { font }",
+      "after": "400 10px/1.35 ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-read p { margin }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-read { display }",
+      "after": "flex"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-read { flex-direction }",
+      "after": "column"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-read { gap }",
+      "after": "5px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-read { min-width }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-read { position }",
+      "after": "relative"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-soon .s { color }",
+      "after": "?--arcade-text-3"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-soon .s { font }",
+      "after": "400 10px ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-soon .t { color }",
+      "after": "#ffffff"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-soon .t { font }",
+      "after": "600 18px/1 ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-soon .t { font-variant-numeric }",
+      "after": "tabular-nums"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-soon { align-items }",
+      "after": "flex-start"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-soon { display }",
+      "after": "flex"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-soon { flex }",
+      "after": "1"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-soon { flex-direction }",
+      "after": "column"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-soon { gap }",
+      "after": "3px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-soon { justify-content }",
+      "after": "center"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-soon { word-spacing }",
+      "after": ".18em"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-stake .more { color }",
+      "after": "?--arcade-text-3"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-stake .more { font }",
+      "after": "400 9px ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-stake .row b { color }",
+      "after": "#d4ff00"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-stake .row b { font-weight }",
+      "after": "600"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-stake .row { display }",
+      "after": "flex"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-stake .row { font }",
+      "after": "400 12px ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-stake .row { gap }",
+      "after": "8px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-stake .row { justify-content }",
+      "after": "space-between"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-stake { border-left }",
+      "after": "1px solid ?--arcade-line-ink"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-stake { display }",
+      "after": "flex"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-stake { flex-direction }",
+      "after": "column"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-stake { gap }",
+      "after": "4px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-stake { min-width }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-stake { padding-left }",
+      "after": "14px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .f-stake { position }",
+      "after": "relative"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .sv4-fhit { border-radius }",
+      "after": "inherit"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .sv4-fhit { inset }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .sv4-fhit { position }",
+      "after": "absolute"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .sv4-fhit { z-index }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .wpbar .a { background }",
+      "after": "?--arcade-text-3"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .wpbar .h { background }",
+      "after": "#d4ff00"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .wpbar { background }",
+      "after": "?--arcade-line-ink"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .wpbar { border-radius }",
+      "after": "99px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .wpbar { display }",
+      "after": "flex"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .wpbar { height }",
+      "after": "6px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .wpbar { overflow }",
+      "after": "hidden"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .wpl { display }",
+      "after": "flex"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .wpl { font }",
+      "after": "400 10px ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .wpl { font-variant-numeric }",
+      "after": "tabular-nums"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured .wpl { justify-content }",
+      "after": "space-between"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured a:not(.sv4-fhit) { position }",
+      "after": "relative"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured a:not(.sv4-fhit) { z-index }",
+      "after": "1"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured { align-items }",
+      "after": "center"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured { background }",
+      "after": "?--arcade-ink-2"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured { border }",
+      "after": "1px solid #d4ff00"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured { border-radius }",
+      "after": "14px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured { box-sizing }",
+      "after": "border-box"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured { color }",
+      "after": "#ffffff"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured { display }",
+      "after": "grid"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured { gap }",
+      "after": "16px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured { grid-template-columns }",
+      "after": "1.1fr 1fr .9fr"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured { margin-top }",
+      "after": "8px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured { padding }",
+      "after": "10px 14px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-featured { position }",
+      "after": "relative"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-gh h2 { color }",
+      "after": "?--arcade-text-3"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-gh h2 { font }",
+      "after": "400 8px ?--font-jetbrains-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-gh h2 { letter-spacing }",
+      "after": ".08em"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-gh small { color }",
+      "after": "?--arcade-text-3"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-gh small { font-size }",
+      "after": "8px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-gh { padding-bottom }",
+      "after": "5px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-group, .sv4-group.yours { background }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-group, .sv4-group.yours { border }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-group, .sv4-group.yours { border-radius }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-group, .sv4-group.yours { margin-top }",
+      "after": "8px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-group, .sv4-group.yours { padding }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-head .sv4-headdate { color }",
+      "after": "?--arcade-text-3"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-head .sv4-headdate { display }",
+      "after": "inline"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-head .sv4-headdate { font }",
+      "after": "400 8px ?--font-jetbrains-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-head .sv4-headdate { letter-spacing }",
+      "after": ".08em"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-head .sv4-headdate { margin-left }",
+      "after": "10px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-head .sv4-sub { display }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-head h1 { font }",
+      "after": "400 16px/1 ?--font-jetbrains-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-head h1 { font-style }",
+      "after": "normal"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-head h1 { letter-spacing }",
+      "after": "-.02em"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-list.sv4-compact { display }",
+      "after": "grid"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-list.sv4-compact { gap }",
+      "after": "8px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-list.sv4-compact { grid-auto-rows }",
+      "after": "108px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-list.sv4-compact { grid-template-columns }",
+      "after": "repeat(3,minmax(0,1fr))"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-chips { align-self }",
+      "after": "flex-end"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-chips { background }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-chips { gap }",
+      "after": "6px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-chips { height }",
+      "after": "34px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-chips { margin-top }",
+      "after": "-34px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-chips { max-width }",
+      "after": "60%"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-chips { order }",
+      "after": "3"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-chips { overflow-x }",
+      "after": "auto"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-chips { padding }",
+      "after": "4px 0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-chips { top }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-chips.sv4-conf { align-self }",
+      "after": "stretch"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-chips.sv4-conf { background }",
+      "after": "#1a1650"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-chips.sv4-conf { height }",
+      "after": "28px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-chips.sv4-conf { margin }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-chips.sv4-conf { max-width }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-chips.sv4-conf { order }",
+      "after": "5"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-chips.sv4-conf { top }",
+      "after": "68px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-days { align-items }",
+      "after": "center"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-days { gap }",
+      "after": "5px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-days { height }",
+      "after": "34px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-days { order }",
+      "after": "4"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-days { padding }",
+      "after": "4px 0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-days { top }",
+      "after": "34px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-eb { display }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-empty { order }",
+      "after": "13"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-featured { order }",
+      "after": "10"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-group { order }",
+      "after": "14"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-group.yours { order }",
+      "after": "11"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-head { align-items }",
+      "after": "baseline"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-head { flex-wrap }",
+      "after": "nowrap"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-head { height }",
+      "after": "34px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-head { justify-content }",
+      "after": "flex-start"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-head { order }",
+      "after": "1"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-head { padding }",
+      "after": "9px 0 0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-head { top }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-head, .sv4-main .sv4-days, .sv4-main .sv4-chips { background }",
+      "after": "#1a1650"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-head, .sv4-main .sv4-days, .sv4-main .sv4-chips { box-sizing }",
+      "after": "border-box"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-head, .sv4-main .sv4-days, .sv4-main .sv4-chips { margin }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-head, .sv4-main .sv4-days, .sv4-main .sv4-chips { position }",
+      "after": "sticky"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-head, .sv4-main .sv4-days, .sv4-main .sv4-chips { z-index }",
+      "after": "5"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-liveaway { order }",
+      "after": "11"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .sv4-pkstrip { order }",
+      "after": "15"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .svs-tabs { margin-top }",
+      "after": "6px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .svs-tabs { order }",
+      "after": "16"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main .svs-tabs { width }",
+      "after": "220px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main > * { flex }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-main::-webkit-scrollbar { display }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-nav .n { color }",
+      "after": "?--arcade-text-3"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-nav .n { font }",
+      "after": "400 10px ?--font-jetbrains-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-nav .n { font-variant-numeric }",
+      "after": "tabular-nums"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-nav { align-items }",
+      "after": "center"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-nav { border-radius }",
+      "after": "9px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-nav { color }",
+      "after": "?--arcade-text-2"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-nav { display }",
+      "after": "flex"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-nav { font }",
+      "after": "500 12px ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-nav { height }",
+      "after": "30px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-nav { justify-content }",
+      "after": "space-between"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-nav { padding }",
+      "after": "0 10px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-nav { text-decoration }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-nav.on { background }",
+      "after": "?--arcade-ink-2"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-nav.on { color }",
+      "after": "#ffffff"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-sports { display }",
+      "after": "flex"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-sports { flex-direction }",
+      "after": "column"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-sports { gap }",
+      "after": "3px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-tab { border-radius }",
+      "after": "8px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-tab { color }",
+      "after": "?--arcade-text-2"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-tab { display }",
+      "after": "grid"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-tab { font-size }",
+      "after": "14px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-tab { height }",
+      "after": "26px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-tab { line-height }",
+      "after": "1"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-tab { place-items }",
+      "after": "center"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-tab { text-decoration }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-tab { width }",
+      "after": "26px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-tab.on { background }",
+      "after": "?--arcade-ink-2"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-tab.on { color }",
+      "after": "#ffffff"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-tabs { display }",
+      "after": "flex"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-tabs { justify-content }",
+      "after": "space-between"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-tabs { padding-bottom }",
+      "after": "8px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-weekly .eb { color }",
+      "after": "#d4ff00"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-weekly .eb { font }",
+      "after": "400 8px ?--font-jetbrains-mono,ui-monospace,monospace"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-weekly .eb { letter-spacing }",
+      "after": ".08em"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-weekly .sub { color }",
+      "after": "?--arcade-text-2"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-weekly .sub { font }",
+      "after": "400 10px ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-weekly .tot { font }",
+      "after": "600 18px/1 ui-sans-serif,system-ui,-apple-system,blinkmacsystemfont,'segoe ui',roboto,sans-serif"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-weekly .tot { font-variant-numeric }",
+      "after": "tabular-nums"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-weekly { background }",
+      "after": "?--arcade-ink-2"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-weekly { border }",
+      "after": "1px solid ?--arcade-line-ink"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-weekly { border-radius }",
+      "after": "11px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-weekly { color }",
+      "after": "#ffffff"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-weekly { display }",
+      "after": "flex"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-weekly { flex-direction }",
+      "after": "column"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-weekly { gap }",
+      "after": "3px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-weekly { margin-top }",
+      "after": "auto"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-weekly { padding }",
+      "after": "9px 10px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .sv4-rail .rail-weekly { text-decoration }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .svs-tab { font-size }",
+      "after": "8px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .svs-tab { height }",
+      "after": "26px"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) .svseg { max-width }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) html body:has(.sv4-rail) .apptab, html body:has(.sv4-rail) .svseg, html body:has(.sv4-rail) .gh { display }",
+      "after": "none"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) html body:has(.sv4-rail) .gi { background }",
+      "after": "#1a1650"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) html body:has(.sv4-rail) .gi { min-height }",
+      "after": "0"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) html body:has(.sv4-rail) { background }",
+      "after": "#1a1650"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) html body:has(.sv4-rail) { overflow }",
+      "after": "hidden"
+    },
+    {
+      "file": "app/scores/scoresLandscape.css",
+      "key": "@media (orientation: landscape) and (max-height: 500px), (orientation: landscape) and (hover: none) and (pointer: coarse) and (max-height: 1000px) html body:has(.sv4-rail) { padding-bottom }",
+      "after": "0"
     }
   ]
 }
